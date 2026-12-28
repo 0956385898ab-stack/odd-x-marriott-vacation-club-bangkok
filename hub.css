@@ -19,3 +19,6 @@
 #world .tag{max-width:135px;white-space:nowrap}#world.far :is(.tag:not(.active),.gate,.activity,.zone,.mark){visibility:hidden}
 #world .zone{font-size:clamp(9px,.68cqw,13px)}.tools{flex-wrap:wrap}#go,#follow[aria-pressed=true]{color:#f6d88a}#go option{background:#382b23;color:white}
 @media(max-width:760px){#stage .tools{gap:3px 10px;font-size:12px}#stage .tools>*{max-width:132px}#stage .districts button{font-size:12px}}
+#world .shop{font:bold clamp(10px,1cqw,18px) Georgia;color:#ffe3a0;background:#922d22;border:1px solid #edba65;padding:2px 6px}
+#world .rose{background:#8a2347;color:#fff4e9;border-color:#ffccc6;letter-spacing:0;text-transform:none}
+@media(max-width:620px){#stage .districts{flex-wrap:wrap}#stage .districts button{font-size:11px}}

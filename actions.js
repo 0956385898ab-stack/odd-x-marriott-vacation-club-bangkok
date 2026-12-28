@@ -21,7 +21,7 @@ for(let ride of rides){
 }
 animateParks();
 function reserve(a,s){a.seat=s;s.owner=a}
-function release(a){if(a.seat){a.seat.owner=null;a.seat=null}}
+function release(a){a.boarded=false;if(a.seat){a.seat.owner=null;a.seat=null}}
 function arrive(a){
  if(a.manual&&!chosen)say(a.name+" · Arrived");
  a.action=a.seat?.kind||(a.cell.x>11&&a.cell.x<27&&a.cell.z>=21&&a.cell.z<28?rand(["dance","sing"]):"idle");a.wait=a.manual?300:(a.action==="sit"?90:30)+Math.random()*65;a.manual=null;
@@ -32,24 +32,24 @@ function plan(a){
  if(moving()>=7){a.wait=2+Math.random()*6;return}
  const open=stations.filter(s=>!s.owner&&!s.gate.owner),special=open.filter(s=>s.kind!=='sit');
  const s=rand(Math.random()<.6&&special.length?special:open);
- let target=s?s.gate:rand(rand(zones).cells);
+ let wander=Math.random()<.53,zone=rand([0,1,2,3,3,4]);let target=wander?rand(cells.filter(c=>districtWalk(c,zone))):s?s.gate:rand(rand(zones).cells);
  if(!target)return;
  a.path=route(a.cell,target);
  if(!a.path.length){a.wait=2+Math.random()*7;return}
- if(s)reserve(a,s);a.goal=target
+ if(s&&!wander)reserve(a,s);a.goal=target
 }
 function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
- const sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
+ const swim=act==="pool",sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
  let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?.49*Math.sin(a.phase):0;
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);
- b.rotation.x+=((sleep?-Math.PI/2:0)-b.rotation.x)*lerp;
+ b.rotation.x+=((swim?1.24*Math.cos(elapsed*.54+a.i):sleep?-Math.PI/2:0)-b.rotation.x)*lerp;
  b.rotation.y+=Math.atan2(Math.sin(a.angle-b.rotation.y),Math.cos(a.angle-b.rotation.y))*lerp;
  b.rotation.z=dance?.24*Math.sin(t):sing?.08*Math.sin(t):0;
  b.position.y=dance?.32*Math.abs(Math.sin(t)):sleep?.025*Math.sin(t):Math.abs(step)*.12;
  for(let i=0;i<2;i++){
-  let d=i?1:-1;a.legs[i].rotation.x=sit?-1.46:dance?.48*Math.sin(t)*d:step*d;
-  a.arms[i].rotation.x=sing&&i?-1.96:sit?-.54+.14*Math.sin(t):dance?-.72:-step*d;
+  let d=i?1:-1;a.legs[i].rotation.x=swim?.28*d*Math.sin(t*3):sit?-1.46:dance?.48*Math.sin(t)*d:step*d;
+  a.arms[i].rotation.x=swim?t*2+i*Math.PI:sing&&i?-1.96:sit?-.54+.14*Math.sin(t):dance?-.72:-step*d;
   a.arms[i].rotation.z=dance?d*(1.44+.97*Math.sin(t+d)):0
  }
  if(a.wave>performance.now())a.arms[1].rotation.z=2.3+.42*Math.sin(performance.now()/90);

@@ -33,22 +33,22 @@ for(let side of [-1,1]){
 }
 sign('← Fun Park',-30,1,4.8,()=>switchTo(-1));sign('Zoo →',30,1,4.8,()=>switchTo(1));
 sign('Office →',-38,1,4.8,()=>switchTo(0));sign('← Office',38,1,4.8,()=>switchTo(0));
-// Ferris wheel with counter-rotating cabins.
-const V=(...a)=>new T.Vector3(...a),wheel=group(scene,-84,9,0);
-tile(-84,.1,-3,20,.2,6,0xce956c);solid(-84,-3,19,6);
-for(let s of [-1,1])beam(staticPark,V(-84+s*5,0,-1),V(-84,9,0),.65,red);
-for(let i=0;i<12;i++){
- let a=i*tau/12,b=a+tau/12,pt=t=>V(8*Math.cos(t),8*Math.sin(t),0);
- beam(wheel,pt(a).multiplyScalar(.88),pt(b).multiplyScalar(.88),.13,gold);
- for(let j=0;j<4;j++)box(wheel,...pt(a+j*tau/48).toArray(),.34,.34,.4,0xffdf87);
- beam(wheel,pt(a),pt(b),.36,red);beam(wheel,V(0,0,0),pt(a),.16,cream);
- let cab=group(wheel,...pt(a).toArray());let c=[red,aqua,gold][i%3];
- box(cab,0,-.54,.45,2.48,.84,1.8,c);box(cab,0,1.44,.45,2.7,.21,2,cream);
- for(let k of [-1,1])box(cab,k*1.1,.51,.46,.12,2,.12,c);
- ticks.push(t=>cab.rotation.z=-t*.115);
- if(i%3===0)passenger('wheel',cab,-93+i,1.5,.1)
+// Open deck on a pendulum
+const V=(...a)=>new T.Vector3(...a),swing=group(scene,-84,12,-5);
+for(let k of [-1,1]){
+ beam(staticPark,V(-84+k*6,0,-7),V(-84,12,-6),.56,aqua);
+ beam(swing,V(0,0,-.6),V(k*5,-9,-.6),.24,gold);
+ box(swing,k*5.85,-8.85,0,2.4,1.67,2.8,wine).rotation.z=k*.56;
+ box(swing,k*6.7,-7.25,0,.18,2.2,.19,wood);
+ box(swing,k*6.7+.67,-6.5,0,1.38,.83,.11,red)
 }
-ticks.push(t=>wheel.rotation.z=t*.115);sign('Sky wheel',-84,2);
+box(swing,0,-9.64,0,11,1.42,3,0x874333);box(swing,0,-9.24,1.51,11,.22,.12,gold);
+for(let i=-2;i<=2;i++){
+ box(swing,i*2,-9.77,1.55,.64,.64,.12,ink,.22);
+ passenger('ship',group(swing,i*2,-8.91,.7),-84+i*2,1.5,.1)
+}
+ticks.push(t=>swing.rotation.z=.89*Math.sin(t*.89));
+solid(-84,-6,23,7);sign('Pirate Ship',-84,2);
 for(let x of [-95,-90,-85,-80,-75,-70])tree(x,-17,2.2);
 // Banked oval rail with a rising back stretch.
 const rail=t=>V(-52+11*Math.cos(t),1.55+(1-Math.sin(t))*(2.1+1.4*Math.cos(t*3)),-8+6*Math.sin(t));
@@ -72,28 +72,26 @@ for(let i=0;i<12;i++){let x=-28+i*5;for(let side of [-68,68]){
 tile(-83,.01,16,23,.16,19,0xd9b389);border(-83,16,18,13);
 for(let x of [-88,-83,-78])tile(x,.27,16,.11,.04,12,0xf2e6ba);
 for(let i=0;i<3;i++){
- let swim=group(scene,0,0,0);box(swim,0,0,0,2.1,.3,1.95,[red,gold,cream][i],.14);
- ticks.push(t=>swim.position.set(-89+i*6,.53+.09*Math.sin(t*2+i),16+4.6*Math.sin(t*.38+i)));
- passenger('pool',swim,-90+i*6,7.5,.14)
+ let swim=group(scene,0,0,0);
+ for(let k of [-1,1])box(swim,k*.91,0,0,.53,.05,.12,0xc7eeee);
+ ticks.push(t=>swim.position.set(-89+i*6,.32,16+4.8*Math.sin(t*.54+i)));
+ passenger('pool',swim,-90+i*6,7.5,.08)
 }
 for(let x of [-92,-85,-78]){
  tile(x,1.62,25,.19,3.2,.19,cream);tile(x,3.19,25,4,.45,3.6,red);tile(x,3.56,25,2.6,.37,2.2,cream);tile(x,3.9,25,1.35,.34,1.2,red);
- tile(x+2,.39,25,1.42,.74,3,cream);solid(x+1,25,3,3)
+ tile(x+2,.36,25,1.7,.45,3.6,cream);tile(x+2,.9,23.61,1.7,.32,1.75,aqua).rotation.x=.74;tile(x+2,.63,25.5,1.55,.12,2.3,aqua);solid(x+1,25,3,3)
 }
-sign('Lido pool',-84,23);
-const merry=group(scene,-53,0,15);
-for(let i=0;i<16;i++){
- let r=i*tau/16,g=group(merry,0,0,0);g.rotation.y=r;
- for(let k=0;k<4;k++)box(g,0,5+k*.63,6-k*1.6,(7-k*1.55)*.41,.72,1.81,i%2?red:cream);
- if(i%2===0){box(g,0,2.55,5,.14,5,.14,gold);
- let pony=group(g,0,1.3,5);ticks.push(t=>pony.position.y=1.3+.32*Math.sin(t*2+r));
- box(pony,0,0,0,2,.78,1,cream);box(pony,.82,.62,0,.66,1,.63,cream);box(pony,1.15,.86,0,.94,.51,.64,cream);
- box(pony,0,.41,0,1,.19,1.08,aqua);box(pony,-1.08,-.21,0,.25,.95,.35,wood).rotation.z=-.42;
- for(let k of [-1,1]){box(pony,.96,.94,k*.33,.1,.1,.05,ink);for(let m of [-1,1])box(pony,m*.66,-.52,k*.32,.25,.79,.24,cream).rotation.z=m*.33}
- if(i%4===0)passenger('carousel',group(pony,0,.5,0),-55+i*.5,6,.24)}
+sign('Swimming Pool',-84,23);
+tile(-53,.17,15,20,.34,14,0x738c91);solid(-53,15,20,14);
+for(let i=0;i<10;i++)for(let k of [-1,1])tile(-62+i*2,.51,15+k*7,1.98,.68,.65,i%2?red:cream);
+for(let i=0;i<5;i++){
+ let car=group(scene,0,0,0),c=[red,aqua,gold,wine,green][i];
+ box(car,0,.24,0,3.48,.53,2.64,ink,.24);box(car,0,.66,0,3.12,.69,2.38,c,.28);
+ box(car,0,1,-.8,1.73,.87,.38,cream);box(car,0,1.16,.75,1,.18,.39,ink);
+ ticks.push(t=>{let u=t*.48+i*tau/5;car.position.set(-53+7*Math.cos(u),.37,15+4*Math.sin(u)+.45*Math.cos(u*4));car.rotation.y=.48*Math.sin(u)});
+ passenger('cars',car,-60+i*3,6,1)
 }
-box(merry,0,4,0,1.2,8,1.2,gold);solid(-53,15,14,14);
-ticks.push(t=>merry.rotation.y=t*.33);sign('Carousel',-53,23);
+sign('Bumper Cars',-53,23);
 for(let x of [-65,-40,-62,-45])tree(x,24);
 // Riverside animal garden.
 for(let x of [46,56,68,78,90]){
@@ -153,6 +151,9 @@ function animal(x,z,kind,color,size){
  g.position.x=x+Math.sin(u)*1.68;g.position.z=z+.7*Math.cos(u);
  g.position.y=.18+pace*Math.abs(Math.sin(t*3))*(rabbit?.22:.035);
  g.rotation.y=-Math.atan2(-.7*Math.sin(u),1.68*v);
+ if(dog){
+ let q=t*.027,dx=Math.cos(q);g.position.set(96*Math.sin(q),.14,1.07*Math.sin(6*q));g.rotation.y=dx>0?0:Math.PI;pace=Math.abs(dx)
+ }
  tail.rotation.x=.62*Math.sin(t*3+x);
  if(trunk)trunk.rotation.z=.22*Math.sin(t*1.7);
  for(let [hip,d] of legs)hip.rotation.z=d*pace*.29*Math.sin(t*3+x)
@@ -160,13 +161,16 @@ function animal(x,z,kind,color,size){
 }
 animal(49,-10,'giraffe',0xe4a646,.65);animal(55,-10,'giraffe',0xf4bc64,.48);
 animal(76,-11,'elephant',0x879493,.74);animal(82,-9,'zebra',cream,.57);
-animal(49,18,'dog',0xbb7c46,.215);animal(55,19,'cat',0xedaa50,.15);animal(59,17,'rabbit',cream,.108);
+animal(0,0,'dog',0xbb7c46,.155);animal(55,19,'cat',0xedaa50,.15);animal(59,17,'rabbit',cream,.108);
 for(let i=0;i<7;i++){
  let bird=group(scene,0,.18,0),pink=i<3,c=pink?0xe58e83:cream,h=pink?1.4:.41;
  box(bird,0,h*.46,0,.78,.4,.47,c);box(bird,.28,h*.71,0,.14,h*.6,.16,c);box(bird,.29,h,0,.34,.31,.34,c);box(bird,.54,h,0,.25,.12,.21,pink?ink:gold);
  if(pink)for(let k of [-1,1])box(bird,k*.14,.29,0,.05,.58,.05,red);
  ticks.push(t=>{bird.position.x=(pink?79:89)+1.6*Math.sin(t*.35+i);bird.position.z=14+i%4*2+Math.cos(t*.35+i);bird.rotation.y=t*.35+i})
 }
+animal(57,-13,'zebra',cream,.41);animal(78,-8,'elephant',0x9eaaad,.39);
+animal(51,20,'rabbit',0xc8b09c,.14);animal(58,20,'cat',0x686158,.16);
+animal(51,-8,'giraffe',0xf4be62,.36);
 sign('Giraffes',52,-5);sign('Savanna',78,-5);sign('Flamingo pond',84,23);
 /*RIVER*/
 function prang(x,z,s){
@@ -183,10 +187,11 @@ function prang(x,z,s){
 tile(0,.28,68,22,.66,9,cream);prang(0,67,1.12);
 for(let k of [-1,1]){prang(k*5.7,68,.6);prang(k*9,68,.38)}
 sign('Wat Arun · วัดอรุณ',0,73,1.8);
+/*CHINATOWN*/
 consolidate(staticPark);
 
 function refreshSigns(){for(let s of signs)place(s.node,s.x,s.y,s.z)}
-function switchTo(id){travel(id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
+function switchTo(id){travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
 function animateParks(){
  for(let f of ticks)f(elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}

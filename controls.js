@@ -5,11 +5,11 @@ let cx=0,cy=-1,zoom=1,aspect=2,tracking=null,following=true,flight=0;
 const limit=(v,r)=>Math.max(-Math.max(0,r),Math.min(Math.max(0,r),v));
 function move(draw=true){
  let w=68/zoom,h=w/aspect;
- cx=limit(cx,102-w/2);cy=limit(cy+15,31-h/2)-15;
+ cx=34+limit(cx-34,136-w/2);cy=limit(cy+15,31-h/2)-15;
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
  world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
- let id=cy<-19?2:districtOf(cx);
+ let id=cy<-19?2:cx>102?3:districtOf(cx);
  for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',w<150&&+b.dataset.zone===id);
  if(draw)render(0)
 }
@@ -19,7 +19,7 @@ function travel(x,y,width){
  function go(t){if(n!==flight)return;let k=paused?1:1-Math.pow(1-Math.min(1,(t-start)/480),3);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
  go(start)
 }
-function fit(){stopCamera();cx=0;cy=-15;zoom=68/Math.max(204,62*aspect);move()}
+function fit(){stopCamera();cx=34;cy=-15;zoom=68/Math.max(272,62*aspect);move()}
 function layout(){
  let available=innerHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
  let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
@@ -30,7 +30,7 @@ function layout(){
 }
 new ResizeObserver(layout).observe(view);window.addEventListener('resize',layout);layout();
 function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){
- stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(204,62*aspect),v));
+ stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(272,62*aspect),v));
  let d=68/old-68/zoom;cx+=d*(x/view.clientWidth-.5);cy-=d*(y/view.clientHeight-.5)/aspect;move()
 }
 view.addEventListener('wheel',e=>{e.preventDefault();let b=view.getBoundingClientRect();scale(zoom*Math.exp(-e.deltaY*.0016),e.clientX-b.left,e.clientY-b.top)},{passive:false});
@@ -42,7 +42,7 @@ document.onfullscreenchange=()=>{layout();$('full').textContent=document.fullscr
 const fingers=new Map();let dragged=false;
 view.onpointerdown=e=>{dragged=false;fingers.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId)};
 view.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY;
- if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(grab&&fingers.size===1){let r=world.getBoundingClientRect();marker.hidden=false;marker.style.left=e.clientX-r.left+'px';marker.style.top=e.clientY-r.top+'px';marker.textContent=grab.name;return}let other=[...fingers.values()].find(a=>a!==prev);
+ if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(grab&&fingers.size===1){stopCamera();let r=world.getBoundingClientRect();marker.hidden=false;marker.style.left=e.clientX-r.left+'px';marker.style.top=e.clientY-r.top+'px';marker.textContent=grab.name;return}let other=[...fingers.values()].find(a=>a!==prev);
  if(other){let d=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY),b=view.getBoundingClientRect();scale(zoom*d(e)/Math.max(1,d(prev)),(e.clientX+other.clientX)/2-b.left,(e.clientY+other.clientY)/2-b.top)}
  else{stopCamera();cx-=dx*68/zoom/view.clientWidth;cy+=dy*68/zoom/view.clientWidth;move()}fingers.set(e.pointerId,e)};
 view.onpointerup=view.onpointercancel=e=>fingers.delete(e.pointerId);
