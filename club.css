@@ -124,3 +124,5 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #view #findMeNow:before{content:'◎';margin-right:7px;font-size:18px}
 #view #findMeNow:hover{background:#ffebae}
 #stage #view #quitRide{right:14px}
+
+#world .boardHere{position:absolute;transform:translate(-50%,-50%);background:#ffe196;color:#23160b;border:2px solid white;font:700 14px Arial;padding:6px 10px;border-radius:18px;z-index:42;pointer-events:none;white-space:nowrap}

@@ -192,5 +192,6 @@ function switchTo(id){window.changeZone?.(id);if(id>=6)return travel(...({6:[-13
 function animateParks(){
  for(let f of ticks)f(window.parkTime?.()??elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}
+ window.drawLanding?.()
 }
 refreshSigns();

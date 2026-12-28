@@ -33,6 +33,7 @@ function sendTo(a,e){
  }).sort((a,b)=>a.d-b.d)[0];
  if(hit&&hit.d<(hit.s.kind==='boat'?3.5:2.2)){a.manual.ride=hit.s.kind;a.manual.preferred=hit.s}
  if(e.ride)a.manual.ride=e.ride;
+ if(a.manual.ride==='boat'&&!a.manual.preferred)a.manual.preferred=stations.filter(s=>s.kind==='boat').sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
  let kind=a.manual.ride,preferred=a.manual.preferred;a.manual=null;clearPick()
  if(kind)return directRide(kind,preferred?stations.filter(st=>st.kind===kind&&st.ride?.g).indexOf(preferred):undefined)
  command('move','',{x,z})
@@ -58,13 +59,37 @@ function choose(a){if(a!==mineActor())return;stopCamera();clearTimeout(timer);ch
 }
 view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a===mineActor()&&(a.hit===e.target||a.tag===e.target)):null;if(fingers.size>1)marker.hidden=true});
 view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
+ let target=boatTarget(e)
+ if(target!=null){grab=null;directRide('boat',target);return}
  let drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-play]');if(drop){window.joinPlay(grab,drop.dataset.play);grab=null;return}
  let under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ride');
  let k=under&&Object.keys(rideLabels).find(k=>under.textContent.startsWith(rideLabels[k]));
  if(k)rideRequest(grab,k);else sendTo(grab,e)
  }grab=null});
 view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){groundTap(e)}});
-view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true});
+view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true;hideLanding()});
+const boats=stations.filter(st=>st.kind==='boat')
+const landing=boats.filter((_,i)=>i%2===0).map((_,i)=>{let b=add(world,'span','Board ↓','boardHere');b.hidden=true;return b})
+function hideLanding(){for(let b of landing)b.hidden=true}
+function boatTarget(e){
+ let best=Infinity,slot
+ for(let i=0;i<landing.length;i++){
+ let b=landing[i];if(b.hidden)continue
+ let r=b.getBoundingClientRect(),d=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)
+ if(d<best&&d<Math.max(43,view.clientWidth*3.8*zoom/68)){best=d;slot=i*2}
+ }
+ return slot
+}
+window.drawLanding=()=>{
+ if(!grab||!dragged){hideLanding();return}
+ for(let i=0;i<landing.length;i++){
+ let a=boats[2*i],b=boats[2*i+1],badge=landing[i]
+ badge.hidden=false;place(badge,(a.x+b.x)/2,a.height+.5,(a.z+b.z)/2)
+ }
+}
+view.addEventListener('pointermove',()=>window.drawLanding())
+view.addEventListener('pointerup',hideLanding)
+
 document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>switchTo(+b.dataset.zone));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});
 
