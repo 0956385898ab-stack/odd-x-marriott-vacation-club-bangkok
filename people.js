@@ -367,7 +367,7 @@ window.hubData.profiles=[
     "hair": "short"
   },
   {
-    "name": "Wang, Tsui Lien",
+    "name": "Lydia",
     "department": "Member Services",
     "scale": 1,
     "look": 25,
