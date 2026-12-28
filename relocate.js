@@ -29,7 +29,7 @@ function sendTo(a,e){
  else if(Math.abs(x+52)<12&&Math.abs(z+8)<7)a.manual.ride='coaster'
  else if(Math.abs(x+83)<9.5&&Math.abs(z-16)<7)a.manual.ride='pool'
  else if(Math.abs(x+53)<10.5&&Math.abs(z-15)<7.5)a.manual.ride='cars'
- if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
+ if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-13.5)>3&&Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  let hit=stations.filter(s=>s.ride?.g).map(s=>{
  let [px,py]=project(s.x,s.height+.6,s.z);
  return {s,d:Math.hypot(px/100-u,(py/100-v)/aspect)*68/zoom}
@@ -113,7 +113,7 @@ for(let s of signs){
 refreshSigns();
 
 let targetPerson=null;
-const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5],['Dino Express','dino']];
+const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5],['Dino Express','dino'],['Tokyo Tower',0,121.5],['Tokyo Bridge',13.5,45]];
 for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
 $('go').onchange=e=>{
  if(!stops[+e.target.value])return;let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;

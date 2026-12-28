@@ -12,7 +12,7 @@ for(let i=0;i<544;i++){
  for(let k of [-4.8,4.85])tile(x,.206,z+k,.51,.02,.14,0x67979a);
  if(i%3===0){let d=(i*7.21)%10-5;tile(x,.221,z+d,1.15,.025,.1,0x92b9b3).rotation.y=-.16*Math.cos(x*.116)}
 }
-for(let x=-101;x<130;x+=1.5)solid(x,quai(x)+9,1.55,18);
+for(let x=-101;x<130;x+=1.5)if(Math.abs(x-13.5)>3.2)solid(x,quai(x)+9,1.55,18);
 for(let x of [-76,-34,0,35,73,116]){
  let z=quai(x);tile(x,.18,(z+29)/2,2.4,.12,z-29,0xdec39b);
  tile(x,.37,z+1,4.3,.49,3.36,wood);
@@ -34,7 +34,7 @@ for(let i=0;i<5;i++){
  });
  for(let k of [-1,1])passenger('boat',group(boat,k*1.26,1,.52),[-76,-34,0,73,116][i]+k*1.5,quai([-76,-34,0,73,116][i])-1.7,.21)
 }
-sign('Chao Phraya',0,39);sign('แม่น้ำเจ้าพระยา',11,46,.6);
+sign('Chao Phraya',0,39);sign('แม่น้ำเจ้าพระยา',-10,46,.6);
 // Riverside skyline. Blue-glass terraces spiral around the pixel tower.
 function towerBlock(x,z,pixel){
  let height=pixel?19:19.35;
@@ -59,7 +59,7 @@ towerBlock(19,71,true);sign('King Power Mahanakhon',19,74,1.5);
 tile(0,-.6,51,204,1.18,48,0x92a776);
 tile(0,.02,32,204,.06,4,0xe2ca9f);
 for(let i=-99;i<100;i+=5){
- if(Math.abs(i%17)>4)tree(i,57+Math.sin(i)*2,2+Math.cos(i));
+ if(Math.abs(i%17)>4&&Math.abs(i-13.5)>4)tree(i,57+Math.sin(i)*2,2+Math.cos(i));
  if(Math.abs(i%12)>4&&Math.abs(Math.abs(i)-34)>5)tree(i,29,2);
 }
 for(let x of [-90,-74,-55,-36,36,56,75,91]){

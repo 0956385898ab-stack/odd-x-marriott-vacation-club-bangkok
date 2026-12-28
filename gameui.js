@@ -7,7 +7,7 @@ function showGame(id,center=false){
 }
 function overview(s){travel(s.x,(s.id==="mega"?6:3)-s.z*.6,Math.max(s.w*2.18,aspect*(s.d*1.32+10)),true)}
 window.focusPlayerGame=a=>{if(a.play){let s=games[a.play.id];s.selected=a;showGame(s.id)}}
-window.changeZone=id=>{lens=null;activeGame=null;bar.hidden=true;if(id>=5)buildWest()}
+window.changeZone=id=>{lens=null;activeGame=null;bar.hidden=true;if(id>=5&&id!==12)buildWest()}
 window.unhookRide=()=>lens=null
 function aim(s){stopCamera();if(s.view==='Overview')overview(s);else lens=s}
 window.rideLens=dt=>{
