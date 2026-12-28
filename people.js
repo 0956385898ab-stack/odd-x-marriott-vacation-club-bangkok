@@ -4,7 +4,8 @@ window.hubData.profiles=[
     "department": "Member Services",
     "scale": 1.5,
     "look": 61,
-    "hair": "bun"
+    "hair": "bun",
+    "manager": true
   },
   {
     "name": "Ikawa, Hanako",
@@ -12,49 +13,56 @@ window.hubData.profiles=[
     "scale": 1.5,
     "look": 62,
     "special": true,
-    "hair": "side"
+    "hair": "side",
+    "manager": true
   },
   {
     "name": "Toshiko",
     "department": "Member Services",
     "scale": 1.5,
     "look": 63,
-    "hair": "bun"
+    "hair": "bun",
+    "manager": true
   },
   {
     "name": "Kim, Taeseong",
     "department": "Member Services",
     "scale": 1.5,
     "look": 64,
-    "hair": "short"
+    "hair": "short",
+    "manager": true
   },
   {
     "name": "Kitagaki, Misaki",
     "department": "Member Services",
     "scale": 1.5,
     "look": 65,
-    "hair": "bun"
+    "hair": "bun",
+    "manager": true
   },
   {
     "name": "Everlyn",
     "department": "Member Services",
     "scale": 1.5,
     "look": 66,
-    "hair": "side"
+    "hair": "side",
+    "manager": true
   },
   {
     "name": "Chin, Fok Sien",
     "department": "Member Services",
     "scale": 1.5,
     "look": 67,
-    "hair": "bun"
+    "hair": "bun",
+    "manager": true
   },
   {
     "name": "Bernie",
     "department": "Member Services",
     "scale": 1.5,
     "look": 68,
-    "hair": "side"
+    "hair": "side",
+    "manager": true
   },
   {
     "name": "Hinata, Remi",
@@ -138,7 +146,8 @@ window.hubData.profiles=[
     "department": "Member Services",
     "scale": 1,
     "look": 43,
-    "hair": "side"
+    "hair": "side",
+    "manager": true
   },
   {
     "name": "Naoki",

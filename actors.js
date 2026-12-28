@@ -21,6 +21,6 @@ function person(name,i){
  for(let s of [-1,1]){box(body,s*.18,1.57,.393,.074,.104,.04,ink,.03);if(!hero&&styleIndex%5===1)box(body,s*.18,1.58,.413,.25,.026,.035,ink);if(hero)box(body,s*.51,1.81,-.13,.33,.72,.41,0xffcd25,.16).rotation.z=s*.34}
  box(body,0,1.4,.39,.15,.038,.03,ink);
  if(hero){box(body,0,.61,0,.9,.23,.65,0x772499);box(body,.5,1.93,-.23,.35,.7,.36,hc);box(body,0,1.8,.42,.14,.14,.05,0xffbc35).rotation.z=.785}
- const tag=document.createElement('button');tag.className='tag';tag.title=name;tag.textContent=name;world.append(tag);
+ const tag=document.createElement('button');tag.className=profile.manager?'tag manager':'tag';tag.title=name;tag.textContent=name;world.append(tag);
  const a={root,body,legs,arms,tag,name,x,y,i,hero};people.push(a);tag.onclick=()=>select(a);
 }
