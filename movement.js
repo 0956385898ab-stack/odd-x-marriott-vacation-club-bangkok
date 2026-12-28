@@ -1,7 +1,8 @@
 // The same clearance grid drives spawning, routes, and seat approaches.
 const cells=[],key=(x,z)=>x+','+z,grid=new Map(),rand=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-for(let x=-99;x<=99;x+=1.5)for(let z=-18;z<=27;z+=1.5){
- if(Math.abs(x)>30&&Math.abs(x)<37&&Math.abs(z)>1.5)continue;
+for(let x=-99;x<=99;x+=1.5)for(let z=-18;z<=42;z+=1.5){
+ if(z>quai(x)-1)continue;
+ if(z<29&&Math.abs(x)>30&&Math.abs(x)<37&&Math.abs(z)>1.5)continue;
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
@@ -18,7 +19,7 @@ function route(start,end){
   for(let n of c.links){
    if(closed.has(n)||n.owner||(n.station?.owner&&n!==end))continue;
    const side=Math.abs(n.x)>32,main=Math.abs(n.z)<=1.5;
-   const quay=n.x>35&&(Math.abs(n.z-quai(n.x)+1.6)<1.4||[51,62,84,93].some(x=>Math.abs(n.x-x)<1.1&&n.z>=0));
+   const quay=n.z>28&&(Math.abs(n.z-quai(n.x)+1.6)<1.4||[51,62,84,93].some(x=>Math.abs(n.x-x)<1.1&&n.z>=0));
    const paved=main||quay||(side&&Math.abs(Math.abs(n.x)-68)<2);
    let g=cost.get(c)+(paved?1:side?1.7:1.24);
    if(main&&n.x!==c.x&&n.z!==(east?1.5:-1.5))g+=.22;
@@ -36,7 +37,7 @@ const details=window.hubData.profiles.length?window.hubData.profiles:Array.from(
 const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%4===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sleep'?i!==2:s.kind==='dance'||s.kind==='sing'?i!==6:i%4!==0);
 for(let i=initial.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[initial[i],initial[k]]=[initial[k],initial[i]]}
 for(let [i,p] of details.entries()){
- let available=cells.filter(c=>!c.owner&&!c.station&&Math.abs(c.x)<30),pick=rand(available);
+ let available=cells.filter(c=>!c.owner&&!c.station&&Math.abs(c.x)<30&&c.z<28),pick=rand(available);
  if(!pick)break;
  for(let j=0;j<26;j++){let t=rand(available);if(people.every(a=>Math.hypot(a.cell.x-t.x,(a.cell.z-t.z)*.7)>3)){pick=t;break}}
  let seat=i>=8&&i<8+initial.length?initial[i-8]:null;
@@ -49,9 +50,9 @@ for(let [i,p] of details.entries()){
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
-function render(dt){ambient(dt);animateParks();
- for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;let away=districtOf(x)!==district;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
- if(chosen){ring.visible=districtOf(chosen.root.position.x)===district;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;positionLabels();renderer.render(scene,camera)
+function render(dt){ambient(dt);if(dt)trackCamera(dt);animateParks();
+ for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
+ if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;if(world.route)world.route();positionLabels();renderer.render(scene,camera)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<50)return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);
@@ -66,7 +67,7 @@ let prevLabel=0;
 function positionLabels(){
  if(!world.classList.contains('labels')||performance.now()-prevLabel<110)return;
  prevLabel=performance.now();
- const W=world.clientWidth,H=W/2,used=[],points=people.filter(a=>!a.tag.hidden).map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
+ const W=world.clientWidth,H=world.clientHeight,used=[],points=people.filter(a=>!a.tag.hidden).map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
  for(let {a,x,y,w,h} of points.sort((a,b)=>a.y-b.y)){
   let l=Math.max(1,Math.min(W-w-1,x-w/2)),top=Math.max(1,y-h),best=Infinity;
   for(let dy of [0,-1,1,-2,2,-3,3,-4,4])for(let dx of [0,-.52,.52,-1,1]){

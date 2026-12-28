@@ -1,27 +1,27 @@
 
-const hint=stage.querySelector('.caption span'),normalHint='Select a person, then a destination · Double-tap for profile';
+const hint=stage.querySelector('.caption span'),normalHint='Select a person → Go to… or tap the map · Double-tap for profile';
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=chosen?chosen.name+' · Select a destination':normalHint,7500)}
 hint.textContent=normalHint;
 function direct(a){
- let dest=a.manual,at=dest.ride,near=stations.filter(s=>!s.owner&&(!s.gate.owner||s.gate===a.cell)&&(at?s.kind===at:s.ride?dist(dest,s)<6||dist(dest,s.gate)<3:dist(dest,s)<(s.kind==="sleep"&&dest.z>21?14:3.4))).sort((s,t)=>dist(dest,s)-dist(dest,t));
+ let dest=a.manual,at=dest.ride,near=stations.filter(s=>!s.owner&&(!s.gate.owner||s.gate===a.cell)&&(at?s.kind===at:s.ride?dist(dest,s)<6||dist(dest,s.gate)<3:dist(dest,s)<(s.kind==="sleep"&&dest.z>21&&dest.z<28?14:3.4))).sort((s,t)=>dist(dest,s)-dist(dest,t));
  for(let c of [...near.map(s=>s.gate),...cells.filter(c=>!c.owner&&!c.station?.owner).sort((s,t)=>dist(dest,s)-dist(dest,t)).slice(0,24)]){
  let path=paused?[c]:route(a.cell,c);if(!path.length&&c!==a.cell)continue;
- if(dest.z>21&&dest.x< -10&&dest.x> -30&&!near.includes(c.station))say('Beds are busy. Resting nearby.');if(at&&!near.includes(c.station))say('No free seat · heading to the nearest path');if(near.includes(c.station))reserve(a,c.station);a.path=path;a.goal=c;if(!path.length)arrive(a);return
+ if(dest.z>21&&dest.z<28&&dest.x< -10&&dest.x> -30&&!near.includes(c.station))say('Beds are busy. Resting nearby.');if(at&&!near.includes(c.station))say('No free seat · heading to the nearest path');if(near.includes(c.station))reserve(a,c.station);a.path=path;a.goal=c;if(!path.length)arrive(a);return
  }
  a.manual=null;a.wait=5;say('No clear route. Choose another spot.')
 }
 function sendTo(a,e){
  let b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
- if(u<0||u>1||v<0||v>1)return;
+ if(!e.ride&&!e.dest&&(u<0||u>1||v<0||v>1))return;
  let z0=project(0,0,0)[1],z1=project(0,0,1)[1];
- a.hit.blur();hint.textContent=normalHint;a.manual={x:(u-.5+district)*68,z:(v*100-z0)/(z1-z0)};
+ a.hit.blur();hint.textContent=normalHint;a.manual=e.dest||{x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)};
  let {x,z}=a.manual;
- if(x<-35){if(x<-69&&z<3)a.manual.ride='wheel';else if(x>-65&&z<2)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-64&&z>7)a.manual.ride='carousel'}
- if(x>35&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
+ if(x<-35&&z<28){if(x<-69&&z<3)a.manual.ride='wheel';else if(x>-65&&z<2)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-64&&z>7)a.manual.ride='carousel'}
+ if(z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  if(e.ride)a.manual.ride=e.ride;let requested=a.manual.ride;a.wait=0;a.path=[];a.goal=null;if(a.action==='idle'&&!a.leaving)release(a);
- chosen=null;lastPerson=null;view.classList.remove('choosing');
- if(paused){if(a.next){a.next.owner=null;a.next=null}release(a);a.action='idle';a.leaving=false;direct(a);if(a.goal){a.cell.owner=null;a.cell=a.goal;a.cell.owner=a;a.path=[];a.root.position.set(a.cell.x,.09,a.cell.z);arrive(a)}pose(a,1);render(0)}
+ stopCamera();targetPerson=a;if(following)tracking=a;chosen=null;lastPerson=null;view.classList.remove('choosing');
+ if(paused){if(a.next){a.next.owner=null;a.next=null}release(a);a.action='idle';a.leaving=false;direct(a);if(a.goal){a.cell.owner=null;a.cell=a.goal;a.cell.owner=a;a.path=[];a.root.position.set(a.cell.x,.09,a.cell.z);arrive(a)}pose(a,1);if(tracking)trackCamera(1);render(0)}
  if(hint.textContent===normalHint)say(a.name+' · '+(requested?rideLabels[requested]:'Destination selected')+(paused?'':' · On the way'));render(0);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){chosen=null;view.classList.remove('choosing');hint.textContent=normalHint}});
@@ -32,7 +32,8 @@ function clearPick(){chosen=null;ring.visible=false;view.classList.remove('choos
 function pickPerson(a){
  if(dialog.open)return;
  let t=performance.now();if(lastPerson===a&&t-lastTap<570){lastPerson=null;clearPick();select(a);return}
- lastPerson=a;lastTap=t;clearTimeout(timer);chosen=a;view.classList.add('choosing');hint.textContent=a.name+' · Select a destination or press Esc';render(0)
+ lastPerson=a;lastTap=t;choose(a)}
+function choose(a){stopCamera();clearTimeout(timer);chosen=a;view.classList.add('choosing');hint.textContent=a.name+' · Select a destination or press Esc';render(0)
 }
 view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a.hit===e.target||a.tag===e.target):null;if(fingers.size>1)marker.hidden=true});
 view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){sendTo(grab,e)}grab=null});
@@ -44,7 +45,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});
 view.addEventListener('dblclick',e=>{let a=people.find(p=>p.hit===e.target||p.tag===e.target);if(a&&!dialog.open){clearPick();select(a)}});
 const rideLabels={wheel:'Sky wheel',coaster:'Roller coaster',pool:'Lido pool',carousel:'Carousel',boat:'River boat'};
 function rideRequest(a,kind){
- const ride=rides.find(r=>r.kind===kind);
+ const ride=kind==='boat'?{x:0,z:quai(0)}:rides.find(r=>r.kind===kind);
  if(!ride)return;
  const rect=world.getBoundingClientRect(),[x,y]=project(ride.x,0,ride.z);
  sendTo(a,{clientX:rect.left+rect.width*x/100,clientY:rect.top+rect.height*y/100,ride:kind});
@@ -60,7 +61,40 @@ for(let s of signs){
  if(!type)continue;
  let old=s.node;s.node=add(world,'button',rideLabels[type]+' ↗','gate ride');old.remove();
  s.node.onclick=()=>pickRide(type);
- if(type==='boat'){s.x=51;s.z=13}
+ if(type==='boat'){s.x=0;s.z=quai(0)}
 }
 refreshSigns();
 
+let targetPerson=null;
+const stops=[['Office',0,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Ferris Wheel','wheel'],['Roller Coaster','coaster'],['Carousel','carousel'],['Zoo',59,0],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24]];
+for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
+$('go').onchange=e=>{
+ let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
+ if(!chosen){
+ directory();content.querySelector('h2').textContent='Who should go?';
+ $('results').addEventListener('click',ev=>{if(ev.target.closest('button')&&chosen){if(typeof x==='string')rideRequest(chosen,x);else sendTo(chosen,{dest:{x,z}})}});
+ return
+ }
+ if(typeof x==='string')rideRequest(chosen,x);else sendTo(chosen,{dest:{x,z}})
+};
+$('follow').onclick=e=>{
+ following=!following;tracking=following?(chosen||targetPerson):null;
+ e.target.textContent=following?'Follow ✓':'Follow';e.target.setAttribute('aria-pressed',following);
+ if(tracking){flight++;trackCamera(1);render(0)}
+};
+function trackCamera(dt){
+ if(!tracking)return;
+ let p=tracking.root.position,f=Math.min(1,dt*6);
+ cx+=(p.x-cx)*f;cy+=(-.6*p.z+.8*p.y-cy)*f;
+ zoom+=(Math.max(zoom,1)-zoom)*f;move(false)
+}
+const trace=document.createElementNS('http://www.w3.org/2000/svg','svg');
+trace.innerHTML='<polyline stroke="#ffc635" stroke-width="4" stroke-dasharray="6 6" fill="none"/><circle r="8" stroke="#ffda55" stroke-width="4" fill="#812b3d"/>';
+world.append(trace);
+world.route=()=>{
+ let a=targetPerson;
+ trace.style.display=a?.manual?'block':'none';if(!a?.manual)return;
+ let pts=[a.root.position,a.next,...a.path,a.goal||a.manual].filter(Boolean).map(p=>{
+ let [u,v]=project(p.x,p.y||.2,p.z);return [u*world.clientWidth/100,v*world.clientHeight/100]});
+ trace.firstChild.setAttribute('points',pts.join(' '));trace.lastChild.setAttribute('cx',pts.at(-1)[0]);trace.lastChild.setAttribute('cy',pts.at(-1)[1])
+};

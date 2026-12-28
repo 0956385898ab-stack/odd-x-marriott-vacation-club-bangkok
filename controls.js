@@ -1,18 +1,39 @@
 const stage=$('stage'),dept=$('dept');
 if(!details.some(p=>p.name)){for(let id of ["find","names","dept"])$(id).hidden=true}
-let zoom=1,ox=0,oy=0,base=0;
-function move(){let w=base*zoom;ox=Math.max(Math.min(0,view.clientWidth-w),Math.min(0,ox));oy=Math.max(Math.min(0,view.clientHeight-w/2),Math.min(0,oy));
-world.style.width=w+'px';world.style.height=w/2+'px';world.style.transform='translate('+(w<view.clientWidth?(view.clientWidth-w)/2:ox)+'px,'+(w/2<view.clientHeight?(view.clientHeight-w/2)/2:oy)+'px)';prevLabel=-200;positionLabels()}
-function fit(){zoom=1;ox=oy=0;move()}
-function layout(){
- let fullscreen=document.fullscreenElement||stage.classList.contains('expanded'),available=innerHeight-stage.querySelector(".districts").offsetHeight-stage.querySelector('.tools').offsetHeight-stage.querySelector('.caption').offsetHeight-4;
- let w=view.clientWidth,h=w/2;
- if(w<760)h=Math.min(available,innerHeight*.63);
- view.style.height=(fullscreen?available:h)+'px';base=Math.min(w,view.clientHeight*2);fit();
- if(w<760&&!fullscreen){zoom=Math.max(1,view.clientHeight*2/base);ox=(w-zoom*base)/2;move()}
+
+let cx=0,cy=-1,zoom=1,aspect=2,tracking=null,following=true,flight=0;
+const limit=(v,r)=>Math.max(-Math.max(0,r),Math.min(Math.max(0,r),v));
+function move(draw=true){
+ let w=68/zoom,h=w/aspect;
+ cx=limit(cx,102-w/2);cy=limit(cy+15,31-h/2)-15;
+ Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
+ camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
+ world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
+ let id=cy<-19?2:districtOf(cx);
+ for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',w<150&&+b.dataset.zone===id);
+ if(draw)render(0)
 }
-new ResizeObserver(layout).observe(stage);window.addEventListener('resize',layout);layout();
-function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){let r=world.getBoundingClientRect(),b=view.getBoundingClientRect(),old=zoom;zoom=Math.min(Math.max(5,2200/base),Math.max(1,v));ox=x-(x+b.left-r.left)*zoom/old;oy=y-(y+b.top-r.top)*zoom/old;move()}
+function stopCamera(){flight++;tracking=null}
+function travel(x,y,width){
+ stopCamera();let n=flight,start=performance.now(),X=cx,Y=cy,Z=zoom,end=68/Math.min(width,Math.max(30,aspect*35));
+ function go(t){if(n!==flight)return;let k=paused?1:1-Math.pow(1-Math.min(1,(t-start)/480),3);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
+ go(start)
+}
+function fit(){stopCamera();cx=0;cy=-15;zoom=68/Math.max(204,62*aspect);move()}
+function layout(){
+ let available=innerHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
+ let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
+ view.style.height=Math.max(170,h)+'px';h=view.clientHeight;aspect=w/h;
+ let ratio=Math.min(1.55,1900/w,1100/h);renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+ if(!world.style.width){world.style.width=world.style.height='100%';zoom=Math.max(1,68/(35*aspect))}
+ move()
+}
+new ResizeObserver(layout).observe(view);window.addEventListener('resize',layout);layout();
+function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){
+ stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(204,62*aspect),v));
+ let d=68/old-68/zoom;cx+=d*(x/view.clientWidth-.5);cy-=d*(y/view.clientHeight-.5)/aspect;move()
+}
+view.addEventListener('wheel',e=>{e.preventDefault();let b=view.getBoundingClientRect();scale(zoom*Math.exp(-e.deltaY*.0016),e.clientX-b.left,e.clientY-b.top)},{passive:false});
 $('fit').onclick=fit;$('plus').onclick=()=>scale(zoom*1.35);$('minus').onclick=()=>scale(zoom/1.35);
 $('names').onclick=()=>$('names').setAttribute('aria-pressed',world.classList.toggle('labels'));$('names').addEventListener('click',()=>{prevLabel=-200;for(let a of people)a.tag.style.transform='';positionLabels()});
 function play(){ $('pause').textContent=paused?'Play':'Pause'}play();$('pause').onclick=()=>{paused=!paused;play()};
@@ -23,10 +44,10 @@ view.onpointerdown=e=>{dragged=false;fingers.set(e.pointerId,e);e.target.setPoin
 view.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY;
  if(!dragged&&Math.hypot(dx,dy)<4)return;dragged=true;if(grab&&fingers.size===1){let r=world.getBoundingClientRect();marker.hidden=false;marker.style.left=e.clientX-r.left+'px';marker.style.top=e.clientY-r.top+'px';marker.textContent=grab.name;return}let other=[...fingers.values()].find(a=>a!==prev);
  if(other){let d=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY),b=view.getBoundingClientRect();scale(zoom*d(e)/Math.max(1,d(prev)),(e.clientX+other.clientX)/2-b.left,(e.clientY+other.clientY)/2-b.top)}
- else{ox+=dx;oy+=dy;move()}fingers.set(e.pointerId,e)};
+ else{stopCamera();cx-=dx*68/zoom/view.clientWidth;cy+=dy*68/zoom/view.clientWidth;move()}fingers.set(e.pointerId,e)};
 view.onpointerup=view.onpointercancel=e=>fingers.delete(e.pointerId);
 view.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true);
-function focus(a){switchTo(districtOf(a.root.position.x));let p=a.root.position,[x,y]=project(p.x,1,p.z);zoom=Math.max(1.5,1650/base);ox=view.clientWidth/2-base*zoom*x/100;oy=view.clientHeight/2-base*zoom*y/200;move();a.hit.focus({preventScroll:true});a.wave=performance.now()+3200}
+function focus(a){let p=a.root.position;travel(p.x,-.6*p.z,43);choose(a);a.hit.focus({preventScroll:true});a.wave=performance.now()+3200}
 function select(a){openPanel();let p=a.profile;add(content,'small',p.department||'Virtual Office');add(content,'h2',p.name||'Office character');
  if(p.avatar)add(content,'img').src=p.avatar;
  for(let k of ['role','introduction','interests','message','favourites','languages'])if(p[k]){add(content,'small',k.toUpperCase());add(content,'p',p[k])}
@@ -36,9 +57,3 @@ dept.append(new Option('All departments',''));for(let d of hubData.departments)d
 
 
 
-if(!details.some(p=>p.name)){
- dept.hidden=false;dept.setAttribute('aria-label','Explore the office');dept.replaceChildren(new Option('Explore the office',''));
- areas.forEach(([title],i)=>dept.add(new Option(title,i)));
- dept.onchange=()=>{if(!dept.value)return fit();let [,x,z]=areas[+dept.value],[u,v]=project(x,0,z);zoom=Math.max(2.2,1500/base);ox=view.clientWidth/2-u*base*zoom/100;oy=view.clientHeight/2-v*base*zoom/200;move()};
- $('fit').onclick=()=>{dept.value='';fit()};
-}

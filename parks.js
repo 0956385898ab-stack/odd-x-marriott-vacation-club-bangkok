@@ -2,7 +2,7 @@
 let district=0,chosen=null,grab=null;
 const districtOf=x=>Math.round(x/68),staticPark=group(scene,0,0,0);
 const tile=(...args)=>box(staticPark,...args),gold=0xe3a33d,red=0xb94845,aqua=0x36868a,grass=0x97ae79,water=0x4ca8b9;
-const signs=[...world.querySelectorAll('.zone,.mark')].map(node=>({node,zone:0}));
+const signs=[...world.querySelectorAll('.zone,.mark')].map(node=>({node,x:parseFloat(node.style.left)*.68-34,y:1+(16-parseFloat(node.style.top)*.34)/.8,z:0}));
 const rides=[],ticks=[],tau=Math.PI*2;
 function sign(label,x,z,y=.3,fn){
  let node=add(world,fn?'button':'span',label,fn?'gate':'zone');if(fn)node.onclick=fn;
@@ -39,6 +39,8 @@ tile(-84,.1,-3,20,.2,6,0xce956c);solid(-84,-3,19,6);
 for(let s of [-1,1])beam(staticPark,V(-84+s*5,0,-1),V(-84,9,0),.65,red);
 for(let i=0;i<12;i++){
  let a=i*tau/12,b=a+tau/12,pt=t=>V(8*Math.cos(t),8*Math.sin(t),0);
+ beam(wheel,pt(a).multiplyScalar(.88),pt(b).multiplyScalar(.88),.13,gold);
+ for(let j=0;j<4;j++)box(wheel,...pt(a+j*tau/48).toArray(),.34,.34,.4,0xffdf87);
  beam(wheel,pt(a),pt(b),.36,red);beam(wheel,V(0,0,0),pt(a),.16,cream);
  let cab=group(wheel,...pt(a).toArray());let c=[red,aqua,gold][i%3];
  box(cab,0,-.54,.45,2.48,.84,1.8,c);box(cab,0,1.44,.45,2.7,.21,2,cream);
@@ -83,7 +85,12 @@ const merry=group(scene,-53,0,15);
 for(let i=0;i<16;i++){
  let r=i*tau/16,g=group(merry,0,0,0);g.rotation.y=r;
  for(let k=0;k<4;k++)box(g,0,5+k*.63,6-k*1.6,(7-k*1.55)*.41,.72,1.81,i%2?red:cream);
- if(i%2===0){box(g,0,2.55,5,.14,5,.14,gold);box(g,0,1.28,5,2.3,.95,1.38,aqua);box(g,.94,2,5,.77,.94,.92,cream);if(i%4===0)passenger('carousel',group(g,0,1.8,5),-55+i*.5,6,.24)}
+ if(i%2===0){box(g,0,2.55,5,.14,5,.14,gold);
+ let pony=group(g,0,1.3,5);ticks.push(t=>pony.position.y=1.3+.32*Math.sin(t*2+r));
+ box(pony,0,0,0,2,.78,1,cream);box(pony,.82,.62,0,.66,1,.63,cream);box(pony,1.15,.86,0,.94,.51,.64,cream);
+ box(pony,0,.41,0,1,.19,1.08,aqua);box(pony,-1.08,-.21,0,.25,.95,.35,wood).rotation.z=-.42;
+ for(let k of [-1,1]){box(pony,.96,.94,k*.33,.1,.1,.05,ink);for(let m of [-1,1])box(pony,m*.66,-.52,k*.32,.25,.79,.24,cream).rotation.z=m*.33}
+ if(i%4===0)passenger('carousel',group(pony,0,.5,0),-55+i*.5,6,.24)}
 }
 box(merry,0,4,0,1.2,8,1.2,gold);solid(-53,15,14,14);
 ticks.push(t=>merry.rotation.y=t*.33);sign('Carousel',-53,23);
@@ -93,31 +100,74 @@ for(let x of [46,56,68,78,90]){
  tree(x,-19,3.4);tree(x+1.5,-16,2.4);
  for(let z of [-3,6]){tile(x,.71,z,5,1.2,1.14,0x915b38);tile(x,1.45,z-.61,5,.92,.25,0x815137);solid(x,z,5,1.2);for(let dx of [-1.4,1.4])rides.push({kind:'bench',x:x+dx,z:z+2,bench:[x+dx,z+.35]})}
 }
-for(let x of [52,80,92]){
- tile(x,.05,-10,12,.13,10,0xb7c987);solid(x,-10,12,10);
- for(let z of [-15,-5]){tile(x,1,z,12,.22,.19,wood);for(let k=-6;k<=6;k+=2)tile(x+k,.68,z,.26,1.36,.26,0x86532b)}
+
+for(let [x,z,w,d,c] of [[52,-11,18,11,0xbac888],[78,-11,17,10,0xc8bd86],[54,17,19,12,0x84a567],[84,17,21,12,0x70adb0]]){
+ solid(x,z,w,d);
+ for(let j=-d/2;j<=d/2;j++){
+ let a=w*Math.sqrt(1-(j/(d*.58))**2);
+ tile(x,.09,z+j,a,.17,1.1,c,0);
+ for(let k of [-1,1])tile(x+k*a/2,.27,z+j,1,.5+.24*Math.cos(j),1.2,j%3?0x748757:0xaca48b,.18)
+ }
+ for(let k of [-1,1]){tree(x+k*w*.42,z-4,3);plant(staticPark,x+k*4,z+5)}
 }
+for(let i=0;i<28;i++){
+ let x=40+i*2;
+ tile(x,.065,8.8+.73*Math.sin(i*.5),2.3,.09,2.5,0xe6cc9c);
+ tile(x,.065,25+.8*Math.sin(i*.5),2.3,.09,2.6,0xe6cc9c)
+}
+for(let x of [43,63,74,96])for(let z of [11,23])tree(x,z,2.35);
+for(let i=0;i<9;i++)tile(84,.28,13+i,3,.32,.94,wood);
+for(let x of [82.5,85.5])tile(x,1,17,.16,.15,9,cream);
+function kiosk(x,z,label,c){
+ solid(x,z,5,3);tile(x,.62,z,5,1.25,2.8,wood);
+ for(let k of [-2,2])tile(x+k,2,z,.18,3,.18,cream);
+ for(let j=-3;j<=3;j++)tile(x+j*.82,3.42,z,.83,.4,3.55,j%2?c:cream).rotation.x=.18;
+ for(let j=-2;j<=2;j++)tile(x+j*.66,1.6,z,.52,.69,.48,j%2?gold:cream);
+ sign(label,x,z+1.6)
+}
+kiosk(54,14,'Pet café',aqua);kiosk(-65,25,'Popcorn',red);kiosk(-42,20,'Gelato',aqua);
+tile(-51,.32,-.7,10,.62,1.65,wood);
+for(let k of [-1,1])tile(-92+k*.74,.68,10,.11,1.3,.14,cream);
+for(let i=0;i<16;i++)tile(-91+i%5*3.8,.27,11+i*7%11,1.13,.04,.13,0x9edbe0);
 function animal(x,z,kind,color,size){
  const g=group(scene,x,0,z),long=kind==='giraffe',cat=kind==='cat',dog=kind==='dog',ele=kind==='elephant',y=long?3.5:ele?2.6:1.35;
  g.scale.setScalar(size);
- const part=(...a)=>box(g,...a);
+ const part=(...a)=>box(g,...a),legs=[];
+ const zebra=kind==='zebra',rabbit=kind==='rabbit';
+ if(zebra)for(let i=-2;i<=2;i++)for(let k of [-1,1])part(i*.54,y,k*.78,.2,1.5,.06,ink).rotation.z=i*.1;
+
  part(0,y,0,2.9,1.62,1.54,color,.22);
- for(let k of [-1,1])for(let j of [-1,1])part(k*.97,y/2,j*.48,.45,y,.45,color);
+ for(let k of [-1,1])for(let j of [-1,1]){let hip=group(g,k*.97,y,j*.48);legs.push([hip,k*j]);box(hip,0,-y/2,0,ele?.78:.42,y,ele?.72:.42,color)}
  let h=long?y+4:y+1;
  if(long){part(1.04,y+2,0,.91,4,.93,color);for(let k=0;k<5;k++)part(1.04,y+.75*k,.48,.48,.39,.07,0x914527);for(let k of [-1,0,1])part(k*.78,y,.8,.52,.68,.08,0x965322)}
  part(1.32,h,0,1.73,1.54,1.68,color,.16);
  part(2.1,h-.32,.14,.8,.68,1.19,ele?color:cream);
  for(let k of [-1,1]){
-  part(1.69,h+.16,k*.851,.21,.24,.07,ink);part(1.02,h+(cat?.99:dog?.06:ele?0:.89),k*.72,ele?1.2:.55,ele?1.65:dog?1.36:.65,.46,dog?0x53382b:color);
+  part(1.69,h+.16,k*.851,.21,.24,.07,ink);part(1.02,h+(rabbit?1.4:cat?.99:dog?.06:ele?0:.89),k*.72,ele?1.2:.55,ele?1.65:rabbit?1.9:dog?1.36:.65,.46,dog?0x53382b:color);
   if(long)part(1.4,h+1,k*.4,.16,.65,.17,0x864526)
  }
- if(ele)part(2.4,h-1.12,0,.49,2.33,.65,color,.14);else part(2.54,h-.18,0,.16,.23,.34,ink);
+ let trunk;if(ele)trunk=part(2.4,h-1.12,0,.49,2.33,.65,color,.14);else part(2.54,h-.18,0,.16,.23,.34,ink);
  let tail=part(-1.69,y+.45,0,.32,1.72,.33,color);tail.rotation.z=.65;
- ticks.push(t=>{tail.rotation.x=.6*Math.sin(t*3+x);g.position.x=x+Math.sin(t*.36+x)*1.34;g.rotation.y=-.44+Math.sin(t*.44+z)*.29})
+ ticks.push(t=>{
+ let u=t*.21+x,v=Math.cos(u),pace=Math.abs(v);
+ g.position.x=x+Math.sin(u)*1.68;g.position.z=z+.7*Math.cos(u);
+ g.position.y=.18+pace*Math.abs(Math.sin(t*3))*(rabbit?.22:.035);
+ g.rotation.y=-Math.atan2(-.7*Math.sin(u),1.68*v);
+ tail.rotation.x=.62*Math.sin(t*3+x);
+ if(trunk)trunk.rotation.z=.22*Math.sin(t*1.7);
+ for(let [hip,d] of legs)hip.rotation.z=d*pace*.29*Math.sin(t*3+x)
+ })
 }
-animal(50,-10,'giraffe',0xe7a344,1.07);animal(55,-8,'giraffe',0xf1be68,.7);
-animal(79,-10,'cat',0xe08b41,1);animal(83,-10,'dog',0xab6938,.87);animal(91,-10,'elephant',0x819297,1.27);
-sign('Giraffes',52,-5);sign('Cats & dogs',80,-5);sign('Elephants',92,-5);
+animal(49,-10,'giraffe',0xe4a646,.65);animal(55,-10,'giraffe',0xf4bc64,.48);
+animal(76,-11,'elephant',0x879493,.74);animal(82,-9,'zebra',cream,.57);
+animal(49,18,'dog',0xbb7c46,.215);animal(55,19,'cat',0xedaa50,.15);animal(59,17,'rabbit',cream,.108);
+for(let i=0;i<7;i++){
+ let bird=group(scene,0,.18,0),pink=i<3,c=pink?0xe58e83:cream,h=pink?1.4:.41;
+ box(bird,0,h*.46,0,.78,.4,.47,c);box(bird,.28,h*.71,0,.14,h*.6,.16,c);box(bird,.29,h,0,.34,.31,.34,c);box(bird,.54,h,0,.25,.12,.21,pink?ink:gold);
+ if(pink)for(let k of [-1,1])box(bird,k*.14,.29,0,.05,.58,.05,red);
+ ticks.push(t=>{bird.position.x=(pink?79:89)+1.6*Math.sin(t*.35+i);bird.position.z=14+i%4*2+Math.cos(t*.35+i);bird.rotation.y=t*.35+i})
+}
+sign('Giraffes',52,-5);sign('Savanna',78,-5);sign('Flamingo pond',84,23);
 /*RIVER*/
 function prang(x,z,s){
  let y=0;
@@ -130,15 +180,13 @@ function prang(x,z,s){
  }
  tile(x,y+1.25*s,z,.21*s,3*s,.21*s,gold);
 }
-tile(68,.28,28,24,.66,6,cream);prang(68,27,1.04);for(let k of [-1,1]){prang(68+k*6,27,.58);prang(68+k*10,27,.37)}
-sign('Wat Arun · วัดอรุณ',68,29,1.8);
-for(let x of [40,50,86,93])tree(x,27);
+tile(0,.28,68,22,.66,9,cream);prang(0,67,1.12);
+for(let k of [-1,1]){prang(k*5.7,68,.6);prang(k*9,68,.38)}
+sign('Wat Arun · วัดอรุณ',0,73,1.8);
 consolidate(staticPark);
-function refreshSigns(){for(let s of signs){s.node.hidden=s.zone!==district;if(!s.node.hidden&&s.x!=null)place(s.node,s.x,s.y,s.z)}}
-function switchTo(id){
- district=id;camera.position.x=id*68;camera.updateMatrixWorld();refreshSigns();fit();render(0);
- for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',+b.dataset.zone===id)
-}
+
+function refreshSigns(){for(let s of signs)place(s.node,s.x,s.y,s.z)}
+function switchTo(id){travel(id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
 function animateParks(){
  for(let f of ticks)f(elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}

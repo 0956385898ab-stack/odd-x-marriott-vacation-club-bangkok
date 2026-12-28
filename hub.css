@@ -14,3 +14,8 @@
 @media(max-width:780px){.paper{display:block;padding:22px}.paper section{margin:22px 0}.hero h1{font-size:8vw}.districts{gap:0;justify-content:space-around}.districts button{padding:6px 4px;font-size:13px}#office{padding-inline:1vw}.caption{font-size:11px}.gate{font-size:11px}}
 .gate.ride{background:#382b23;color:#fff3d9;border-bottom:2px solid #d8ac51;padding:.34em .7em;white-space:nowrap}.choosing .gate.ride{background:#812b3d;outline:2px solid #ffe681}.choosing .gate{cursor:pointer}
 .labels .tag,.tag.active{pointer-events:auto;cursor:pointer}.hit:focus{z-index:3}
+#world{overflow:hidden}#world svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 1px #573512)}
+#world .hit{width:calc(1.65 * var(--unit));height:calc(2.45 * var(--unit))}#world .hit.big{scale:1.25;transform-origin:bottom center}
+#world .tag{max-width:135px;white-space:nowrap}#world.far :is(.tag:not(.active),.gate,.activity,.zone,.mark){visibility:hidden}
+#world .zone{font-size:clamp(9px,.68cqw,13px)}.tools{flex-wrap:wrap}#go,#follow[aria-pressed=true]{color:#f6d88a}#go option{background:#382b23;color:white}
+@media(max-width:760px){#stage .tools{gap:3px 10px;font-size:12px}#stage .tools>*{max-width:132px}#stage .districts button{font-size:12px}}
