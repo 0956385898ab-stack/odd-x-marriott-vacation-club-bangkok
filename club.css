@@ -147,3 +147,11 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 .facePreview canvas.portrait{display:block;max-width:100%;height:auto;margin:auto}
 #panel .facePreview small{font:12px/1.4 Arial;letter-spacing:.02em;text-transform:none}
 #world .tag[data-mood]::after{content:attr(data-mood);margin-left:4px;font:14px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif}
+
+.festiveSky,.festiveSky *{pointer-events:none!important;user-select:none}
+.festiveSky{position:absolute;inset:0 0 auto;z-index:9;height:clamp(95px,36%,238px);overflow:hidden}
+.festiveSky canvas{position:absolute;inset:0;width:100%;height:100%;filter:none}
+.yearRibbon{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.42em;white-space:nowrap;font:italic clamp(16px,1.7vw,26px)/1 Georgia,serif;color:#fff1cd;background:linear-gradient(90deg,#4b1329ef,#802139f7,#4b1329ef);padding:.36em 1.35em .42em;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);border-block:1px solid #efc477}
+.yearRibbon b,.yearRibbon i{color:#ffda79;font-style:normal;letter-spacing:.045em}
+.yearRibbon i{font-size:.68em}
+@media(max-height:490px){.yearRibbon{top:3px;font-size:15px}}
