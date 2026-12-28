@@ -4,12 +4,13 @@ if(!details.some(p=>p.name)){for(let id of ["find","names","dept"])$(id).hidden=
 let cx=0,cy=-1,zoom=1,aspect=2,tracking=null,following=true,flight=0;
 const limit=(v,r)=>Math.max(-Math.max(0,r),Math.min(Math.max(0,r),v));
 function move(draw=true){
+ window.loadZones?.(cx,68/zoom);
  let w=68/zoom,h=w/aspect;
- cx=limit(cx,170-w/2);cy=limit(cy+15,31-h/2)-15;
+ cx=limit(cx+34,204-w/2)-34;cy=limit(cy+15,31-h/2)-15;
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
  world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
- let id=cy<-19?cx>102?4:2:cx>102?3:cx< -102?5:districtOf(cx);
+ let id=cx< -170?(cy<-19?8:7):cx< -102&&cy<-21?6:cy<-19?cx>102?4:2:cx>102?3:cx< -102?5:districtOf(cx);
  for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',w<150&&+b.dataset.zone===id);
  if(draw)render(0)
 }
@@ -19,18 +20,18 @@ function travel(x,y,width){
  function go(t){if(n!==flight)return;let u=Math.min(1,(t-start)/Math.min(1900,500+Math.hypot(x-X,y-Y)*10)),k=paused?1:u*u*(3-2*u);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
  go(start)
 }
-function fit(){stopCamera();cx=0;cy=-15;zoom=68/Math.max(340,62*aspect);move()}
+function fit(){stopCamera();cx=-34;cy=-15;zoom=68/Math.max(408,62*aspect);move()}
 function layout(){
- let available=innerHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
+ let available=innerHeight-$('arcade').offsetHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
  let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
  view.style.height=Math.max(170,h)+'px';h=view.clientHeight;aspect=w/h;
- let ratio=Math.min(1.55,1900/w,1100/h);renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+ let ratio=Math.min(window.detailRatio||1.55,1900/w,1100/h);renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
  if(!world.style.width){world.style.width=world.style.height='100%';zoom=Math.max(1,68/(35*aspect))}
  move()
 }
-new ResizeObserver(layout).observe(view);window.addEventListener('resize',layout);layout();
+new ResizeObserver(layout).observe(view);new ResizeObserver(layout).observe($('arcade'));window.addEventListener('resize',layout);layout();
 function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){
- stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(340,62*aspect),v));
+ stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(408,62*aspect),v));
  let d=68/old-68/zoom;cx+=d*(x/view.clientWidth-.5);cy-=d*(y/view.clientHeight-.5)/aspect;move()
 }
 view.addEventListener('wheel',e=>{e.preventDefault();let b=view.getBoundingClientRect();scale(zoom*Math.exp(-e.deltaY*.0016),e.clientX-b.left,e.clientY-b.top)},{passive:false});

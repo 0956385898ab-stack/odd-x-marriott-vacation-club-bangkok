@@ -6,10 +6,10 @@ function studio(){
 function model(a,look){
  let b=a.body.clone();b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
- dress(b,look,club.born(club.uid(a)));return b
+ dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift;return b
 }
 window.paintAvatar=(p,a,look,size)=>{
- let room=studio(),b=model(a,look);room.add(b);b.rotation.y=-.28
+ let room=studio(),b=model(a,look);room.add(b);b.rotation.y=-.43
  let cam=new T.OrthographicCamera(-1.82,1.82,1.72,-1.72,.1,50);cam.position.set(0,2.4,8);cam.lookAt(0,1.32,0)
  portrait.setSize(size*2,size*2,false);portrait.render(room,cam)
  let c=add(p,'canvas','','portrait');c.width=c.height=size*2;c.style.width=size+'px';c.setAttribute('aria-label',a.name);c.getContext('2d').drawImage(portrait.domElement,0,0)
@@ -27,12 +27,12 @@ window.partyRoom=(p,guests,event)=>{
  for(let j=-3;j<=3;j++){box(room,j,1,0,.89,.09,1.14,cream,.04);for(let n=-1;n<=1;n++){box(room,j+n*.22,1.13,0,.2,.2,.57,[green,red,gold,wood][(j+3)%4]);if(j<0)box(room,j+n*.22,1.15,.3,.032,.04,.8,wood)}}
  team.forEach((a,i)=>{
  let b=model(a,club.wardrobe(club.uid(a))),x=[-2,0,2,-4.25,4.25,0][i],z=i<3?-1.46:i===5?2:0
- b.position.set(x,0,z);b.rotation.y=-x*.18;room.add(b);players.push(b);box(room,x,.3,z,.96,.6,.87,ink)
+ b.position.set(x,b.userData.lift,z);b.rotation.y=-x*.18;room.add(b);players.push(b);box(room,x,.3,z,.96,.6,.87,ink)
  })
  let label=add(stage,'div','','names');for(let a of team)btn(label,a.name,()=>club.profile(a))
  function draw(t){
  if(!canvas.isConnected||!dialog.open)return
- players.forEach((b,i)=>{let seated=paused||Math.sin(t*.00046+i*4)<.72;b.position.y=seated?.46:.03;b.children[0].rotation.x=b.children[2].rotation.x=seated?-1.47:0;b.children[3].rotation.z=paused?0:.3+.31*Math.sin(t*.002+i)})
+ players.forEach((b,i)=>{let seated=paused||Math.sin(t*.00046+i*4)<.72;b.position.y=seated?.46:.03+b.userData.lift;b.children[0].rotation.x=b.children[2].rotation.x=seated?-1.47:0;b.children[3].rotation.z=paused?0:.3+.31*Math.sin(t*.002+i)})
  portrait.setSize(960,486,false);portrait.render(room,cam);canvas.getContext('2d').drawImage(portrait.domElement,0,0)
  if(!paused&&dialog.open)setTimeout(()=>draw(performance.now()),230)
  }
@@ -43,7 +43,8 @@ window.greet=(a,label)=>{focus(a);a.tag.textContent=a.name+' · '+label;setTimeo
 $('reset').onclick=()=>{clearPick();switchTo(0)}
 window.dressTick=a=>{
  const riding=a.action!=='idle'&&!!a.seat,scale=riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
- a.body.scale.setScalar(scale);a.fx?.forEach(f=>f(elapsed))
+ a.body.scale.setScalar(scale*(a.play?.size??1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*scale);a.fx?.forEach(f=>f(elapsed))
+ if(a.envelope){a.envelope.hidden=a.hit.hidden;place(a.envelope,a.root.position.x+1.4,a.root.position.y+scale*2.74,a.root.position.z)}
  if(a.bubble){a.bubble.hidden=a.hit.hidden||!(a.tag.classList.contains('active')||a===chosen);place(a.bubble,a.root.position.x,a.root.position.y+scale*2.75+.94,a.root.position.z)}
 }
 window.updateCast=()=>{
@@ -56,6 +57,7 @@ window.updateCast=()=>{
  for(let a of people){
  let id=club.uid(a),look=club.wardrobe(id),birthday=club.born(id),key=JSON.stringify([look,birthday])
  if(a.lookKey!==key){a.fx=dress(a.body,look,birthday);a.lookKey=key}
+ if(id===club.current()&&club.unread()){a.envelope??=add(world,'button','','letter');a.envelope.textContent='✉ '+club.unread();a.envelope.onclick=()=>document.getElementById('mail').click()}else{a.envelope?.remove();a.envelope=null}
  let status=club.one('profile',id)?.status
  if(status){a.bubble??=add(world,'span','','bubble');a.bubble.textContent=status}
  else if(a.bubble){a.bubble.remove();a.bubble=null}

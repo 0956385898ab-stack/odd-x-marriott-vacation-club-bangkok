@@ -13,6 +13,7 @@ function direct(a){
 }
 // User-directed rides always bind to a live seat, never a fallback path.
 function board(a,dest){
+ window.releasePlay?.(a);
  const kind=dest.ride;
  const choices=stations.filter(s=>s.kind===kind&&s.ride?.g&&(!s.owner||s.owner===a||(!s.owner.boarded&&!s.owner.manual&&s.owner.action===kind))&&(!s.gate.owner||s.gate.owner===a||s.gate.owner===s.owner));
  const score=s=>(s===dest.preferred?-1000:0)+(s.owner&&s.owner!==a?250:0)+dist(dest,s);
@@ -38,6 +39,9 @@ function sendTo(a,e){
  let z0=project(0,0,0)[1],z1=project(0,0,1)[1];
  a.hit.blur();hint.textContent=normalHint;a.manual=e.dest||{x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)};
  let {x,z}=a.manual;
+ if(!e.ride&&window.dropPlay?.(a,x,z,e)){a.manual=null;return}
+ window.releasePlay?.(a);
+
  if(x>-100&&x<-39&&z<28){if(x<-69&&z<5)a.manual.ride='ship';else if(x>-65&&z<4)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-65&&z>5)a.manual.ride='cars'}
  if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  let hit=stations.filter(s=>s.ride?.g).map(s=>{
@@ -59,18 +63,20 @@ let lastTap=0,lastPerson=null;
 function clearPick(){chosen=null;ring.visible=false;view.classList.remove('choosing');hint.textContent=normalHint;render(0)}
 function pickPerson(a){
  if(dialog.open)return;
+ if(a.play&&chosen&&chosen!==a){window.joinPlay(chosen,a.play.id);return}
  if(chosen&&chosen!==a&&a.seat?.ride?.g&&a.action===a.seat.kind){board(chosen,{ride:a.action,preferred:a.seat,x:a.seat.x,z:a.seat.z});return}
  let t=performance.now();if(lastPerson===a&&t-lastTap<570){lastPerson=null;clearPick();select(a);return}
- lastPerson=a;lastTap=t;choose(a)}
+ lastPerson=a;lastTap=t;choose(a);window.focusPlayerGame?.(a)}
 function choose(a){stopCamera();clearTimeout(timer);chosen=a;view.classList.add('choosing');hint.textContent=a.name+' · Select a destination or press Esc';render(0)
 }
 view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a.hit===e.target||a.tag===e.target):null;if(fingers.size>1)marker.hidden=true});
 view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
+ let drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-play]');if(drop){window.joinPlay(grab,drop.dataset.play);grab=null;return}
  let under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ride');
  let k=under&&Object.keys(rideLabels).find(k=>under.textContent.startsWith(rideLabels[k]));
  if(k)rideRequest(grab,k);else sendTo(grab,e)
  }grab=null});
-view.addEventListener('click',e=>{if(chosen&&!e.target.closest('button')&&!dragged)sendTo(chosen,e)});
+view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){if(chosen)sendTo(chosen,e);else window.inspectPlay?.(e)}});
 view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true});
 document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>switchTo(+b.dataset.zone));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});

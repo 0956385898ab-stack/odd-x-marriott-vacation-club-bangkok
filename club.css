@@ -29,3 +29,33 @@
 #panel small{letter-spacing:.04em;display:block;line-height:1.5}#panel .boutique{color:white}.gather strong{line-height:1.6}#next{scroll-margin-top:60px}#panel .names .chip{max-width:100%}#world .boutique{max-width:none}#world .hit.big{scale:1.08}#panel h2{overflow-wrap:anywhere}
 
 #close{position:sticky;top:0;z-index:10;background:#f5f1ea;color:#812b3d;min-width:36px}.toast{pointer-events:none}#panel .chip:focus-visible,#panel .primary:focus-visible{outline:2px solid #512}
+#mailTools,#arcade,.photoStrip{display:flex;align-items:center;gap:6px;font-size:12px}
+#mailTools button{padding:6px 9px;white-space:nowrap;color:#f6deb4}
+#mailTools button+button{border-left:1px solid #ffffff40}
+#arcade[hidden],#stage.photo :is(.tools,.districts,.caption,#feed,#arcade,.tag,.gate,.hit,.heart,.letter,.bubble,.playSign){display:none!important}
+#arcade,.photoStrip{background:#392634;color:#fff5dd;padding:7px 12px;flex-wrap:wrap;justify-content:center}
+#arcade strong{color:#ffdb76;margin-right:6px}
+#arcade :is(button,select),.photoStrip button{padding:6px 9px;background:#ffffff14;border:1px solid #ffffff25;border-radius:4px}
+#arcade select{max-width:165px;background:#302535}
+#arcade button:hover,.photoStrip button:hover,#arcade button:focus-visible{background:#812b3d}
+#stage.photo{position:fixed;inset:0;z-index:5000;padding:0;overflow:hidden}
+#stage.photo :is(#split,#view){width:100vw!important;height:100dvh!important}
+.photoStrip{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;z-index:50}
+.heart,.letter{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:30;color:#ff3873;font-size:21px}
+.letter{pointer-events:auto;color:#fff0bd;background:#812b3d;padding:3px 7px;font-size:13px;border-radius:10px}
+#world .playSign{outline:1px solid #f6deb45c;cursor:pointer}
+#world .playSign:hover,#world.choosing .playSign{background:#ffde87;color:#382b23}
+@media(max-width:1200px){header{flex-wrap:wrap;height:auto;gap:4px 10px;padding-block:8px}#mailTools{margin-left:auto}#stage .districts{flex-wrap:wrap}}
+@media(max-width:760px){#mailTools{width:100%;justify-content:flex-end;font-size:11px}#mailTools button{padding:2px 6px}#arcade{justify-content:flex-start;flex-wrap:nowrap;overflow:auto;white-space:nowrap}#arcade>*{flex:none}#arcade small{max-width:135px;white-space:normal}#stage .tools{flex-wrap:wrap}}
+
+#arcade small{color:#f7deb8;letter-spacing:.02em}#world.choosing .playSign,#view.choosing .playSign{outline:2px solid #ffd369}
+
+@media(max-width:760px){
+ #stage #arcade{flex-wrap:wrap;gap:4px;padding:5px 7px}
+ #stage #arcade :is(button,select){padding:6px 7px;font-size:12px}
+ #arcade strong,#arcade [aria-label=Participant]{order:-3}
+ #arcade .startPlay{order:-2;background:#812b3d}
+ #arcade .exitPlay{order:-1;color:#ffe9ae}
+ #stage .districts button,#stage .tools button{padding-block:5px}
+ #stage #arcade small{order:1;max-width:100%;font-size:11px}
+}

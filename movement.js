@@ -9,6 +9,10 @@ for(let x=-168;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
+// A continuous pedestrian strip from the shopping district to the play area.
+for(let x=-237;x< -168;x+=1.5)for(let z of [0,1.5,3]){
+ let c={x,z};cells.push(c);grid.set(key(x,z),c)
+}
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
 // Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
 function route(start,end){
@@ -40,7 +44,7 @@ const details=window.hubData.profiles.length?window.hubData.profiles:Array.from(
 const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%3===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sit'?i%3===0:i%2===0);
 function districtWalk(c,zone){
  if(c.station||c.owner||canals.some(u=>Math.abs(c.x-u)<5)||Math.abs(c.x-135)<3&&c.z>32&&c.z<58)return false;
- return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.x>-99&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57,c.x< -107&&c.z<26][zone]
+ return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.x>-99&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57,c.x< -107&&c.x>=-168&&c.z<26][zone]
 }
 for(let i=initial.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[initial[i],initial[k]]=[initial[k],initial[i]]}
 for(let [i,p] of details.entries())spawn(i,p);
@@ -58,11 +62,11 @@ function spawn(i,p){
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
-function render(dt){ambient(dt);if(dt)trackCamera(dt);animateParks();
- for(let a of people){if(dt)advance(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
+function render(dt){ambient(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);animateParks();
+ for(let a of people){if(dt&&!a.play)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:2.58*a.body.scale.x+a.body.position.y),z)}
  if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;if(world.route)world.route();positionLabels();renderer.render(scene,camera)
 }
-function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<50)return;render(Math.min(.12,(t-last)/1000));last=t}
+function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);
 renderer.setSize(innerWidth<700?1536:2048,innerWidth<700?768:1024,false);
 const shadow=new T.CircleGeometry(.63,18),shade=new T.MeshBasicMaterial({color:0x47331e,transparent:true,opacity:.19,depthWrite:false});

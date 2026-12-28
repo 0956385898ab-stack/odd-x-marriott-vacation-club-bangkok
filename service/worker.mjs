@@ -8,7 +8,7 @@ export default {async fetch(req,env,ctx){
  const headers={'Access-Control-Allow-Origin':allowed?origin:live,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'}
  const reply=(data,status=200)=>Response.json(data,{status,headers})
  const room=env.ROOM.get(env.ROOM.idFromName('community'))
- const notify=audience=>ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify(audience)}).catch(()=>{}))
+ const notify=(audience,revoke=false)=>ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify({audience,revoke})}).catch(()=>{}))
  if(allowed&&req.headers.get('Upgrade')==='websocket')return room.fetch(req)
  if(req.method==='OPTIONS')return new Response(null,{headers})
  if(req.method!=='POST'||origin&&!allowed)return reply({},403)
@@ -35,7 +35,7 @@ export default {async fetch(req,env,ctx){
  check(admin&&await valid(to));let token=crypto.randomUUID()+crypto.randomUUID()
  if(d.revoke)await sql('DELETE FROM access WHERE uid=?',to).run()
  else await sql('INSERT OR REPLACE INTO access VALUES(?,?)',await digest(token),to).run()
- notify([to]);return reply({token:d.revoke?'':token})
+ notify([to],true);return reply({token:d.revoke?'':token})
  }
  if(op==='photo'){
  let r=await sql("SELECT src FROM photos WHERE id=? AND (author=? OR EXISTS (SELECT 1 FROM records WHERE kind='post' AND json_extract(body,'$.photo')=?) OR EXISTS (SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?))",id,me,id,'asset:'+id).first();return reply({src:r?.src})
@@ -103,10 +103,10 @@ export class Updates {
    this.ctx.acceptWebSocket(server)
    return new Response(null,{status:101,webSocket:client})
   }
-  const audience=await req.json()
+  const {audience,revoke}=await req.json()
   for(let socket of this.ctx.getWebSockets()){
    const user=socket.deserializeAttachment()
-   if(user&&(!audience.length||audience.includes(user)))try{socket.send('refresh')}catch{}
+   if(user&&(!audience.length||audience.includes(user)))try{socket.send('refresh');if(revoke)socket.close(4001,'Access changed')}catch{}
   }
   return new Response('ok')
  }

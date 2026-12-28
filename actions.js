@@ -41,13 +41,13 @@ function plan(a){
 function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
  const swim=act==="pool",sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
- let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?.49*Math.sin(a.phase):0;
+ let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?(b.userData.shoe===19?.19:.49)*Math.sin(a.phase):0;
  if(act==='idle'&&!a.leaving)p.y=deckY(p.x,p.z);
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);
  b.rotation.x+=((swim?1.24*Math.cos(elapsed*.54+a.i):sleep?-Math.PI/2:0)-b.rotation.x)*lerp;
  b.rotation.y+=Math.atan2(Math.sin(a.angle-b.rotation.y),Math.cos(a.angle-b.rotation.y))*lerp;
  b.rotation.z=dance?.24*Math.sin(t):sing?.08*Math.sin(t):0;
- b.position.y=dance?.32*Math.abs(Math.sin(t)):sleep?.025*Math.sin(t):Math.abs(step)*.12;
+ a.poseY=b.position.y=dance?.32*Math.abs(Math.sin(t)):sleep?.025*Math.sin(t):Math.abs(step)*.12;
  for(let i=0;i<2;i++){
   let d=i?1:-1;a.legs[i].rotation.x=swim?.28*d*Math.sin(t*3):sit?-1.46:dance?.48*Math.sin(t)*d:step*d;
   a.arms[i].rotation.x=swim?t*2+i*Math.PI:sing&&i?-1.96:sit?-.54+.14*Math.sin(t):dance?-.72:-step*d;

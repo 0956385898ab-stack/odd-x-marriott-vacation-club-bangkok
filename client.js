@@ -32,7 +32,7 @@ async function sync(){
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
- get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+ get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
 async function picture(p,src,alt){
@@ -89,7 +89,7 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={profile,storeView,uid,wardrobe,born,one,all}
+window.club={current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 
@@ -102,6 +102,6 @@ function connect(){
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
 window.startClub=async()=>{await sync();connect()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(connect)}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 

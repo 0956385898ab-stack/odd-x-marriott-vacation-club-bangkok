@@ -58,3 +58,14 @@ function conversation(id){
 dialog.addEventListener('close',()=>window.refreshPanel=null)
 window.club.wall=wall
 
+
+get('mail').onclick=()=>member()?inbox():locked(panel('My Messages'))
+get('bells').onclick=()=>{
+ let p=panel('Notifications')
+ if(!member())return locked(p)
+ window.refreshPanel=()=>{p.querySelectorAll('.alertRow').forEach(n=>n.remove())
+ let messages=all('msg').filter(r=>r.recipient===me&&!r.data.read)
+ if(!messages.length)add(p,'p','No unread messages.','alertRow')
+ for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')}
+ window.refreshPanel()
+}

@@ -14,6 +14,134 @@ window.firstEvent={
 }
 ;window.goods=[
  {
+  "id": "i2-7",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Extreme Platform High Heels",
+  "elite": false,
+  "color": "#db2860"
+ },
+ {
+  "id": "i2-8",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Stiletto Heels",
+  "elite": false,
+  "color": "#91142e"
+ },
+ {
+  "id": "i2-9",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Golden Crystal Heels",
+  "elite": false,
+  "color": "#ffb514"
+ },
+ {
+  "id": "i2-10",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Diamond Heels",
+  "elite": false,
+  "color": "#82eaff"
+ },
+ {
+  "id": "i2-11",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Giant Platform Boots",
+  "elite": false,
+  "color": "#381e50"
+ },
+ {
+  "id": "i2-12",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Thigh-high Boots",
+  "elite": false,
+  "color": "#9e214a"
+ },
+ {
+  "id": "i2-13",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Futuristic Sneakers",
+  "elite": false,
+  "color": "#35e1ce"
+ },
+ {
+  "id": "i2-14",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Neon LED Boots",
+  "elite": false,
+  "color": "#7129cf"
+ },
+ {
+  "id": "i2-15",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Duck Slippers",
+  "elite": false,
+  "color": "#ffd324"
+ },
+ {
+  "id": "i2-16",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Panda Paws",
+  "elite": false,
+  "color": "#f3f1db"
+ },
+ {
+  "id": "i2-17",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Rainbow Shoes",
+  "elite": false,
+  "color": "#fc6278"
+ },
+ {
+  "id": "i2-18",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Cloud Shoes",
+  "elite": false,
+  "color": "#bceaff"
+ },
+ {
+  "id": "i2-19",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Roller Skates",
+  "elite": false,
+  "color": "#ee4482"
+ },
+ {
+  "id": "i2-20",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Formal Leather Shoes",
+  "elite": false,
+  "color": "#542515"
+ },
+ {
+  "id": "i2-21",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Bunny Paws",
+  "elite": false,
+  "color": "#ffc9d8"
+ },
+ {
+  "id": "i2-22",
+  "shop": 2,
+  "slot": "shoes",
+  "name": "Tiger Paws",
+  "elite": false,
+  "color": "#f98823"
+ },
+ {
   "id": "i0-0",
   "name": "Dinner suit",
   "shop": 0,
@@ -613,8 +741,7 @@ window.firstEvent={
   "slot": "suit",
   "color": "#944778"
  }
-]
-;
+];
 const endpoint=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8796':'https://odd-bangkok-community.odd-bangkok-hub.workers.dev'
 let access=new URLSearchParams(location.hash.slice(1)).get('access')
 if(access){history.replaceState(null,'',location.pathname+location.search)}
@@ -649,7 +776,7 @@ async function sync(){
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
- get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+ get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
 async function picture(p,src,alt){
@@ -706,7 +833,7 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={profile,storeView,uid,wardrobe,born,one,all}
+window.club={current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 
@@ -719,7 +846,7 @@ function connect(){
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
 window.startClub=async()=>{await sync();connect()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(connect)}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 
 
@@ -838,6 +965,17 @@ function conversation(id){
 dialog.addEventListener('close',()=>window.refreshPanel=null)
 window.club.wall=wall
 
+
+get('mail').onclick=()=>member()?inbox():locked(panel('My Messages'))
+get('bells').onclick=()=>{
+ let p=panel('Notifications')
+ if(!member())return locked(p)
+ window.refreshPanel=()=>{p.querySelectorAll('.alertRow').forEach(n=>n.remove())
+ let messages=all('msg').filter(r=>r.recipient===me&&!r.data.read)
+ if(!messages.length)add(p,'p','No unread messages.','alertRow')
+ for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')}
+ window.refreshPanel()
+}
 
 function report(p,e,people){
  add(p,'p',arrival.map((v,i)=>v+' · '+people.filter(r=>r.data.arrival===i).length).join('  /  '))

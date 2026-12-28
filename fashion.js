@@ -1,7 +1,7 @@
 // Clothing is attached to the moving body, hands and feet. Previews use detached clones.
 window.cast=people
 const club=window.club
-function clearDress(body){
+function clearDress(body){body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=true;
  let old=[];body.traverse(o=>{if(o.name==='garment')old.push(o)})
  for(let o of old)o.removeFromParent()
 }
@@ -48,7 +48,7 @@ function dress(body,look,birthday){
  if(i===9)part(0,1.59,.47,1,.2,.1,gold)
  if(i===11){for(let j=0;j<6;j++)part(.026*j*j,2+j*.14,0,1-j*.15,.2,.85-j*.1,gold);part(0,.53,0,1,.84,.78,gold)}
  }
- }else if(shop===1||shop===2){
+ }else if(shop===2){footwear(body,rig,i,c,fx)}else if(shop===1){
  if(shop===1&&(i===4||i===6))skirt(c,i===4?.56:.29)
  else for(let j of [0,2]){
  let leg=rig(limbs[j]),w=shop===1&&i>=3?.41:.337
