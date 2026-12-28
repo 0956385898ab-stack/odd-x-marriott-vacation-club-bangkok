@@ -1,12 +1,24 @@
 // Clothing is attached to the moving body, hands and feet. Previews use detached clones.
 window.cast=people
 const club=window.club
-function clearDress(body){body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=true;
+function clearDress(body){body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
  let old=[];body.traverse(o=>{if(o.name==='garment')old.push(o)})
  for(let o of old)o.removeFromParent()
 }
 function dress(body,look,birthday){
  clearDress(body)
+ if(body.getObjectByName('moonSkirt')){
+ const shops=Object.values(look).filter(Boolean).map(o=>Number((o.base||o.id).slice(1).split('-')[0]))
+ body.getObjectByName('moonBow').visible=!shops.includes(0)&&!shops.includes(7)
+ body.getObjectByName('moonSkirt').visible=!shops.includes(1)&&!shops.includes(7)
+ body.getObjectByName('moonPony').visible=!shops.includes(6)
+ for(const j of [0,2]){
+  const leg=body.children[j]
+  leg.getObjectByName('moonBoot').visible=!shops.includes(2)
+  for(const name of ['moonShaft','moonTrim'])leg.getObjectByName(name).visible=!shops.includes(2)&&!shops.includes(1)&&!shops.includes(7)
+  body.children[j+1].getObjectByName('moonCuff').visible=body.getObjectByName('moonBow').visible
+ }
+ }
  const rig=p=>{let g=group(p,0,0,0);g.name='garment';return g}
  let layer=rig(body),part=(...args)=>box(layer,...args),fx=[]
  const limbs=body.children.slice(0,4)

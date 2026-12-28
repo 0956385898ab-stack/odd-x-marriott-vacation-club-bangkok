@@ -21,6 +21,7 @@ function person(name,i){
  const face=group(body,0,0,0);face.name='expression'
  if(hero)for(let s of [-1,1])box(body,s*.51,1.81,-.13,.33,.72,.41,0xffcd25,.16).rotation.z=s*.34
  if(hero){box(body,0,.61,0,.9,.23,.65,0x772499);box(body,.5,1.93,-.23,.35,.7,.36,hc);box(body,0,1.8,.42,.14,.14,.05,0xffbc35).rotation.z=.785}
+ if(name==='Ikawa, Hanako')moonHero(body)
  const tag=document.createElement('button');tag.className=profile.manager?'tag manager':'tag';tag.title=name;tag.textContent=name;world.append(tag);
  const a={root,body,legs,arms,tag,name,x,y,i,hero};a.styleIndex=styleIndex;changeFace(a,'');people.push(a);tag.onclick=()=>select(a);
 }
@@ -31,6 +32,7 @@ function changeFace(a,mood){
  a.mood=mood
  const face=a.body.getObjectByName('expression')
  face.clear()
+ if(a.name==='Ikawa, Hanako'){face.position.z=.031;if(!mood){for(const k of [-1,1]){const eye=(x,y,z,w,h,c)=>{let o=new T.Mesh(geo.moonSphere,mats[c]??=new T.MeshStandardMaterial({color:c}));o.position.set(x,y,z);o.scale.set(w,h,.021);face.add(o)};eye(k*.172,1.59,.399,.079,.113,ink);eye(k*.172,1.57,.407,.059,.082,0x167789);eye(k*.172-.016,1.626,.427,.025,.031,cream);eye(k*.172,1.695,.392,.086,.016,ink)}for(let k of [-1,1])box(face,k*.033,1.44,.387,.078,.021,.023,0x963b5e).rotation.z=k*.3;delete a.tag.dataset.mood;return}}
  const mark=(x,y,w,h,color=ink,angle=0,z=.402)=>{
   const part=box(face,x,y,z,w,h,.022,color,.009);part.rotation.z=angle
  }
@@ -73,4 +75,66 @@ function changeFace(a,mood){
  }else mark(0,1.4,.15,.038)
  const icon={laugh:'😄',cry:'😭',smirk:'😏',sleep:'😴',wow:'😲'}[mood]
  if(icon)a.tag.dataset.mood=icon;else delete a.tag.dataset.mood
+}// Hanako • 2016 reference, sharing the walking, riding and clothing rig.
+function moonHero(body){
+ const violet=0x203989,iris=0x3258b0,sea=0xfffaf5,light=0xc41a48,sun=0xffca32,skin=0xffe7d9
+ const orb=(p,x,y,z,w,h,d,c)=>{
+  const m=new T.Mesh(geo.moonSphere??=new T.SphereGeometry(1,24,16),mats[c]??=new T.MeshStandardMaterial({color:c}))
+  m.position.set(x,y,z);m.scale.set(w,h,d);p.add(m);return m
+ }
+ for(const child of body.children.slice(4))if(child.name!=='expression')child.visible=false
+ for(let k of [-1,1]){
+  const leg=body.children[k<0?0:2],arm=body.children[k<0?1:3]
+  leg.children[0].visible=false;leg.children[1].visible=false
+  orb(leg,0,-.17,0,.104,.25,.104,skin)
+  const boot=group(leg,0,0,0);boot.name="moonBoot"
+  orb(leg,0,-.356,0,.115,.219,.118,light).name='moonShaft'
+  orb(leg,0,-.174,0,.12,.03,.12,cream).name='moonTrim'
+  orb(boot,0,-.518,.046,.119,.086,.18,light)
+  arm.children.forEach(o=>o.visible=false)
+  orb(arm,0,-.16,0,.084,.23,.09,skin)
+  orb(arm,0,-.38,0,.09,.185,.089,sea)
+  orb(arm,0,-.288,0,.099,.035,.1,light).name='moonCuff'
+  orb(arm,0,-.516,0,.085,.093,.089,cream)
+  orb(arm,0,-.036,0,.136,.117,.155,sea)
+ }
+ orb(body,0,.946,0,.303,.38,.219,sea)
+ orb(body,0,1.27,0,.12,.18,.12,skin)
+ orb(body,0,.788,0,.314,.069,.235,sea)
+ const skirt=group(body,0,.76,0);skirt.name='moonSkirt'
+ for(let j=0;j<16;j++){
+  const panel=group(skirt,0,0,0);panel.rotation.y=j*Math.PI/8
+  orb(panel,0,-.15,.315,.11,.235,.067,j%2?iris:violet).rotation.x=-.58
+  orb(panel,0,-.31,.421,.096,.026,.056,iris)
+ }
+ const bow=group(body,0,0,0);bow.name='moonBow'
+ for(const k of [-1,1]){
+  orb(bow,k*.18,1.173,.147,.234,.065,.09,violet).rotation.z=k*.46
+  orb(bow,k*.166,1.06,.224,.18,.126,.063,light).rotation.z=k*.31
+  orb(bow,k*.108,.939,.226,.058,.15,.037,light).rotation.z=k*.48
+  orb(bow,k*.232,.788,-.244,.248,.134,.093,light).rotation.z=k*.4
+ }
+ orb(bow,0,1.06,.286,.095,.095,.046,sun)
+ orb(bow,0,1.06,.328,.06,.06,.024,0xfb3862)
+ const hair=group(body,0,0,0);hair.name='moonPony'
+ orb(hair,0,1.762,-.063,.535,.546,.479,sun)
+ orb(body,0,1.636,.04,.461,.457,.407,skin)
+ for(let k of [-1,1]){
+  orb(hair,k*.426,2.167,-.067,.205,.205,.21,sun)
+  orb(hair,k*.45,2.183,.087,.147,.147,.073,sea)
+  orb(hair,k*.45,2.183,.122,.12,.12,.065,light)
+  orb(hair,k*.425,2.23,.183,.036,.036,.016,cream)
+  const points=[[.46,2.15,-.18],[.59,1.89,-.29],[.65,1.26,-.32],[.831,.61,-.31],[.82,.32,-.21],[.684,.263,-.157],[.625,.368,-.143]]
+  for(const j of [0,1]){
+   const curve=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(x*k,y,z+j*.074)))
+   hair.add(new T.Mesh(new T.TubeGeometry(curve,32,j?.022:.083,10,false),mats[j?cream:sun]))
+  }
+  orb(hair,k*.418,1.774,.16,.1,.32,.132,sun).rotation.z=k*.17
+  orb(body,k*.45,1.366,.173,.043,.084,.044,sun)
+  orb(hair,k*.222,1.996,.28,.26,.142,.136,sun).rotation.z=-k*.56
+  orb(hair,k*.11,2.021,.316,.084,.175,.109,sun).rotation.z=k*.54
+  orb(hair,k*.15,1.817,.391,.167,.025,.022,sun).rotation.z=k*.32
+  orb(body,k*.284,1.483,.354,.063,.03,.022,0xfda1a1)
+ }
+ orb(hair,0,1.784,.425,.046,.059,.025,light)
 }

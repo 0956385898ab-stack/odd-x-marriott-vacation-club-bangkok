@@ -1,5 +1,5 @@
-const caps={run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
-const durations={mystery:6100,mega:35000,spiral:13000,racer:13000,raft:13000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
+const caps={dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+const durations={dino:90000,mystery:6100,mega:35000,spiral:13000,racer:13000,raft:13000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
 function add(w,user,id,preferred){

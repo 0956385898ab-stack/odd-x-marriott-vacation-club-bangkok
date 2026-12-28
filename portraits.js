@@ -42,6 +42,7 @@ window.partyRoom=(p,guests,event)=>{
 window.greet=(a,label)=>{focus(a);a.tag.textContent=a.name+' · '+label;setTimeout(()=>a.tag.textContent=a.name,2600)}
 $('reset').onclick=()=>{clearPick();switchTo(0)}
 window.dressTick=a=>{
+ if(a.hero){const pony=a.body.getObjectByName('moonPony');if(pony)pony.rotation.z=.014*Math.sin(elapsed*3)}
  const riding=a.action!=='idle'&&!!a.seat,scale=riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
  window.magicTick?.(a);if(a.play)a.body.position.y=(a.body.userData.lift||0)*scale*(a.play.size??1)*(a.magicScale||1);a.body.scale.setScalar(scale*(a.play?.size??1)*(a.magicScale||1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*a.body.scale.x);a.fx?.forEach(f=>f(elapsed))
  if(a.envelope){a.envelope.hidden=a.hit.hidden;place(a.envelope,a.root.position.x+1.4,a.root.position.y+scale*2.74,a.root.position.z)}

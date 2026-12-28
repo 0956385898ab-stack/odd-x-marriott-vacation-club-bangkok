@@ -64,6 +64,7 @@ function choose(a){if(a!==mineActor())return;stopCamera();clearTimeout(timer);ch
 }
 view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a===mineActor()&&(a.hit===e.target||a.tag===e.target)):null;if(fingers.size>1)marker.hidden=true});
 view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
+ if(hitsRex(e)){grab=null;directRide('dino');return}
  let target=boatTarget(e)
  if(target!=null){grab=null;directRide('boat',target);return}
  let drop=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-play]');if(drop){window.joinPlay(grab,drop.dataset.play);grab=null;return}
@@ -71,7 +72,7 @@ view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
  let k=under&&Object.keys(rideLabels).find(k=>under.textContent.startsWith(rideLabels[k]));
  if(k)rideRequest(grab,k);else sendTo(grab,e)
  }grab=null});
-view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){groundTap(e)}});
+view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){if(hitsRex(e))directRide('dino');else groundTap(e)}});
 view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true;hideLanding()});
 const boats=stations.filter(st=>st.kind==='boat')
 const landing=boats.filter((_,i)=>i%2===0).map((_,i)=>{let b=add(world,'span','Board ↓','boardHere');b.hidden=true;return b})
@@ -99,7 +100,7 @@ document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>switchTo(+b.da
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});
 
 view.addEventListener('dblclick',e=>{let a=people.find(p=>p.hit===e.target||p.tag===e.target);if(a&&!dialog.open){clearPick();select(a)}});
-const rideLabels={tuk:'Tuk-tuk',ship:'Pirate Ship',coaster:'Roller coaster',pool:'Swimming Pool',cars:'Bumper Cars',boat:'River boat'};
+const rideLabels={dino:'Dino Express',tuk:'Tuk-tuk',ship:'Pirate Ship',coaster:'Roller coaster',pool:'Swimming Pool',cars:'Bumper Cars',boat:'River boat'};
 function rideRequest(a,id){if(a!==mineActor())return;pickRide(id)}
 function pickRide(id){directRide(id)}
 for(let s of signs){
@@ -112,7 +113,7 @@ for(let s of signs){
 refreshSigns();
 
 let targetPerson=null;
-const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5]];
+const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5],['Dino Express','dino']];
 for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
 $('go').onchange=e=>{
  if(!stops[+e.target.value])return;let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
