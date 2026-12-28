@@ -114,7 +114,7 @@ function displaySettings(p){
 function adaptWorld(){
  let mobile=displayChoice==='Mobile Mode'||displayChoice==='Auto Detect'&&mediaWorld.matches
  document.body.classList.toggle('mobileWorld',mobile)
- if(mobile&&!activeGame)zoom=Math.max(zoom,68/23)
+ if(mobile&&!activeGame)zoom=68/23
  layout()
 }
 function ownCharacter(follow){
@@ -124,7 +124,7 @@ function ownCharacter(follow){
  stopCamera();targetPerson=a;travel(p.x,-.6*p.z+.8*p.y+1.4,18);if(follow){flight++;tracking=a;zoom=68/18;trackCamera(1);render(0)}
 }
 function destinations(){
- openPanel();add(content,'h2','Explore')
+ openPanel();add(content,'h2','Explore');actionButton(content,'Reset to Office',()=>{dialog.close();$('reset').click();$('office').scrollIntoView()}).className='chip'
  for(let b of stage.querySelectorAll('.districts button'))actionButton(content,b.textContent,()=>{dialog.close();b.click();if(b.dataset.zone!=null){$('office').scrollIntoView();}}).className='chip'
  add(content,'h3','Play together')
  for(let id of Object.keys(rideLabels))actionButton(content,rideLabels[id],()=>{dialog.close();pickRide(id)}).className='chip'
@@ -132,8 +132,11 @@ function destinations(){
 }
 let dock=add(stage,'div','','worldDock'),quick=add(stage,'div','','worldQuick')
 stage.prepend(quick)
-for(let [txt,fn] of [['World',destinations],['Profile',()=>$('mine').click()],['Wardrobe',()=>club.storeView(-1)],['Chat',()=>$('mail').click()],['Feed',()=>$('feedBtn').click()]])actionButton(dock,txt,fn)
-for(let [txt,fn] of [['Find Myself',()=>ownCharacter(false)],['Follow Me',()=>ownCharacter(true)],['Find',()=>$('find').click()],['Options',()=>$('settings').click()]])actionButton(quick,txt,fn)
+for(let [txt,fn] of [['World',destinations],['Profile',()=>$('mine').click()],['Backpack',()=>club.backpack()],['Chat',()=>$('mail').click()],['Feed',()=>$('feedBtn').click()]])actionButton(dock,txt,fn)
+function resetMobile(){
+ stopCamera();clearPick();zoom=68/23;move()
+}
+for(let [txt,fn] of [['Reset',resetMobile],['Find Myself',()=>ownCharacter(false)],['Follow Me',()=>ownCharacter(true)],['Find',()=>$('find').click()],['Options',()=>$('settings').click()]])actionButton(quick,txt,fn)
 mediaWorld.onchange=adaptWorld
 adaptWorld()
 

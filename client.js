@@ -64,7 +64,7 @@ function profile(a){
  add(p,'small','Reactions are local animations only.')
 }
 function myTools(p){
- for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['Backpack',backpack],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
  add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
 }
 function editMe(){
@@ -73,8 +73,34 @@ function editMe(){
  let checks=all('claim').filter(r=>product(r.data.item)?.elite).map(r=>{let i=r.data.item,b=field(p,product(i).name,'','checkbox');b.checked=v.display?.includes(i);return [i,b]})
  btn(p,'Save profile',async()=>{await save('profile',{data:{bio:bio.value,status:status.value,birthday:birthday.value,display:checks.filter(j=>j[1].checked).map(j=>j[0])}});profile(human(me))},'primary')
 }
+function backpack(){
+ const p=panel('Backpack','MY WARDROBE')
+ if(!member())return locked(p)
+ const current=wardrobe(me),owned=items().filter(i=>one('claim',me+'_'+i.id))
+ const worn=i=>current[i.slot]?.id===i.id
+ function section(title,group,active){
+ add(p,'h3',title)
+ if(!group.length)add(p,'p',active?'Original outfit':'Items you take off will appear here.')
+ for(const i of group){
+ let row=add(p,'div','','packRow'),txt=add(row,'div')
+ row.style.borderLeftColor=i.color
+ add(txt,'b',i.name)
+ const prev=current[i.slot]
+ add(txt,'small',i.slot+(!active&&prev?' · Replaces '+prev.name:''))
+ btn(row,active?'Put away':'Wear',async()=>{
+ await save('wear',{id:i.id,data:{remove:active}})
+ backpack();toast(active?i.name+' stored':prev?prev.name+' stored · Wearing '+i.name:'Wearing '+i.name)
+ })
+ }
+ }
+ section('Wearing',owned.filter(worn),true)
+ section('Stored',owned.filter(i=>!worn(i)),false)
+ btn(p,'My Wardrobe',()=>storeView(-1))
+ btn(p,'Mystery Collection',()=>window.mysteryShelf(human(me)))
+}
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
+ if(member())btn(p,'Backpack',backpack)
  let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
  let assortment=items().filter(i=>k>=0?i.shop===k:one('claim',id+'_'+i.id)&&(k===-1||i.elite))
@@ -84,12 +110,12 @@ function storeView(k){
  avatar(left,id,look,204);add(left,'h3',i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
  if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}
  else if(i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id))add(left,'p','Award eligibility required.')
- else btn(left,worn?'Take off':'Wear Now',async()=>{await save('wear',{id:i.id,data:{remove:worn}});toast(worn?'Removed':'Added to your wardrobe');storeView(k)},'primary')
+ else btn(left,worn?'Take off':'Wear Now',async()=>{await save('wear',{id:i.id,data:{remove:worn}});toast(worn?'Stored in Backpack':'Added to your wardrobe');storeView(k)},'primary')
  }
  for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
+window.club={backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 
