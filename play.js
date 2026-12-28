@@ -33,7 +33,7 @@ function releaseGame(a){
  if(p.id!=='space'&&s.x<-170){let next=cells.filter(c=>c.x< -168&&!c.owner).sort((l,r)=>Math.abs(l.x-s.x)-Math.abs(r.x-s.x))[0];if(next){a.cell.owner=null;a.cell=next;next.owner=a}}
  p.heart?.remove();p.props.removeFromParent();a.root.quaternion.identity();a.play=null;normalPose(a);a.action='idle';a.wait=22
  a.root.position.set(a.cell.x,deckY(a.cell.x,a.cell.z),a.cell.z)
- if(!s.players.length){if(lens===s&&s.saved)travel(...s.saved,true);s.running=false;s.t=0;s.selected=null;s.grabTime=null;s.holding=null;if(lens===s)lens=null}
+ if(!s.players.length){s.running=false;s.t=0;s.selected=null;s.grabTime=null;s.holding=null;if(lens===s)lens=null}
  if(s.winner===a)s.winner=null;if(s.holding===a){s.holding=null;s.grabTime=null}
  if(activeGame===s)drawBar()
 }
@@ -66,20 +66,20 @@ function joinGame(a,id,batch=false){
  chosen=null;lastPerson=null;view.classList.remove('choosing');stopCamera()
  showGame(id,!inFrame(s));if(s.running)aim(s);note(530);say(a.name+' · '+s.title);render(0)
 }
-window.joinPlay=(a,id)=>{if(a!==mineActor())return;showGame(id);command('join',id)}
+window.joinPlay=(a,id)=>{if(a!==mineActor())return;directRide(id)}
 function hitGame(x,z){
  if(x>-102||!built)return
  return Object.values(games).filter(s=>Math.abs(x-s.x)<=s.w+.5&&z>=s.z-s.d-3&&z<=s.z+s.d).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0]
 }
 window.dropPlay=(a,x,z,e)=>{if(e.dest)return false;let s=hitGame(x,z);if(s){window.joinPlay(a,s.id);return true}return false}
 window.inspectPlay=e=>{let b=world.getBoundingClientRect(),x=camera.left+(e.clientX-b.left)/b.width*(camera.right-camera.left),z=(-.8-camera.top+(e.clientY-b.top)/b.height*(camera.top-camera.bottom))/.6
- let s=hitGame(x,z);if(s)showGame(s.id);else if(document.body.classList.contains('mobileWorld')){let a=people.find(a=>club.uid(a)===club.current());if(a)sendTo(a,e)}}
+ let s=hitGame(x,z);if(s)directRide(s.id)}
 const oldDestination=$('go').onchange
 for(let s of Object.values(games))$('go').add(new Option(s.title,'play-'+s.id))
 $('go').onchange=e=>{
  if(!e.target.value.startsWith('play-'))return oldDestination(e)
  let id=e.target.value.slice(5);e.target.selectedIndex=0
- if(chosen)window.joinPlay(chosen,id);else showGame(id,true)
+ directRide(id)
 }
 const localBirthdayKey=()=>people.filter(a=>club.born(club.uid(a))).map(a=>a.name).join(' & ')
 const sparks=[]

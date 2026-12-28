@@ -14,7 +14,7 @@ function syncTime(s){
  if(s.id==='fans')burst(s,0,4,1,21)
  if(activeGame===s&&!s.classic){s.saved=[cx,cy,68/zoom];aim(s);note(550)}
  }
- if(was&&!s.running){s.holding=null;s.grabTime=null;if(lens===s){lens=null;if(s.saved)travel(...s.saved,true)}}
+ if(was&&!s.running){s.holding=null;s.grabTime=null;if(lens===s)lens=null}
 }
 function hydrate(data){
  if(data.now<lastSnapshot)return
@@ -25,7 +25,7 @@ function hydrate(data){
  if(a.liveGate&&!room)a.root.position.set(a.cell.x,.1,a.cell.z);a.liveGate=null;a.liveRoom=room?.id
  if(a.play&&a.play.id!==room?.id)releaseGame(a)
  if(a.sharedSeat&&(a.sharedSeat.kind!==room?.id||!room.start||room.start>data.now)){release(a);a.sharedSeat=null;normalPose(a);a.action='idle';a.wait=12;a.root.position.set(a.cell.x,.1,a.cell.z)}
- if(!room&&move&&move.stamp!==a.walkStamp){a.walkStamp=move.stamp;if(!move.exit)applyWalk(a,{...move})}
+ if(room||a.manual)a.parked=false; if(!room&&move&&move.stamp!==a.walkStamp){a.walkStamp=move.stamp;if(move.exit||move.jump)landAt(a,move);else{if(move.from)landAt(a,{ride:move.from});applyWalk(a,{...move})}}
  a.liveState=room?(room.start&&room.start<=data.now?'Playing':'Waiting'):move?.exit&&data.now-move.stamp<600?'Exiting':!data.online.includes(id)?'Offline':a.manual?'Walking':'Idle'
  }
  for(const s of [...Object.values(games),...Object.values(classic)]){
@@ -37,7 +37,7 @@ function hydrate(data){
  list.push(a)
  if(s.classic){
  const st=stations.filter(st=>st.kind===s.id&&st.ride?.g)[seat.slot]
- if(!r.start||r.start>data.now){if(st){if(a.next)a.next.owner=null;release(a);Object.assign(a,{wait:10,next:null,path:[],manual:null,goal:null,action:'idle',leaving:false,liveGate:st.gate});normalPose(a)}}else if(st&&!a.sharedSeat){
+ if(!r.start||r.start>data.now){if(st){if(a.next)a.next.owner=null;release(a);Object.assign(a,{wait:10,next:null,path:[],manual:null,goal:null,action:'idle',leaving:false,liveGate:st.gate});normalPose(a)}}else if(st&&a.sharedSeat!==st){
  release(a);if(a.next)a.next.owner=null
  Object.assign(a,{manual:null,next:null,path:[],goal:null,leaving:false,action:s.id,sharedSeat:st,seat:st,boarded:true});st.owner=a
  }
@@ -51,9 +51,10 @@ function hydrate(data){
  if(r?.start)Object.assign(s,{col:r.col,row:r.row,hookX:r.hook})
  syncTime(s)
  }
+ updateExit()
  if(data.win&&prizeSeen!==data.win.round){
  prizeSeen=data.win.round
- if(loaded&&data.now-data.win.stamp<15000)club.sync().then(()=>{if(!mineActor())return;if(!dialog.open&&activeGame===games.mystery)window.mysteryShelf(mineActor(),data.win.pick);else club.toast('Mystery Collection · '+prizes[data.win.pick])})
+ if(loaded&&data.now-data.win.stamp<15000)club.sync().then(()=>{if(!mineActor())return;club.toast('Mystery Collection · '+prizes[data.win.pick])})
  }
  loaded=true
  notices.replaceChildren()
@@ -63,7 +64,7 @@ function hydrate(data){
  actionButton(line,'DECLINE',()=>command('decline',i.id))
  }
  const sig=JSON.stringify([myUid(),data.rooms])
- if(sig!==signature){signature=sig;drawBar();render(0)}
+ if(sig!==signature||data.moves[myUid()]?.stamp===data.now){signature=sig;drawBar();render(0)}
 }
 function openLive(id){if(games[id])showGame(id,true);else pickRide(id)}
 async function command(action,id='',extra={},to=''){
@@ -73,8 +74,8 @@ async function command(action,id='',extra={},to=''){
  if(user!==myUid())return
  hydrate(data)
  if(action==='invite')club.toast('Invitation sent')
- if(action==='join'||action==='accept')clearPick()
- if(['start','accept','join'].includes(action)&&paused)$('pause').click()
+ if(action==='join'||action==='accept'||action==='play')clearPick()
+ if(['start','accept','join','play','move'].includes(action)&&paused)$('pause').click()
  return true
  }catch(e){if(!['pulse','snapshot'].includes(action))club.toast(e.message);else if(activeGame)bar.dataset.connection='offline'}
 }
@@ -101,19 +102,16 @@ function drawBar(){
  const current=mineActor()?.liveRoom
  if(!club.member())add(bar,'span','Spectating · Use your personal link to join')
  else if(!seat){
- if(current)btn('My ride · '+(games[current]||classic[current]).title,()=>openLive(current))
- else{
- let closed=r?.start&&!['space','mystery','disco'].includes(s.id)
- let b=btn(closed?'Next ride':s.players.length>=s.cap?'Full':'JOIN RIDE',()=>command('join',s.id));b.disabled=!!closed||s.players.length>=s.cap;b.className='startPlay'
- }
+ if(current)btn('Back to my ride',()=>openLive(current))
+ else btn('Play',()=>directRide(s.id))
  }else{
  if(host&&!r.start){
  if(['claw','mystery'].includes(s.id))for(let [txt,x,z] of [['←',-1,0],['→',1,0],['↑',0,-1],['↓',0,1]]){
  if(z&&s.id==='claw')continue
  btn(txt,()=>{s.col=limit((s.col||0)+x,2);s.row=limit((s.row||0)+z,1);s.hookX=limit((s.hookX||0)+x,4);render(0)})}
- btn(s.id==='mystery'?'GRAB!':'START RIDE',()=>command('start',s.id,{round:r.round,col:s.col,row:s.row,hook:s.hookX})).className='startPlay'
+ btn(['claw','mystery'].includes(s.id)?'GRAB!':'Play',()=>command('start',s.id,{round:r.round,col:s.col,row:s.row,hook:s.hookX})).className='startPlay'
  }else if(!r.start||s.id==='mystery')add(bar,'span','Queue · '+(r.seats.indexOf(seat)+1))
- btn('LEAVE',()=>command('leave',s.id))
+ 
  if(s.players.length<s.cap)btn('Invite',()=>inviteMenu(s))
  if(s.id==='space'||s.id==='disco')menu('Movement',s.id==='space'?['Zero Gravity','Moon Gravity','Normal Gravity','Space Dance','Black Hole','Planet Orbit']:['Twist','Shuffle','Wave'],seat.mode,mode=>command('mode',s.id,{mode}))
  if(s.id==='ufo'){
@@ -129,7 +127,7 @@ function drawBar(){
 }
 function statusRide(s){
  const r=s.room,secs=Math.ceil((r?.start-nowLive())/1000)
- let text=s.title+' · '+(secs>0?'Starting in '+secs:r?.start?'Playing':'Waiting for riders')+' · '+s.players.length+'/'+s.cap
+ let text=s.title+' · '+(secs>0?'Starting in '+secs:r?.start?'Playing':'Ready')+' · '+s.players.length+'/'+s.cap
  if(s.status&&s.status.textContent!==text)s.status.textContent=text
 }
 setInterval(()=>{if(activeGame)statusRide(activeGame)
@@ -137,3 +135,68 @@ setInterval(()=>{if(activeGame)statusRide(activeGame)
 },300)
 
 window.parkTime=()=>nowLive()/1000
+
+function shopMenu(){
+ openPanel();add(content,'h2','Shopping District')
+ window.shopNames.forEach((name,i)=>actionButton(content,name,()=>club.storeView(i)).className='chip')
+}
+$('shops').onclick=shopMenu
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.contains(dialog))document.body.append(dialog)})
+function findMeNow(){
+ let a=mineActor()
+ if(!a)return $('mine').click()
+ stopCamera();targetPerson=a;tracking=a;following=true
+ let p=a.root.position;cx=p.x;cy=-.6*p.z+.8*p.y+1.35;zoom=68/(document.body.classList.contains('mobileWorld')?16:26)
+ $('follow').textContent='Follow ✓';$('follow').setAttribute('aria-pressed','true')
+ move();a.tag.animate?.([{outline:'3px solid #ffce62'},{outline:'3px solid transparent'}],{duration:1100})
+}
+const locateMe=actionButton(view,'Find me',findMeNow);locateMe.id='findMeNow'
+const quit=actionButton(view,'Leave · 離開',()=>{let id=mineActor()?.liveRoom;if(id)command('leave',id)})
+quit.id='quitRide';quit.hidden=true
+let tapPoint,rideBusy=false
+function groundTap(e){
+ const point={x:e.clientX,y:e.clientY,t:performance.now()}
+ if(tapPoint&&point.t-tapPoint.t<440&&Math.hypot(point.x-tapPoint.x,point.y-tapPoint.y)<19){
+ tapPoint=null;let a=mineActor();if(a)sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
+ }else tapPoint=point
+}
+function updateExit(){
+ const id=mineActor()?.liveRoom;quit.hidden=!id
+ if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
+ else if(activeGame&&activeGame.id!==id){
+ if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
+ }
+ if(id&&activeGame)activeGame.mine=true
+}
+async function directRide(id,slot){
+ const a=mineActor(),s=games[id]||classic[id]
+ if(!a){if(games[id])showGame(id,true);else{activeGame=s;bar.hidden=false;drawBar()}return club.toast('Open your personal link to play')}
+ if(rideBusy)return
+ rideBusy=true
+ try{
+ clearPick();stopCamera()
+ if(games[id])buildWest()
+ if(!await command('play',id,{slot}))return
+ activeGame=s;s.mine=true;bar.hidden=false;drawBar()
+ if(s.classic){tracking=a;zoom=68/(document.body.classList.contains('mobileWorld')?21:44);trackCamera(1);move()}
+ else{overview(s);if(s.running)aim(s)}
+ render(0)
+ }finally{rideBusy=false}
+}
+const fronts={ship:[-84,4],cars:[-53,25],pool:[-84,25],coaster:[-51,4],boat:[0,quai(0)-2],tuk:[136,6]}
+function landAt(a,m){
+ let s=games[m.ride],pos=fronts[m.ride]||(s?[s.x,Math.min(s.z+s.d+1,s.x< -170?75:73)]:[m.x,m.z])
+ const dest={x:pos[0],z:pos[1]}
+ if(s)buildWest()
+ if(a.next)a.next.owner=null
+ release(a);a.cell.owner=null
+ let cell=cells.filter(c=>!c.owner&&!c.station).sort((l,r)=>dist(l,dest)-dist(r,dest))[0]
+ cell.owner=a
+ Object.assign(a,{cell,manual:null,next:null,path:[],goal:null,leaving:false,action:'idle',wait:300,parked:true,angle:0})
+ normalPose(a);a.root.quaternion.identity()
+ const point=s?dest:cell
+ a.root.position.set(point.x,.12,point.z)
+ if(a===mineActor()){
+ stopCamera();chosen=null;targetPerson=a;cx=point.x;cy=1.4-point.z*.6;zoom=68/(document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
+ }
+}

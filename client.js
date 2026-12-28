@@ -113,7 +113,7 @@ function storeView(k){
  else if(i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id))add(left,'p','Award eligibility required.')
  else btn(left,worn?'Take off':'Wear Now',async()=>{await save('wear',{id:i.id,data:{remove:worn}});toast(worn?'Stored in Backpack':'Added to your wardrobe');storeView(k)},'primary')
  }
- for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
+ for(let i of assortment){let b=btn(right,i.name,()=>{preview(i);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
 window.club={backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}

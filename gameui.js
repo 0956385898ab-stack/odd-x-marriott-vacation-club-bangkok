@@ -52,9 +52,9 @@ function ownCharacter(follow){
 function destinations(){
  openPanel();add(content,'h2','Explore');actionButton(content,'Reset to Office',()=>{dialog.close();$('reset').click();$('office').scrollIntoView()}).className='chip'
  for(let b of stage.querySelectorAll('.districts button'))actionButton(content,b.textContent,()=>{dialog.close();b.click();if(b.dataset.zone!=null){$('office').scrollIntoView();}}).className='chip'
- add(content,'h3','Play together')
+ actionButton(content,'Shops',shopMenu).className='chip';add(content,'h3','Play together')
  for(let id of Object.keys(rideLabels))actionButton(content,rideLabels[id],()=>{dialog.close();pickRide(id)}).className='chip'
- for(let s of Object.values(games))actionButton(content,s.title,()=>{dialog.close();$('office').scrollIntoView();showGame(s.id,true)}).className='chip'
+ for(let s of Object.values(games))actionButton(content,s.title,()=>{dialog.close();$('office').scrollIntoView();directRide(s.id)}).className='chip'
 }
 let dock=add(stage,'div','','worldDock'),quick=add(stage,'div','','worldQuick')
 stage.prepend(quick)
@@ -62,7 +62,7 @@ for(let [txt,fn] of [['World',destinations],['Profile',()=>$('mine').click()],['
 function resetMobile(){
  stopCamera();clearPick();zoom=68/23;move()
 }
-for(let [txt,fn] of [['Reset',resetMobile],['Find Myself',()=>ownCharacter(false)],['Follow Me',()=>ownCharacter(true)],['Find',()=>$('find').click()],['Options',()=>$('settings').click()]])actionButton(quick,txt,fn)
+for(let [txt,fn] of [['Reset',resetMobile],['Shops',shopMenu],['Follow Me',()=>ownCharacter(true)],['Find',()=>$('find').click()],['Options',()=>$('settings').click()]])actionButton(quick,txt,fn)
 mediaWorld.onchange=adaptWorld
 adaptWorld()
 

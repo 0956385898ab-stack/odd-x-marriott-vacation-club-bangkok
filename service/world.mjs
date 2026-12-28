@@ -2,13 +2,15 @@ const caps={run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:
 const durations={mystery:6100,mega:35000,spiral:13000,racer:13000,raft:13000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:30000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
-function add(w,user,id){
+function add(w,user,id,preferred){
  requireOK(!find(w,user),'Leave your current ride first.')
  const r=w.rooms[id]??={id,seats:[],start:0,end:0,round:crypto.randomUUID()}
- requireOK(!r.start||['space','disco','mystery'].includes(id),'Next departure only')
+ requireOK(!r.start||r.start>Date.now()||!['mega','racer','spiral','raft','ufo'].includes(id),'Next departure only')
  requireOK(r.seats.length<caps[id],'Ride is full')
- let slot=0;while(r.seats.some(p=>p.slot===slot))slot++
- r.seats.push({uid:user,slot,mode:0});delete w.moves[user]
+ let slot=preferred??0;while(r.seats.some(p=>p.slot===slot))slot++
+ let order=r.count||0
+ if(r.start&&['run','cannon'].includes(id)){r.count=order+1;r.end+=id==='run'?8000:5000}
+ r.seats.push({uid:user,slot,mode:0,order});delete w.moves[user]
 }
 function remove(w,user){
  let r=find(w,user);if(!r)return
@@ -22,7 +24,7 @@ function signal(self,kind,users){
 export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
- for(let [user,time] of Object.entries(w.seen))if(now-time>90000){remove(w,user);delete w.seen[user];delete w.moves[user];changed=true}
+ for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
  for(let [id,r] of Object.entries(w.rooms)){
  if(id==='mystery'&&r.start&&!r.awarded&&now>=r.start+4800){
  if(r.seats.some(p=>p.uid===r.owner)){
@@ -33,9 +35,11 @@ export async function world(self,input){
  r.awarded=true;changed=true
  }
  if(r.end&&now>=r.end){
- if(id==='mystery'&&r.seats[0]?.uid===r.owner)r.seats.push(r.seats.shift())
+ 
  if(id==='ufo')for(let p of [...r.seats])if(p.transfer&&(w.rooms.space?.seats.length||0)<caps.space){remove(w,p.uid);add(w,p.uid,'space');let room=w.rooms.space;if(!room.start)room.start=now}
+ for(const p of [...r.seats])if(id!=='mystery'||p.uid===r.owner){remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now}}
  r.start=r.end=0;r.round=crypto.randomUUID();delete r.owner;changed=true
+ if(id==='mystery'&&r.seats.length){r.owner=r.seats[0].uid;r.awarded=false;r.pick=crypto.getRandomValues(new Uint32Array(1))[0]%19;r.start=now;r.end=now+6100}
  }
  }
  w.invites=w.invites.filter(i=>i.until>now)
@@ -46,21 +50,40 @@ export async function world(self,input){
  if(action&&!['snapshot','pulse'].includes(action)){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
- if(action==='move'){
- requireOK(!r,'Leave your ride first')
+ if(action==='move'||action==='jump'){
  requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&d.z<=78)
- w.moves[me]={x:d.x,z:d.z,stamp:now}
+ if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
  if(action==='accept'){requireOK(find(w,inv.from)?.id===inv.game,'Host has left');add(w,me,inv.game)}
  w.invites=w.invites.filter(i=>i!==inv)
  }else{
  requireOK(typeof id==='string'&&Object.hasOwn(caps,id))
- if(action==='join')add(w,me,id)
+ if(action==='play'){
+ let preferred
+ if(Number.isInteger(d.slot)){requireOK(d.slot>=0&&d.slot<caps[id]);preferred=d.slot;const taken=i=>w.rooms[id]?.seats.some(p=>p.slot===i&&p.uid!==me);if(taken(preferred)&&id==='boat')preferred^=1;requireOK(!taken(preferred),'That seat is occupied. Try another vehicle.')}
+ if(r?.id===id&&preferred!=null)r.seats.find(p=>p.uid===me).slot=preferred
+ if(r?.id!==id){
+ const dest=w.rooms[id]
+ requireOK(!dest||dest.seats.length<caps[id],'Ride is full')
+ requireOK(!dest?.start||dest.start>now||!['mega','racer','spiral','raft','ufo'].includes(id),'Next departure only')
+ if(r)remove(w,me)
+ add(w,me,id,preferred)
+ }
+ let game=w.rooms[id]
+ if(!game.start){
+ game.seats.forEach((p,i)=>p.order=i);game.count=game.seats.length;game.owner=game.seats[0].uid
+ if(id==='mystery'){game.pick=crypto.getRandomValues(new Uint32Array(1))[0]%19;game.awarded=false;game.col=game.row=0}
+ if(id==='claw')game.hook=-3
+ game.start=now+(['mega','racer','spiral','raft','ufo'].includes(id)?2200:0)
+ let duration=id==='run'?game.count*8000+4500:id==='cannon'?game.count*5000+1000:durations[id]??10000
+ game.end=duration?game.start+duration:0
+ }
+ }else if(action==='join')add(w,me,id)
  else{
  requireOK(r?.id===id,'Join this ride first')
  let p=r.seats.find(p=>p.uid===me)
- if(action==='leave'){remove(w,me);w.invites=w.invites.filter(i=>i.from!==me);w.moves[me]={exit:true,stamp:now}}
+ if(action==='leave'){remove(w,me);w.invites=w.invites.filter(i=>i.from!==me);w.moves[me]={exit:true,ride:id,stamp:now}}
  else if(action==='invite'){
  requireOK(to&&to!==me&&!find(w,to),'Colleague already playing')
  requireOK(!w.invites.some(i=>i.from===me&&i.to===to),'Invitation already sent')
@@ -70,7 +93,7 @@ export async function world(self,input){
  }else if(action==='start'){
  requireOK(r.seats[0].uid===me&&!r.start&&r.round===d.round,'Only the host can start the current round')
  let duration=id==='run'?r.seats.length*8000+4500:id==='cannon'?r.seats.length*5000+1000:durations[id]??10000
- r.seats.forEach((p,i)=>p.order=i);r.count=r.seats.length;r.owner=me;r.start=now+2500;r.end=duration?r.start+duration:0;r.awarded=false
+ r.seats.forEach((p,i)=>p.order=i);r.count=r.seats.length;r.owner=me;r.start=now;r.end=duration?r.start+duration:0;r.awarded=false
  r.col=Math.min(2,Math.max(-2,Math.round(+d.col||0)));r.row=Math.min(1,Math.max(-1,Math.round(+d.row||0)));r.hook=Math.min(4,Math.max(-4,Math.round(+d.hook||0)))
  if(id==='mystery')r.pick=crypto.getRandomValues(new Uint32Array(1))[0]%19
  }else requireOK(false)

@@ -1,5 +1,5 @@
 
-const hint=stage.querySelector('.caption span'),normalHint='Move your character · Tap a colleague for their profile';
+const hint=stage.querySelector('.caption span'),normalHint='Double-tap to walk · Go to for instant travel · Tap a ride to play';
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=chosen?chosen.name+' · Select a destination':normalHint,7500)}
 hint.textContent=normalHint;
@@ -13,11 +13,14 @@ function direct(a){
 }
 function sendTo(a,e){
  if(!a||a!==mineActor())return
- if(a.liveRoom)return say('Leave your ride first')
+
  let b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
  if(!e.ride&&!e.dest&&(u<0||u>1||v<0||v>1))return;
- let z0=project(0,0,0)[1],z1=project(0,0,1)[1];
- a.hit.blur();hint.textContent=normalHint;a.manual=e.dest||{x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)};
+ const z0=project(0,0,0)[1],z1=project(0,0,1)[1];
+ if(e.dest){clearPick();command('jump','',e.dest);return}
+ let target={x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)}
+ if(e.walk){clearPick();command('move','',target);return}
+ a.manual=target;
  let {x,z}=a.manual;
  if(!e.ride&&window.dropPlay?.(a,x,z,e)){a.manual=null;return}
  
@@ -30,14 +33,14 @@ function sendTo(a,e){
  }).sort((a,b)=>a.d-b.d)[0];
  if(hit&&hit.d<(hit.s.kind==='boat'?3.5:2.2)){a.manual.ride=hit.s.kind;a.manual.preferred=hit.s}
  if(e.ride)a.manual.ride=e.ride;
- let kind=a.manual.ride;a.manual=null;clearPick()
- if(kind)return rideRequest(a,kind)
+ let kind=a.manual.ride,preferred=a.manual.preferred;a.manual=null;clearPick()
+ if(kind)return directRide(kind,preferred?stations.filter(st=>st.kind===kind&&st.ride?.g).indexOf(preferred):undefined)
  command('move','',{x,z})
 }
 function applyWalk(a,dest){
- a.manual=dest;
+ a.parked=false;a.manual=dest;
 let requested=a.manual.ride;a.wait=0;a.path=[];a.goal=null;if(a.action==='idle'&&!a.leaving)release(a);
- if(a===mineActor()){stopCamera();targetPerson=a;if(following)tracking=a}
+ if(a===mineActor()){chosen=null;stopCamera();targetPerson=a;if(following)tracking=a}
  if(paused){if(a.next){a.next.owner=null;a.next=null}release(a);a.action='idle';a.leaving=false;direct(a);if(a.goal){a.cell.owner=null;a.cell=a.goal;a.cell.owner=a;a.path=[];a.root.position.set(a.cell.x,.09,a.cell.z);arrive(a)}pose(a,1);if(tracking)trackCamera(1);render(0)}
  if(hint.textContent===normalHint)say(a.name+' · '+(requested?rideLabels[requested]:'Destination selected')+(paused?'':' · On the way'));render(0);
 }
@@ -60,20 +63,20 @@ view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
  let k=under&&Object.keys(rideLabels).find(k=>under.textContent.startsWith(rideLabels[k]));
  if(k)rideRequest(grab,k);else sendTo(grab,e)
  }grab=null});
-view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){if(chosen)sendTo(chosen,e);else window.inspectPlay?.(e)}});
+view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){groundTap(e)}});
 view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true});
 document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>switchTo(+b.dataset.zone));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});
 
 view.addEventListener('dblclick',e=>{let a=people.find(p=>p.hit===e.target||p.tag===e.target);if(a&&!dialog.open){clearPick();select(a)}});
 const rideLabels={tuk:'Tuk-tuk',ship:'Pirate Ship',coaster:'Roller coaster',pool:'Swimming Pool',cars:'Bumper Cars',boat:'River boat'};
-function rideRequest(a,id){if(a!==mineActor())return;pickRide(id);command('join',id)}
-function pickRide(id){activeGame=classic[id];lens=null;bar.hidden=false;drawBar()}
+function rideRequest(a,id){if(a!==mineActor())return;pickRide(id)}
+function pickRide(id){directRide(id)}
 for(let s of signs){
  let type=s.node.textContent==='Chao Phraya'?'boat':Object.keys(rideLabels).find(k=>rideLabels[k]===s.node.textContent);
  if(!type)continue;
  let old=s.node;s.node=add(world,'button',rideLabels[type]+' ↗','gate ride');old.remove();
- s.node.onclick=()=>pickRide(type);
+ s.node.dataset.ride=type;s.node.onclick=()=>pickRide(type);
  if(type==='boat'){s.x=0;s.z=quai(0)}
 }
 refreshSigns();
@@ -82,7 +85,7 @@ let targetPerson=null;
 const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24]];
 for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
 $('go').onchange=e=>{
- let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
+ if(!stops[+e.target.value])return;let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
  chosen=mineActor();if(!chosen)return say('Use your personal link to move')
  if(typeof x==='string')rideRequest(chosen,x);else sendTo(chosen,{dest:{x,z}})
 };

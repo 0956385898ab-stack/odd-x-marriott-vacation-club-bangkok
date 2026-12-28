@@ -26,6 +26,7 @@ export default {async fetch(req,env,ctx){
  const put=async(k,i,body,dest='',owner=me,stamp=Date.now())=>sql('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',k,i,owner,dest,JSON.stringify(body),stamp).run()
  const item=async i=>catalog.find(a=>a.id===i)||(await get('item',i))?.data
  const event=async i=>(await get('event',i))?.data||(i===bbq.id?bbq:null)
+ if(op==='identity')return reply({me:me||''})
  if(op==='arena'){
  const action=d.action
  check(typeof action==='string'&&(action==='snapshot'||me&& !admin))

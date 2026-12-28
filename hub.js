@@ -1,6 +1,6 @@
 const get=id=>document.getElementById(id),content=get('panel'),dialog=get('modal');
 function add(p,tag,text,cls){let a=document.createElement(tag);a.textContent=text||'';if(cls)a.className=cls;p.append(a);return a}
-function openPanel(){dialog.className='';window.refreshPanel=null;content.replaceChildren();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;content.scrollTop=0}
+function openPanel(){if(document.fullscreenElement&&!document.fullscreenElement.contains(dialog))document.fullscreenElement.append(dialog);dialog.className='';window.refreshPanel=null;content.replaceChildren();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;content.scrollTop=0}
 get('close').onclick=()=>dialog.close();
 document.querySelector('nav').onclick=()=>{get('menu').setAttribute('aria-expanded',false);document.querySelector('nav').classList.remove('open')};
 function detail(item){openPanel();add(content,'small',item.category);add(content,'h2',item.title);if(item.image)add(content,'img').src=item.image;
