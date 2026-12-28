@@ -1,9 +1,10 @@
 // The same clearance grid drives spawning, routes, and seat approaches.
 const cells=[],key=(x,z)=>x+','+z,grid=new Map(),rand=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-for(let x=-99;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
+for(let x=-168;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
+ if(x< -101&&(z>42||Math.abs(x+102)<3.5&&Math.abs(z)>1.5))continue;
  const crossingRiver=Math.abs(x-135)<=1.5&&z>=33&&z<=57;
  if(x>101&&Math.abs(z)<3.5&&Math.abs(x-136)>2&&x>107)continue;
- if(z>quai(x)-1&&!crossingRiver&&!(x>=106&&z>=Math.max(55.5,river(x)+7.5)))continue;
+ if(x>=-101&&z>quai(x)-1&&!crossingRiver&&!(x>=106&&z>=Math.max(55.5,river(x)+7.5)))continue;
  if(canals.some(u=>Math.abs(x-u)<3.7)&&Math.abs(z)>1.5&&Math.abs(z-31.5)>1.5)continue;
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
@@ -39,16 +40,17 @@ const details=window.hubData.profiles.length?window.hubData.profiles:Array.from(
 const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%3===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sit'?i%3===0:i%2===0);
 function districtWalk(c,zone){
  if(c.station||c.owner||canals.some(u=>Math.abs(c.x-u)<5)||Math.abs(c.x-135)<3&&c.z>32&&c.z<58)return false;
- return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57][zone]
+ return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.x>-99&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57,c.x< -107&&c.z<26][zone]
 }
 for(let i=initial.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[initial[i],initial[k]]=[initial[k],initial[i]]}
-for(let [i,p] of details.entries()){
- let available=cells.filter(c=>districtWalk(c,[0,3,2,4,1,5,2,3][i%8])),pick=rand(available);
- if(!pick)break;
+for(let [i,p] of details.entries())spawn(i,p);
+function spawn(i,p){
+ let available=cells.filter(c=>districtWalk(c,[0,3,2,4,1,5,2,6][i%8])),pick=rand(available);
+ if(!pick)return;
  for(let j=0;j<26;j++){let t=rand(available);if(people.every(a=>Math.hypot(a.cell.x-t.x,(a.cell.z-t.z)*.7)>3)){pick=t;break}}
  let seat=i>=8&&i<8+initial.length?initial[i-8]:null;
  if(seat)pick=seat.gate;
- person(p.name||'',i);let a=people.at(-1);a.body.scale.setScalar(p.scale||1);a.root.position.set(pick.x,.09,pick.z);pick.owner=a;
+ person(p.name||'',i);let a=people.at(-1);a.body.scale.setScalar(p.manager?1.78:1.5);a.root.position.set(pick.x,.09,pick.z);pick.owner=a;
  Object.assign(a,{cell:pick,home:pick,wait:i<6?i*2:12+Math.random()*95,path:[],speed:.88+Math.random()*.88,angle:Math.random()-.5,phase:Math.random()*6,profile:p});
  a.action='idle';a.icon=add(world,'span','','activity');
  if(seat){reserve(a,seat);arrive(a);a.wait=seat.kind==="sit"?40+Math.random()*135:22+Math.random()*70;pose(a,1)}
@@ -57,14 +59,14 @@ for(let [i,p] of details.entries()){
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
 function render(dt){ambient(dt);if(dt)trackCamera(dt);animateParks();
- for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
+ for(let a of people){if(dt)advance(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
  if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;if(world.route)world.route();positionLabels();renderer.render(scene,camera)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<50)return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);
 renderer.setSize(innerWidth<700?1536:2048,innerWidth<700?768:1024,false);
 const shadow=new T.CircleGeometry(.63,18),shade=new T.MeshBasicMaterial({color:0x47331e,transparent:true,opacity:.19,depthWrite:false});
-for(let a of people){let m=new T.Mesh(shadow,shade);m.rotation.x=-Math.PI/2;m.position.y=.018;m.scale.setScalar(a.body.scale.x);a.root.add(m)}
+for(let a of people){let m=new T.Mesh(shadow,shade);m.rotation.x=-Math.PI/2;m.position.y=.018;m.scale.setScalar(a.body.scale.x*.92);a.root.add(m)}
 
 
 const ring=new T.Mesh(new T.RingGeometry(.89,1.19,36),new T.MeshBasicMaterial({color:0xffd027,side:T.DoubleSide,depthTest:false,transparent:true,opacity:.95}));ring.rotation.x=-Math.PI/2;ring.renderOrder=100;scene.add(ring);

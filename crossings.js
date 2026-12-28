@@ -3,7 +3,7 @@ const canals=[-34,34,102];
 const spanHeight=(u,r)=>Math.max(0,1-(u/r)**2);
 function deckY(x,z){
  if(Math.abs(x-135)<3.2&&Math.abs(z-45)<12)return .14+1.95*spanHeight(z-45,12);
- for(let u of canals)if(Math.abs(x-u)<5.5&&(Math.abs(z)<2.7||Math.abs(z-31.5)<2.7))return .17+.97*spanHeight(x-u,5.5);
+ for(let u of [-102,...canals])if(Math.abs(x-u)<5.5&&(Math.abs(z)<2.7||Math.abs(z-31.5)<2.7))return .17+.97*spanHeight(x-u,5.5);
  return .09
 }
 function crossing(x,z,long,r,paint){

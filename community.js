@@ -1,0 +1,880 @@
+window.firstEvent={
+  "id": "china-2027",
+  "title": "A Taste of China",
+  "subtitle": "Our First Gathering of 2027",
+  "tagline": "Chinese BBQ · Stir-fried Dishes · Good Company",
+  "start": "2027-01-15T16:45:00+07:00",
+  "venue": "321 BBQ — Three Two One (321 烧烤) · Silom",
+  "address": "72, 74 Naradhiwas Rajanagarindra Road, Si Lom, Bang Rak, Bangkok 10500",
+  "maps": "https://maps.app.goo.gl/3nVSwLCJMWMvyrBW6?g_st=ic",
+  "description": "Let’s kick off 2027 with great food, good company, and a relaxing evening together!\n\nJoin us at 321 BBQ for a delicious selection of Chinese BBQ, grilled skewers, stir-fried dishes, and more. There’s seafood and plenty of vegetables to share.\n\nOur gathering will begin at 4:45 PM. As everyone finishes work at different times, feel free to join us whenever your shift ends.\n\nThose arriving early can start ordering food and enjoying the evening while waiting for the rest of the team.\n\nDifferent shifts. One great evening.\n\nLet’s make our first gathering of 2027 a memorable one!",
+  "schedule": "4:00 PM — Japanese Team finishes work.\n4:45 PM — Gathering begins. Early arrivals can start ordering food.\n5:00 PM — English Team finishes work and can join afterwards.\n6:00 PM — Other departments finish work and can join afterwards.",
+  "image": "assets/321-bbq.jpg",
+  "theme": "Chinese restaurant"
+}
+;window.goods=[
+ {
+  "id": "i0-0",
+  "name": "Dinner suit",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#222d43"
+ },
+ {
+  "id": "i0-1",
+  "name": "White tails",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i0-2",
+  "name": "Oxford shirt",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#598eae"
+ },
+ {
+  "id": "i0-3",
+  "name": "Evening gown",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#992440"
+ },
+ {
+  "id": "i0-4",
+  "name": "Concierge",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#783449"
+ },
+ {
+  "id": "i0-5",
+  "name": "Linen tee",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i0-6",
+  "name": "Track jacket",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#186460"
+ },
+ {
+  "id": "i0-7",
+  "name": "Biker leather",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#302638"
+ },
+ {
+  "id": "i0-8",
+  "name": "Island print",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#369c94"
+ },
+ {
+  "id": "i0-9",
+  "name": "Thai silk",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#af563b"
+ },
+ {
+  "id": "i0-10",
+  "name": "Kimono",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#944778"
+ },
+ {
+  "id": "i0-11",
+  "name": "Couture",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i1-0",
+  "name": "Pleated trousers",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#598eae"
+ },
+ {
+  "id": "i1-1",
+  "name": "Indigo jeans",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#992440"
+ },
+ {
+  "id": "i1-2",
+  "name": "Shorts",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#783449"
+ },
+ {
+  "id": "i1-3",
+  "name": "Wide pants",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i1-4",
+  "name": "Silk skirt",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#186460"
+ },
+ {
+  "id": "i1-5",
+  "name": "Bell bottoms",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#302638"
+ },
+ {
+  "id": "i1-6",
+  "name": "Tulle",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#369c94"
+ },
+ {
+  "id": "i2-0",
+  "name": "Oxfords",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#783449"
+ },
+ {
+  "id": "i2-1",
+  "name": "High heels",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i2-2",
+  "name": "Trainers",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#186460"
+ },
+ {
+  "id": "i2-3",
+  "name": "Tall boots",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#302638"
+ },
+ {
+  "id": "i2-4",
+  "name": "Slides",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#369c94"
+ },
+ {
+  "id": "i2-5",
+  "name": "Platforms",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#af563b"
+ },
+ {
+  "id": "i2-6",
+  "name": "Moon boots",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#944778"
+ },
+ {
+  "id": "i3-0",
+  "name": "Venetian",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#186460"
+ },
+ {
+  "id": "i3-1",
+  "name": "Panda",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#302638"
+ },
+ {
+  "id": "i3-2",
+  "name": "Fox",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#369c94"
+ },
+ {
+  "id": "i3-3",
+  "name": "Robot",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#af563b"
+ },
+ {
+  "id": "i3-4",
+  "name": "Phantom",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#944778"
+ },
+ {
+  "id": "i3-5",
+  "name": "Confetti",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i3-6",
+  "name": "Butterfly",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#222d43"
+ },
+ {
+  "id": "i4-0",
+  "name": "Panama",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#369c94"
+ },
+ {
+  "id": "i4-1",
+  "name": "Shades",
+  "shop": 4,
+  "elite": false,
+  "slot": "mask",
+  "color": "#af563b"
+ },
+ {
+  "id": "i4-2",
+  "name": "Pearls",
+  "shop": 4,
+  "elite": false,
+  "slot": "ears",
+  "color": "#944778"
+ },
+ {
+  "id": "i4-3",
+  "name": "Pendant",
+  "shop": 4,
+  "elite": false,
+  "slot": "neck",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i4-4",
+  "name": "Satchel",
+  "shop": 4,
+  "elite": false,
+  "slot": "hand",
+  "color": "#222d43"
+ },
+ {
+  "id": "i4-5",
+  "name": "Parasol",
+  "shop": 4,
+  "elite": false,
+  "slot": "hand",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i4-6",
+  "name": "Crown",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#598eae"
+ },
+ {
+  "id": "i4-7",
+  "name": "Angel wings",
+  "shop": 4,
+  "elite": false,
+  "slot": "back",
+  "color": "#992440"
+ },
+ {
+  "id": "i4-8",
+  "name": "Sun hat",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#783449"
+ },
+ {
+  "id": "i5-0",
+  "name": "Laptop",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#944778"
+ },
+ {
+  "id": "i5-1",
+  "name": "Phone",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i5-2",
+  "name": "Headphones",
+  "shop": 5,
+  "elite": false,
+  "slot": "ears",
+  "color": "#222d43"
+ },
+ {
+  "id": "i5-3",
+  "name": "Camera",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i5-4",
+  "name": "Console",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#598eae"
+ },
+ {
+  "id": "i5-5",
+  "name": "VR visor",
+  "shop": 5,
+  "elite": false,
+  "slot": "mask",
+  "color": "#992440"
+ },
+ {
+  "id": "i5-6",
+  "name": "Cyber pack",
+  "shop": 5,
+  "elite": false,
+  "slot": "back",
+  "color": "#783449"
+ },
+ {
+  "id": "i6-0",
+  "name": "Bob",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#222d43"
+ },
+ {
+  "id": "i6-1",
+  "name": "Copper curls",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i6-2",
+  "name": "Long waves",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#598eae"
+ },
+ {
+  "id": "i6-3",
+  "name": "Cropped",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#992440"
+ },
+ {
+  "id": "i6-4",
+  "name": "Beard",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#783449"
+ },
+ {
+  "id": "i6-5",
+  "name": "Mohawk",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i6-6",
+  "name": "Silver bob",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#186460"
+ },
+ {
+  "id": "i7-0",
+  "name": "King",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#598eae"
+ },
+ {
+  "id": "i7-1",
+  "name": "Queen",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#992440"
+ },
+ {
+  "id": "i7-2",
+  "name": "Pirate",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#783449"
+ },
+ {
+  "id": "i7-3",
+  "name": "Wizard",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i7-4",
+  "name": "Dinosaur",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#186460"
+ },
+ {
+  "id": "i7-5",
+  "name": "Astronaut",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#302638"
+ },
+ {
+  "id": "i7-6",
+  "name": "Angel",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#369c94"
+ },
+ {
+  "id": "i7-7",
+  "name": "Vampire",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#af563b"
+ },
+ {
+  "id": "i7-8",
+  "name": "Cyborg",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#944778"
+ },
+ {
+  "id": "i7-9",
+  "name": "Masquerade",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i7-10",
+  "name": "Runway",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#222d43"
+ },
+ {
+  "id": "i7-11",
+  "name": "Banana",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i8-0",
+  "name": "Golden Wings",
+  "shop": 8,
+  "elite": true,
+  "slot": "back",
+  "color": "#783449"
+ },
+ {
+  "id": "i8-1",
+  "name": "Diamond Crown",
+  "shop": 8,
+  "elite": true,
+  "slot": "head",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i8-2",
+  "name": "Golden Dragon Pet",
+  "shop": 8,
+  "elite": true,
+  "slot": "pet",
+  "color": "#186460"
+ },
+ {
+  "id": "i8-3",
+  "name": "Galaxy Aura",
+  "shop": 8,
+  "elite": true,
+  "slot": "effect",
+  "color": "#302638"
+ },
+ {
+  "id": "i8-4",
+  "name": "Legendary Cape",
+  "shop": 8,
+  "elite": true,
+  "slot": "back",
+  "color": "#369c94"
+ },
+ {
+  "id": "i8-5",
+  "name": "Golden Cloud",
+  "shop": 8,
+  "elite": true,
+  "slot": "pet",
+  "color": "#af563b"
+ },
+ {
+  "id": "i8-6",
+  "name": "Starlight",
+  "shop": 8,
+  "elite": true,
+  "slot": "suit",
+  "color": "#944778"
+ }
+]
+;
+const endpoint=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8796':'https://odd-bangkok-community.odd-bangkok-hub.workers.dev'
+let access=new URLSearchParams(location.hash.slice(1)).get('access')
+if(access){history.replaceState(null,'',location.pathname+location.search)}
+access=access||''
+let me='',records=[],online=false,seq=0
+const shopNames=['The Clothing Store','The Bottoms Store','The Shoe Store','The Mask Shop','The Accessories Store','The Tech Store','The Hair Studio','The Costume House','The Elite Collection']
+window.shopNames=shopNames
+const uid=a=>a.profile.id||'p'+(a.i+1), all=k=>records.filter(r=>r.kind===k),one=(k,id)=>all(k).find(r=>r.id===id)?.data
+const human=id=>window.cast?.find(a=>uid(a)===id),nameOf=id=>human(id)?.name||'Member',member=()=>!!me&&me!=='admin'
+const items=()=>goods.concat(all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
+const wardrobe=id=>Object.fromEntries(all('outfit').filter(r=>r.author===id&&r.data.item).map(r=>[r.data.slot,product(r.data.item)]))
+const localDay=()=>new Date(Date.now()+25200000).toISOString().slice(0,10)
+const born=id=>one('profile',id)?.birthday===localDay().slice(5)
+function toast(s){let n=get('toast')||add(dialog.open?dialog:document.body,'div','','toast');n.id='toast';(dialog.open?dialog:document.body).append(n);n.textContent=s;clearTimeout(n.timer);n.timer=setTimeout(()=>n.remove(),4400)}
+function btn(p,t,fn,c='chip'){let b=add(p,'button',t,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){toast(e.message)}finally{b.disabled=false}};return b}
+function field(p,label,v='',type='text'){let l=add(p,'label',label),e=add(l,type==='area'?'textarea':'input');if(type!=='area')e.type=type;e.value=v;return e}
+function options(p,label,opts,v){let l=add(p,'label',label),s=add(l,'select');for(let [id,t] of opts)s.add(new Option(t,id));if(v!=null)s.value=v;return s}
+function panel(title,sub='ODD.   /   BANGKOK',cls=''){openPanel();dialog.className=cls;add(content,'small',sub);add(content,'h2',title);return content}
+async function rpc(op,args={}){
+ if(!endpoint)throw Error('Registration service is not connected yet.')
+ let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
+ let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable');return obj
+}
+async function save(op,args){let r=await rpc(op,args);await sync();return r}
+function locked(p){if(p.querySelector('.notice'))return;add(p,'p',!online?'Member services are not connected. No registration has been submitted.':me==='admin'?'Use a personal link for member actions.':'Open your personal access link to participate. Keep it private.','notice')}
+async function sync(){
+ let n=++seq,res
+ try{res=await rpc('state');if(n!==seq)return;online=true}catch{if(n!==seq)return;online=false;res={me:'',rows:[]}}
+ let before=records,was=me;me=res.me;records=res.rows
+ if(was&&was!==me){dialog.close();content.replaceChildren();get('feed').replaceChildren();cachePic.clear();channel?.close()}
+ if(n>1&&was===me&&records.some(r=>r.kind==='msg'&&r.recipient===me&&!r.data.read&&!before.some(x=>x.id===r.id)))toast('New private message')
+ if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
+ window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
+ }
+ get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+}
+const cachePic=new Map()
+async function picture(p,src,alt){
+ if(!src)return
+ let im=add(p,'img');im.alt=alt
+ if(src.startsWith('asset:')){let id=src.slice(6);if(!cachePic.has(id))cachePic.set(id,rpc('photo',{id}).then(r=>r.src));im.src=await cachePic.get(id)}
+ else if(src==='assets/321-bbq.jpg')im.src=src
+}
+async function upload(file){
+ if(!file)return ''
+ const image=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,1050/Math.max(image.width,image.height))
+ c.width=image.width*k;c.height=image.height*k;c.getContext('2d').drawImage(image,0,0,c.width,c.height);image.close()
+ return (await rpc('upload',{data:{src:c.toDataURL('image/jpeg',.72)}})).id
+}
+function avatar(p,id,look=wardrobe(id),size=150){let a=human(id);if(a)window.paintAvatar(p,a,look,size)}
+function profile(a){
+ let id=uid(a),info=one('profile',id)||{},p=panel(a.name,a.profile.department),own=id===me
+ avatar(p,id,wardrobe(id),236)
+ if(info.status)add(p,'blockquote',info.status)
+ if(info.bio)add(p,'p',info.bio)
+ if(info.birthday)add(p,'p','Birthday · '+info.birthday+(born(id)?'  🎂 Happy birthday!':''))
+ add(p,'p','Wearing · '+(Object.values(wardrobe(id)).map(i=>i.name).join(', ')||'Original outfit'))
+ if(info.display?.length)add(p,'p','Collection · '+info.display.map(i=>product(i)?.name).join(' · '))
+ if(own)myTools(p)
+ else btn(p,'Send Message',()=>member()?conversation(id):locked(p),'primary')
+ btn(p,'Find on map',()=>{dialog.close();window.locatePerson(a)})
+ let line=add(p,'div','','reactions')
+ for(let label of ['Wave hello','Coffee','Thank you'])btn(line,label,()=>{dialog.close();window.greet(a,label)})
+ add(p,'small','Reactions are local animations only.')
+}
+function myTools(p){
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
+}
+function editMe(){
+ let p=panel('My Profile'),v=one('profile',me)||{},bio=field(p,'Introduction',v.bio,'area'),status=field(p,'My Status',v.status),birthday=field(p,'Optional public birthday · MM-DD',v.birthday)
+ add(p,'p','Visible to colleagues. Leave blank to hide. Select awards to display.')
+ let checks=all('claim').filter(r=>product(r.data.item)?.elite).map(r=>{let i=r.data.item,b=field(p,product(i).name,'','checkbox');b.checked=v.display?.includes(i);return [i,b]})
+ btn(p,'Save profile',async()=>{await save('profile',{data:{bio:bio.value,status:status.value,birthday:birthday.value,display:checks.filter(j=>j[1].checked).map(j=>j[0])}});profile(human(me))},'primary')
+}
+function storeView(k){
+ let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
+ let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
+ let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
+ let assortment=items().filter(i=>k>=0?i.shop===k:one('claim',id+'_'+i.id)&&(k===-1||i.elite))
+ function preview(i){
+ left.replaceChildren();let look=wardrobe(id),worn=look[i.slot]?.id===i.id
+ if(worn)delete look[i.slot];else look[i.slot]=i
+ avatar(left,id,look,204);add(left,'h3',i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
+ if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}
+ else if(i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id))add(left,'p','Award eligibility required.')
+ else btn(left,worn?'Take off':'Wear Now',async()=>{await save('wear',{id:i.id,data:{remove:worn}});toast(worn?'Removed':'Added to your wardrobe');storeView(k)},'primary')
+ }
+ for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
+ if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
+}
+window.club={profile,storeView,uid,wardrobe,born,one,all}
+get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
+
+
+let channel,liveConnected=false,queued,prevDay=localDay()
+function connect(){
+ if(!access||!me||channel&&channel.readyState<2)return
+ channel=new WebSocket(endpoint.replace(/^http/,'ws'))
+ channel.onopen=()=>channel.send(access)
+ channel.onmessage=e=>{liveConnected=true;clearTimeout(queued);queued=setTimeout(sync,500)}
+ channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
+}
+window.startClub=async()=>{await sync();connect()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(connect)}})
+setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
+
+
+const arrival=['4:45 PM – 5:30 PM','5:30 PM – 6:30 PM','After 6:30 PM','Not sure yet']
+const events=()=>[one('event',firstEvent.id)||firstEvent,...all('event').filter(r=>r.id!==firstEvent.id).map(r=>r.data)].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
+const attendees=id=>all('rsvp').filter(r=>r.recipient===id)
+const when=e=>new Date(e.start).toLocaleString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Bangkok'})+' · Bangkok'
+const ended=e=>e.closed||Date.now()>Date.parse(e.start)+86400000
+function countdown(e){
+ let d=Math.ceil((Date.parse(e.start)-Date.now())/60000)
+ return ended(e)?'Gathering recap':d<=0?'Today · Join when your shift ends':Math.floor(d/1440)+'d   '+Math.floor(d%1440/60)+'h   '+d%60+'m'
+}
+function nextActivity(){
+ let p=get('next'),cal=get('calendar'),e=events().find(e=>!ended(e))||events().at(-1)
+ p.replaceChildren();cal.replaceChildren();let copy=add(p,'div','','invitation')
+ add(copy,'small',ended(e)?'FROM THE ARCHIVE':'NEXT ACTIVITY   /   '+e.subtitle)
+ add(copy,'h2',e.title);add(copy,'p',e.tagline);add(copy,'strong',when(e));add(copy,'p',e.venue)
+ btn(copy,'View gathering ↗',()=>gather(e.id),'primary')
+ let cover=btn(p,'',()=>gather(e.id),'cover');cover.setAttribute('aria-label',e.title);picture(cover,e.image,e.title)
+ for(let item of events())btn(cal,item.title+' ↗',()=>gather(item.id),'entry')
+}
+function mapLink(p,e){
+ let a=add(p,'a','Open in Google Maps ↗','mapLink');a.href=e.maps;a.target='_blank';a.rel='noopener noreferrer'
+}
+function gather(id){
+ let e=events().find(v=>v.id===id),p=panel(e.title,e.subtitle,'wide banquet')
+ let row=add(p,'div','','gather'),pic=add(row,'div'),copy=add(row,'div')
+ picture(pic,e.image,e.title);add(pic,'p',e.tagline);add(copy,'strong',when(e));add(copy,'h3',e.venue);add(copy,'p',e.address);mapLink(copy,e)
+ let timer=add(copy,'p',countdown(e),'countdown')
+ let it=setInterval(()=>{if(!timer.isConnected)clearInterval(it);else timer.textContent=countdown(e)},15000)
+ let controls=add(copy,'div'),list=add(p,'section','','attend')
+ function update(){
+ let people=attendees(id),mine=people.find(v=>v.author===me)
+ list.replaceChildren()
+ if(!online||!me){if(!controls.childElementCount&&!ended(e)){btn(controls,'Count Me In!',()=>toast('Open your personal access link to register.'),'primary');locked(controls)}}
+ else {
+ if(member()&&!ended(e)&&!controls.childElementCount){
+ if(mine)add(controls,'p','You’re on the list · '+arrival[mine.data.arrival])
+ let pick=options(controls,'Estimated arrival',arrival.map((v,i)=>[i,v]),mine?.data.arrival??3)
+ add(controls,'small','Your name and avatar will be visible to colleagues. Arrival time is shared with the organiser.')
+ btn(controls,mine?'Update arrival':'Count Me In!',async()=>{await save('rsvp',{id,data:{arrival:+pick.value}});gather(id);toast('Confirmed · '+pick.value.replace(/^\d$/,()=>arrival[+pick.value]))},'primary')
+ if(mine)btn(controls,'Cancel RSVP',async()=>{await save('rsvp',{id,data:{cancel:true}});gather(id);toast('Registration cancelled')})
+ }
+ add(list,'h3',people.length+' attending')
+ if(people.length){let room=add(list,'div','','tables');window.partyRoom(room,people.map(r=>human(r.author)).filter(Boolean),e)}
+ if(me==='admin')report(list,e,people)
+ }
+ }
+ window.refreshPanel=()=>{if(JSON.stringify(events().find(v=>v.id===id))!==JSON.stringify(e))gather(id);else update()};update()
+ add(p,'h3',ended(e)?'Our memories':'Flexible arrival');add(p,'p',e.recap||e.description,'prose')
+ if(e.schedule)add(p,'p',e.schedule,'schedule')
+}
+function myEvents(){let p=panel('My Events');for(let e of events()){let r=attendees(e.id).find(r=>r.author===me);btn(p,e.title+' · '+(r?arrival[r.data.arrival]:'View event'),()=>gather(e.id))}}
+get('room').onclick=myEvents
+nextActivity()
+setInterval(()=>{if(!document.hidden&&access&&!liveConnected)sync().then(connect)},18000);setInterval(()=>{if(!document.hidden)sync()},180000)
+
+
+const unread=()=>all('msg').filter(r=>r.recipient===me&&!r.data.read).length
+const stamp=r=>new Date(r.stamp).toLocaleString('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})
+function compose(p,label,fn,media=false){
+ let t=field(p,label,'','area'),file=media?field(p,'Optional photo · only with permission','','file'):null
+ if(file)file.accept='image/*'
+ btn(p,media?'Publish':'Send',async()=>{if(!t.value.trim())return;let photo=await upload(file?.files[0]);await fn(t.value,photo);t.value='';if(file)file.value=''},'primary')
+}
+function manageRow(p,r){
+ if(r.author===me&&r.kind==='post')btn(p,'Edit',async()=>{let text=prompt('Edit post',r.data.text);if(text)await save('post',{id:r.id,data:{text}})})
+ if(me==='admin'||me===r.author)btn(p,'Remove',async()=>{if(confirm('Remove this entry?'))await save('remove',{kind:r.kind,id:r.id})})
+}
+function feedView(){
+ let p=get('feed');if(p.hidden)return
+ let box=get('posts')
+ if(!box){p.replaceChildren();btn(p,'Close ×',()=>{p.hidden=true},'dismiss');add(p,'h3','Community Feed');if(member())compose(p,'Share something with colleagues',(text,photo)=>save('post',{data:{text,photo}}),true);box=add(p,'div');box.id='posts'}
+ box.replaceChildren();if(!me)return locked(box)
+ for(let a of cast.filter(a=>born(uid(a)))){let card=add(box,'article');add(card,'b','Happy birthday, '+a.name+'!');btn(card,'Send wishes',()=>wall(uid(a)))}
+ if(!all('post').length)add(box,'p','No posts yet.')
+ for(let r of all('post')){
+ let card=add(box,'article');avatar(card,r.author,wardrobe(r.author),54);add(card,'b',nameOf(r.author));add(card,'small',stamp(r));add(card,'p',r.data.text);if(r.data.photo)picture(card,'asset:'+r.data.photo,'Shared photo')
+ let likes=all('like').filter(v=>v.recipient===r.id),liked=likes.some(v=>v.author===me)
+ if(member())btn(card,(liked?'♥ ':'♡ ')+likes.length,()=>save('like',{id:r.id,data:{remove:liked}}))
+ manageRow(card,r)
+ function comment(parent){let t=prompt('Your reply');if(t)return save('comment',{to:r.id,data:{text:t,parent}})}
+ if(member())btn(card,'Comment',()=>comment(''))
+ for(let c of all('comment').filter(c=>c.recipient===r.id).reverse()){
+ let el=add(card,'div','','comment'),parent=all('comment').find(v=>v.id===c.data.parent)
+ add(el,'b',nameOf(c.author)+(parent?' → '+nameOf(parent.author):''));add(el,'p',c.data.text);if(member())btn(el,'Reply',()=>comment(c.id));manageRow(el,c)
+ }
+ }
+}
+get('feedBtn').onclick=()=>{get('feed').hidden=!get('feed').hidden;feedView()}
+function colleagues(p,id){return options(p,'Colleague',cast.filter(a=>uid(a)!==me).map(a=>[uid(a),a.name]),id)}
+function wall(id){
+ let p=panel('Appreciation Wall','COMMUNITY','wide')
+ if(!me)return locked(p)
+ if(member()){
+ let who=colleagues(p,id),mode=options(p,'Visibility',[['wall','Community card'],['msg','Private message']])
+ compose(p,'Your message',async text=>{await save(mode.value,{to:who.value,data:{text}});toast('Sent')})
+ }
+ let board=add(p,'div','','wall');window.refreshPanel=()=>{board.replaceChildren();for(let r of all('wall')){
+ let c=add(board,'article');add(c,'strong','To '+nameOf(r.recipient));add(c,'p',r.data.text);add(c,'small',nameOf(r.author));manageRow(c,r)
+ }};window.refreshPanel()
+}
+get('thanks').onclick=()=>wall()
+function inbox(){
+ let p=panel('My Messages'),sel=colleagues(p);btn(p,'Start conversation',()=>conversation(sel.value))
+ for(let id of new Set(all('msg').map(r=>r.author===me?r.recipient:r.author))){let n=all('msg').filter(r=>r.author===id&&!r.data.read).length;btn(p,nameOf(id)+(n?' · '+n+' new':''),()=>conversation(id))}
+}
+function conversation(id){
+ let p=panel(nameOf(id),'PRIVATE MESSAGES'),thread=add(p,'div','','thread')
+ window.refreshPanel=()=>{thread.replaceChildren();let list=all('msg').filter(r=>r.author===id||r.recipient===id).reverse()
+ for(let r of list){let b=add(thread,'article',r.data.text,r.author===me?'mine':'');add(b,'small',stamp(r)+(r.author===me&&r.data.read?' · Read':''))}
+ thread.scrollTop=thread.scrollHeight
+ if(dialog.open&&!document.hidden&&list.some(r=>r.author===id&&!r.data.read))save('read',{to:id}).catch(e=>toast(e.message))
+ };window.refreshPanel();compose(p,'Private message',text=>save('msg',{to:id,data:{text}}))
+}
+dialog.addEventListener('close',()=>window.refreshPanel=null)
+window.club.wall=wall
+
+
+function report(p,e,people){
+ add(p,'p',arrival.map((v,i)=>v+' · '+people.filter(r=>r.data.arrival===i).length).join('  /  '))
+ btn(p,'Export CSV',()=>{
+ let rows=[['Name','Arrival'],...people.map(r=>[nameOf(r.author),arrival[r.data.arrival]])]
+ let csv=rows.map(row=>row.map(s=>'"'+s.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=e.id+'.csv';a.click();URL.revokeObjectURL(a.href)
+ })
+}
+function adminHome(){
+ let p=panel('Administration','PRIVATE   /   ORGANISER'),who=colleagues(p),person=()=>human(who.value)
+ btn(p,'Issue or replace link',async()=>{
+ if(!confirm('Replace access for '+person().name+'? Previous links will stop working.'))return
+ let {token}=await save('link',{to:who.value,data:{}})
+ let q=panel(person().name,'PRIVATE LINK · COPY ONCE')
+ let f=field(q,'Send privately to this person only',location.origin+location.pathname+'#access='+token);f.readOnly=true;btn(q,'Copy',async()=>{await navigator.clipboard.writeText(f.value);toast('Copied')})
+ })
+ btn(p,'Revoke access',async()=>{if(confirm('Revoke access for '+person().name+'?')){await save('link',{to:who.value,data:{revoke:true}});toast('Access revoked')}})
+ function editPerson(a){let q=panel('Character'),name=field(q,'Approved name',a?.name),dep=field(q,'Department',a?.profile.department||'Member Services'),manager=field(q,'Manager','','checkbox');manager.checked=!!a?.profile.manager
+ btn(q,'Save',async()=>{if(!name.value.trim())return;await save('manage',{kind:'person',id:a?uid(a):'',data:{name:name.value,department:dep.value,manager:manager.checked}});toast('Saved');adminHome()})}
+ btn(p,'New character',()=>editPerson());btn(p,'Edit character',()=>editPerson(person()))
+ add(p,'h3','Activities');btn(p,'New event',()=>editEvent({}))
+ for(let e of events()){let row=add(p,'div');btn(row,e.title+' · RSVP & CSV',()=>gather(e.id));btn(row,'Edit',()=>editEvent(e))}
+ add(p,'h3','Performance Special Collection');add(p,'p','Recipient · '+person().name,'recipient');who.onchange=()=>p.querySelector('.recipient').textContent='Recipient · '+person().name
+ let award=options(p,'Award',items().filter(i=>i.elite).map(i=>[i.id,i.name+' '+(i.month||'')]))
+ btn(p,'Grant to selected colleague',async()=>{await save('grant',{to:who.value,id:award.value});toast('Eligibility saved')})
+ btn(p,'Remove eligibility',async()=>{await save('remove',{kind:'grant',id:who.value+'_'+award.value});toast('Eligibility removed. Collected items remain.')})
+ btn(p,'New item',()=>{let q=panel('Create variant'),base=options(q,'Model',goods.map(i=>[i.id,i.name])),name=field(q,'Display name'),color=field(q,'Colour','#c8a047','color'),elite=field(q,'Exclusive','','checkbox'),month=field(q,'Award month','','month')
+ btn(q,'Add to shop',async()=>{await save('manage',{kind:'item',data:{base:base.value,name:name.value,color:color.value,elite:elite.checked,month:month.value}});adminHome()})})
+ btn(p,'Moderate cards',()=>wall());btn(p,'Moderate posts',()=>{dialog.close();get('feed').hidden=false;feedView()})
+ btn(p,'Exit admin',()=>location.reload())
+}
+function editEvent(e){
+ let p=panel('Event editor'),f={}
+ for(let key of ['title','subtitle','tagline','venue','address','maps','description','schedule','recap'])f[key]=field(p,key,e[key],['description','schedule','recap'].includes(key)?'area':'text')
+ let start=field(p,'Bangkok time',e.start?.slice(0,16),'datetime-local'),theme=options(p,'Room theme',['Chinese restaurant','Beach','Birthday','Garden'].map(x=>[x,x]),e.theme||'Chinese restaurant'),image=field(p,'Approved cover photo','','file'),closed=field(p,'Close RSVP / show recap','','checkbox');closed.checked=!!e.closed
+ btn(p,'Publish',async()=>{let photo=await upload(image.files[0]);let data={...Object.fromEntries(Object.entries(f).map(([k,v])=>[k,v.value])),start:start.value+':00+07:00',theme:theme.value,closed:closed.checked,image:photo?'asset:'+photo:e.image||''}
+ await save('manage',{kind:'event',id:e.id,data});adminHome()},'primary')
+}
+

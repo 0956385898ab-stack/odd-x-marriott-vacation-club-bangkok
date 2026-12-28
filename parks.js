@@ -188,7 +188,7 @@ sign('Wat Arun · วัดอรุณ',0,73,1.8);
 consolidate(staticPark);
 
 function refreshSigns(){for(let s of signs)place(s.node,s.x,s.y,s.z)}
-function switchTo(id){if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
+function switchTo(id){if(id===5)return travel(-136,-1,68);if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
 function animateParks(){
  for(let f of ticks)f(elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}

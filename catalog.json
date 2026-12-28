@@ -1,0 +1,602 @@
+[
+ {
+  "id": "i0-0",
+  "name": "Dinner suit",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#222d43"
+ },
+ {
+  "id": "i0-1",
+  "name": "White tails",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i0-2",
+  "name": "Oxford shirt",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#598eae"
+ },
+ {
+  "id": "i0-3",
+  "name": "Evening gown",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#992440"
+ },
+ {
+  "id": "i0-4",
+  "name": "Concierge",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#783449"
+ },
+ {
+  "id": "i0-5",
+  "name": "Linen tee",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i0-6",
+  "name": "Track jacket",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#186460"
+ },
+ {
+  "id": "i0-7",
+  "name": "Biker leather",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#302638"
+ },
+ {
+  "id": "i0-8",
+  "name": "Island print",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#369c94"
+ },
+ {
+  "id": "i0-9",
+  "name": "Thai silk",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#af563b"
+ },
+ {
+  "id": "i0-10",
+  "name": "Kimono",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#944778"
+ },
+ {
+  "id": "i0-11",
+  "name": "Couture",
+  "shop": 0,
+  "elite": false,
+  "slot": "top",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i1-0",
+  "name": "Pleated trousers",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#598eae"
+ },
+ {
+  "id": "i1-1",
+  "name": "Indigo jeans",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#992440"
+ },
+ {
+  "id": "i1-2",
+  "name": "Shorts",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#783449"
+ },
+ {
+  "id": "i1-3",
+  "name": "Wide pants",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i1-4",
+  "name": "Silk skirt",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#186460"
+ },
+ {
+  "id": "i1-5",
+  "name": "Bell bottoms",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#302638"
+ },
+ {
+  "id": "i1-6",
+  "name": "Tulle",
+  "shop": 1,
+  "elite": false,
+  "slot": "bottom",
+  "color": "#369c94"
+ },
+ {
+  "id": "i2-0",
+  "name": "Oxfords",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#783449"
+ },
+ {
+  "id": "i2-1",
+  "name": "High heels",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i2-2",
+  "name": "Trainers",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#186460"
+ },
+ {
+  "id": "i2-3",
+  "name": "Tall boots",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#302638"
+ },
+ {
+  "id": "i2-4",
+  "name": "Slides",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#369c94"
+ },
+ {
+  "id": "i2-5",
+  "name": "Platforms",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#af563b"
+ },
+ {
+  "id": "i2-6",
+  "name": "Moon boots",
+  "shop": 2,
+  "elite": false,
+  "slot": "shoes",
+  "color": "#944778"
+ },
+ {
+  "id": "i3-0",
+  "name": "Venetian",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#186460"
+ },
+ {
+  "id": "i3-1",
+  "name": "Panda",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#302638"
+ },
+ {
+  "id": "i3-2",
+  "name": "Fox",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#369c94"
+ },
+ {
+  "id": "i3-3",
+  "name": "Robot",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#af563b"
+ },
+ {
+  "id": "i3-4",
+  "name": "Phantom",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#944778"
+ },
+ {
+  "id": "i3-5",
+  "name": "Confetti",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i3-6",
+  "name": "Butterfly",
+  "shop": 3,
+  "elite": false,
+  "slot": "mask",
+  "color": "#222d43"
+ },
+ {
+  "id": "i4-0",
+  "name": "Panama",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#369c94"
+ },
+ {
+  "id": "i4-1",
+  "name": "Shades",
+  "shop": 4,
+  "elite": false,
+  "slot": "mask",
+  "color": "#af563b"
+ },
+ {
+  "id": "i4-2",
+  "name": "Pearls",
+  "shop": 4,
+  "elite": false,
+  "slot": "ears",
+  "color": "#944778"
+ },
+ {
+  "id": "i4-3",
+  "name": "Pendant",
+  "shop": 4,
+  "elite": false,
+  "slot": "neck",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i4-4",
+  "name": "Satchel",
+  "shop": 4,
+  "elite": false,
+  "slot": "hand",
+  "color": "#222d43"
+ },
+ {
+  "id": "i4-5",
+  "name": "Parasol",
+  "shop": 4,
+  "elite": false,
+  "slot": "hand",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i4-6",
+  "name": "Crown",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#598eae"
+ },
+ {
+  "id": "i4-7",
+  "name": "Angel wings",
+  "shop": 4,
+  "elite": false,
+  "slot": "back",
+  "color": "#992440"
+ },
+ {
+  "id": "i4-8",
+  "name": "Sun hat",
+  "shop": 4,
+  "elite": false,
+  "slot": "head",
+  "color": "#783449"
+ },
+ {
+  "id": "i5-0",
+  "name": "Laptop",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#944778"
+ },
+ {
+  "id": "i5-1",
+  "name": "Phone",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i5-2",
+  "name": "Headphones",
+  "shop": 5,
+  "elite": false,
+  "slot": "ears",
+  "color": "#222d43"
+ },
+ {
+  "id": "i5-3",
+  "name": "Camera",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i5-4",
+  "name": "Console",
+  "shop": 5,
+  "elite": false,
+  "slot": "hand",
+  "color": "#598eae"
+ },
+ {
+  "id": "i5-5",
+  "name": "VR visor",
+  "shop": 5,
+  "elite": false,
+  "slot": "mask",
+  "color": "#992440"
+ },
+ {
+  "id": "i5-6",
+  "name": "Cyber pack",
+  "shop": 5,
+  "elite": false,
+  "slot": "back",
+  "color": "#783449"
+ },
+ {
+  "id": "i6-0",
+  "name": "Bob",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#222d43"
+ },
+ {
+  "id": "i6-1",
+  "name": "Copper curls",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i6-2",
+  "name": "Long waves",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#598eae"
+ },
+ {
+  "id": "i6-3",
+  "name": "Cropped",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#992440"
+ },
+ {
+  "id": "i6-4",
+  "name": "Beard",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#783449"
+ },
+ {
+  "id": "i6-5",
+  "name": "Mohawk",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i6-6",
+  "name": "Silver bob",
+  "shop": 6,
+  "elite": false,
+  "slot": "hair",
+  "color": "#186460"
+ },
+ {
+  "id": "i7-0",
+  "name": "King",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#598eae"
+ },
+ {
+  "id": "i7-1",
+  "name": "Queen",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#992440"
+ },
+ {
+  "id": "i7-2",
+  "name": "Pirate",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#783449"
+ },
+ {
+  "id": "i7-3",
+  "name": "Wizard",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i7-4",
+  "name": "Dinosaur",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#186460"
+ },
+ {
+  "id": "i7-5",
+  "name": "Astronaut",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#302638"
+ },
+ {
+  "id": "i7-6",
+  "name": "Angel",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#369c94"
+ },
+ {
+  "id": "i7-7",
+  "name": "Vampire",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#af563b"
+ },
+ {
+  "id": "i7-8",
+  "name": "Cyborg",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#944778"
+ },
+ {
+  "id": "i7-9",
+  "name": "Masquerade",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#e2b349"
+ },
+ {
+  "id": "i7-10",
+  "name": "Runway",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#222d43"
+ },
+ {
+  "id": "i7-11",
+  "name": "Banana",
+  "shop": 7,
+  "elite": false,
+  "slot": "suit",
+  "color": "#f4e6c3"
+ },
+ {
+  "id": "i8-0",
+  "name": "Golden Wings",
+  "shop": 8,
+  "elite": true,
+  "slot": "back",
+  "color": "#783449"
+ },
+ {
+  "id": "i8-1",
+  "name": "Diamond Crown",
+  "shop": 8,
+  "elite": true,
+  "slot": "head",
+  "color": "#d79a4c"
+ },
+ {
+  "id": "i8-2",
+  "name": "Golden Dragon Pet",
+  "shop": 8,
+  "elite": true,
+  "slot": "pet",
+  "color": "#186460"
+ },
+ {
+  "id": "i8-3",
+  "name": "Galaxy Aura",
+  "shop": 8,
+  "elite": true,
+  "slot": "effect",
+  "color": "#302638"
+ },
+ {
+  "id": "i8-4",
+  "name": "Legendary Cape",
+  "shop": 8,
+  "elite": true,
+  "slot": "back",
+  "color": "#369c94"
+ },
+ {
+  "id": "i8-5",
+  "name": "Golden Cloud",
+  "shop": 8,
+  "elite": true,
+  "slot": "pet",
+  "color": "#af563b"
+ },
+ {
+  "id": "i8-6",
+  "name": "Starlight",
+  "shop": 8,
+  "elite": true,
+  "slot": "suit",
+  "color": "#944778"
+ }
+]

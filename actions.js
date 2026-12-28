@@ -32,7 +32,7 @@ function plan(a){
  if(moving()>=7){a.wait=2+Math.random()*6;return}
  const open=stations.filter(s=>!s.owner&&!s.gate.owner),special=open.filter(s=>s.kind!=='sit');
  const s=rand(Math.random()<.6&&special.length?special:open);
- let wander=Math.random()<.53,zone=rand([0,1,2,3,5,4]);let target=wander?rand(cells.filter(c=>districtWalk(c,zone))):s?s.gate:rand(rand(zones).cells);
+ let wander=Math.random()<.53,zone=rand([0,1,2,3,5,4,6]);let target=wander?rand(cells.filter(c=>districtWalk(c,zone))):s?s.gate:rand(rand(zones).cells);
  if(!target)return;
  a.path=route(a.cell,target);
  if(!a.path.length){a.wait=2+Math.random()*7;return}

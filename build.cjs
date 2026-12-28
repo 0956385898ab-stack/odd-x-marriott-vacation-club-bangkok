@@ -1,5 +1,6 @@
 const fs=require('fs'),r=f=>fs.readFileSync(f,'utf8'),es=require('esbuild');
-let js=['actors','map','interior','decor','leisure','parks','movement','controls','relocate'].map(f=>r(f+'.js').replace('/*CHINATOWN*/',()=>r('chinatown.js')+'\n'+r('crossings.js')).replace('/*RIVER*/',()=>r('river.js')).replace('/*ACTIVITIES*/',()=>r('actions.js'))).join('\n');
+fs.writeFileSync('community.js','window.firstEvent='+r('bbq.json')+';window.goods='+r('catalog.json')+';\n'+['client','gathering','social','admin'].map(f=>r(f+'.js')).join('\n'));
+let js=['actors','map','interior','decor','leisure','parks','movement','controls','relocate','fashion','portraits'].map(f=>r(f+'.js').replace('/*CHINATOWN*/',()=>r('chinatown.js')+'\n'+r('crossings.js')+'\n'+r('shopping.js')).replace('/*RIVER*/',()=>r('river.js')).replace('/*ACTIVITIES*/',()=>r('actions.js'))).join('\n');
 let code=es.buildSync({stdin:{contents:js,resolveDir:process.cwd()},nodePaths:[require('path').resolve(require.resolve('three'),'../../..')],bundle:true,minify:true,write:false}).outputFiles[0].text;
 fs.writeFileSync('office.bundle.js',code);
 if(process.argv[2]){

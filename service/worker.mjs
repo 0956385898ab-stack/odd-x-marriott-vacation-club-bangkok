@@ -1,0 +1,120 @@
+import catalog from '../catalog.json'
+import bbq from '../bbq.json'
+const live='https://0956385898ab-stack.github.io'
+const digest=async key=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),x=>x.toString(16).padStart(2,'0')).join('')
+export default {async fetch(req,env,ctx){
+ const origin=req.headers.get('Origin'),local=['localhost','127.0.0.1'].includes(new URL(req.url).hostname)
+ const allowed=origin===live||local&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+ const headers={'Access-Control-Allow-Origin':allowed?origin:live,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'}
+ const reply=(data,status=200)=>Response.json(data,{status,headers})
+ const room=env.ROOM.get(env.ROOM.idFromName('community'))
+ const notify=audience=>ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify(audience)}).catch(()=>{}))
+ if(allowed&&req.headers.get('Upgrade')==='websocket')return room.fetch(req)
+ if(req.method==='OPTIONS')return new Response(null,{headers})
+ if(req.method!=='POST'||origin&&!allowed)return reply({},403)
+ const sql=(q,...v)=>env.DB.prepare(q).bind(...v)
+ const check=(b,msg='Not permitted')=>{if(!b)throw new Error(msg)}
+ try{
+ const hash=await digest((req.headers.get('Authorization')||'').replace(/^Bearer /,''))
+ const me=(await sql('SELECT uid FROM access WHERE hash=?',hash).first())?.uid,admin=me==='admin'
+ const raw=await req.text();check(raw.length<740000,'File too large')
+ const {op,id='',to='',kind='',data:d={}}=JSON.parse(raw)
+ const get=async(k,i)=>{let r=await sql('SELECT * FROM records WHERE kind=? AND id=?',k,i).first();return r&&{...r,data:JSON.parse(r.body)}}
+ const valid=async i=>/^p([1-9]|[1-6]\d|7[0-3])$/.test(i)||/^u-[a-f0-9-]+$/.test(i)&&!!await get('person',i)
+ const text=(s,n=1200)=>{check(typeof s==='string'&&s.length<=n,'Check text length');return s.trim()}
+ const put=async(k,i,body,dest='',owner=me,stamp=Date.now())=>sql('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',k,i,owner,dest,JSON.stringify(body),stamp).run()
+ const item=async i=>catalog.find(a=>a.id===i)||(await get('item',i))?.data
+ const event=async i=>(await get('event',i))?.data||(i===bbq.id?bbq:null)
+ if(op==='state'){
+ let {results}=await sql("SELECT * FROM records WHERE kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant') AND (recipient=? OR ?=1)) OR (kind IN ('outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',+admin,+!!me).all()
+ return reply({me:me||'',rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
+ }
+ if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
+ if(!me)return reply({error:'Open your personal link to continue.'},401)
+ if(op==='link'){
+ check(admin&&await valid(to));let token=crypto.randomUUID()+crypto.randomUUID()
+ if(d.revoke)await sql('DELETE FROM access WHERE uid=?',to).run()
+ else await sql('INSERT OR REPLACE INTO access VALUES(?,?)',await digest(token),to).run()
+ notify([to]);return reply({token:d.revoke?'':token})
+ }
+ if(op==='photo'){
+ let r=await sql("SELECT src FROM photos WHERE id=? AND (author=? OR EXISTS (SELECT 1 FROM records WHERE kind='post' AND json_extract(body,'$.photo')=?) OR EXISTS (SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?))",id,me,id,'asset:'+id).first();return reply({src:r?.src})
+ }
+ if(op==='upload'){
+ check(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.src)&&d.src.length<720000)
+ const key=crypto.randomUUID();await sql('INSERT INTO photos VALUES(?,?,?)',key,me,d.src).run();return reply({id:key})
+ }
+ if(op==='manage'){
+ check(admin&&['event','person','item'].includes(kind))
+ let key=id||'u-'+crypto.randomUUID();check(/^[a-zA-Z0-9-]{1,80}$/.test(key))
+ if(kind==='person')await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager})
+ if(kind==='item'){
+ const base=catalog.find(i=>i.id===d.base);check(base&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
+ if(kind==='event'){
+ check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
+ let obj={id:key,closed:!!d.closed};for(let f of ['title','subtitle','tagline','start','venue','address','maps','description','schedule','image','recap','theme'])obj[f]=text(d[f]||'',3500)
+ check(!obj.image||obj.image==='assets/321-bbq.jpg'||/^asset:[\da-f-]+$/.test(obj.image))
+ await put(kind,key,obj)}
+ }
+ else if(op==='grant'){check(admin&&await valid(to)&&(await item(id))?.elite);await put('grant',to+'_'+id,{item:id},to)}
+ else if(op==='remove'){
+ let old=await get(kind,id);check(old&&(['post','wall','comment'].includes(kind)&&(old.author===me||admin)||admin&&kind==='grant'))
+ await sql('DELETE FROM records WHERE kind=? AND id=?',kind,id).run()
+ if(kind==='post')await sql("DELETE FROM records WHERE kind IN ('like','comment') AND recipient=?",id).run()
+ if(old.data.photo)await sql('DELETE FROM photos WHERE id=? AND author=?',old.data.photo,old.author).run()
+ }
+ else{
+ check(!admin&&await valid(me))
+ if(op==='profile'){
+ let birthday=text(d.birthday||'',5);check(!birthday||/^\d\d-\d\d$/.test(birthday)&&!isNaN(Date.parse('2000-'+birthday))&&new Date('2000-'+birthday).toISOString().slice(5,10)===birthday,'Use MM-DD')
+ let display=[];for(let i of d.display||[])if(await get('claim',me+'_'+i))display.push(i)
+ await put('profile',me,{bio:text(d.bio,500),status:text(d.status,70),birthday,display})
+ }else if(op==='wear'){
+ const it=await item(id);check(it)
+ let key=me+'_'+id
+ check(!it.elite||await get('grant',key)||await get('claim',key),'Award eligibility needed')
+ if(!await get('claim',key))await put('claim',key,{item:id},me)
+ await put('outfit',me+'_'+it.slot,{slot:it.slot,item:d.remove?'':id},me)
+ }else if(op==='rsvp'){
+ let ev=await event(id);check(ev&&!ev.closed&&Date.now()<Date.parse(ev.start)+86400000,'Registration closed')
+ if(d.cancel)await sql("DELETE FROM records WHERE kind='rsvp' AND id=?",id+'_'+me).run()
+ else{check(Number.isInteger(d.arrival)&&d.arrival>=0&&d.arrival<4);await put('rsvp',id+'_'+me,{arrival:d.arrival},id)}
+ }else if(op==='read')await sql("UPDATE records SET body=json_set(body,'$.read',1) WHERE kind='msg' AND recipient=? AND author=?",me,to).run()
+ else if(op==='like'){check(await get('post',id));if(d.remove)await sql("DELETE FROM records WHERE kind='like' AND id=?",id+'_'+me).run();else await put('like',id+'_'+me,{},id)}
+ else if(['post','comment','msg','wall'].includes(op)){
+ let body={text:text(d.text)};check(body.text,'Please enter a message')
+ if(op==='msg'||op==='wall')check(to!==me&&await valid(to))
+ if(op==='comment'){check(await get('post',to));if(d.parent){check((await get('comment',d.parent))?.recipient===to);body.parent=d.parent}}
+ if(op==='post'&&d.photo){check((await sql('SELECT author FROM photos WHERE id=?',d.photo).first())?.author===me);body.photo=d.photo}
+ if(id){let old=await get('post',id);check(op==='post'&&old?.author===me);body.photo=old.data.photo}
+ await put(op,id||crypto.randomUUID(),body,to)
+ }else check(false)
+ }
+ notify(['msg','read'].includes(op)?[me,to]:op==='grant'?[to,'admin']:[]);return reply({ok:true})
+ }catch(e){return reply({error:e.message.startsWith('D1')?'Storage unavailable':e.message.slice(0,90)},400)}
+}}
+
+export class Updates {
+ constructor(ctx,env){this.ctx=ctx;this.env=env}
+ async fetch(req){
+  if(req.headers.get('Upgrade')==='websocket'){
+   const [client,server]=Object.values(new WebSocketPair())
+   this.ctx.acceptWebSocket(server)
+   return new Response(null,{status:101,webSocket:client})
+  }
+  const audience=await req.json()
+  for(let socket of this.ctx.getWebSockets()){
+   const user=socket.deserializeAttachment()
+   if(user&&(!audience.length||audience.includes(user)))try{socket.send('refresh')}catch{}
+  }
+  return new Response('ok')
+ }
+ async webSocketMessage(socket,msg){
+  if(socket.deserializeAttachment()||typeof msg!=='string'||msg.length>100){socket.close(1008);return}
+  const user=await this.env.DB.prepare('SELECT uid FROM access WHERE hash=?').bind(await digest(msg)).first()
+  if(!user){socket.close(1008);return}
+  socket.serializeAttachment(user.uid);socket.send('ready')
+ }
+ webSocketClose(socket,code){try{socket.close(code)}catch{}}
+}

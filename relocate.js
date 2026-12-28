@@ -38,7 +38,7 @@ function sendTo(a,e){
  let z0=project(0,0,0)[1],z1=project(0,0,1)[1];
  a.hit.blur();hint.textContent=normalHint;a.manual=e.dest||{x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)};
  let {x,z}=a.manual;
- if(x<-39&&z<28){if(x<-69&&z<5)a.manual.ride='ship';else if(x>-65&&z<4)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-65&&z>5)a.manual.ride='cars'}
+ if(x>-100&&x<-39&&z<28){if(x<-69&&z<5)a.manual.ride='ship';else if(x>-65&&z<4)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-65&&z>5)a.manual.ride='cars'}
  if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  let hit=stations.filter(s=>s.ride?.g).map(s=>{
  let [px,py]=project(s.x,s.height+.6,s.z);
@@ -99,7 +99,7 @@ for(let s of signs){
 refreshSigns();
 
 let targetPerson=null;
-const stops=[['Office',0,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24]];
+const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24]];
 for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
 $('go').onchange=e=>{
  let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
