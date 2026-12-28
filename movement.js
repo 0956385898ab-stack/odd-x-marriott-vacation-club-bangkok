@@ -1,6 +1,7 @@
 // The same clearance grid drives spawning, routes, and seat approaches.
 const cells=[],key=(x,z)=>x+','+z,grid=new Map(),rand=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-for(let x=-30;x<=30;x+=1.5)for(let z=-18;z<=27;z+=1.5){
+for(let x=-99;x<=99;x+=1.5)for(let z=-18;z<=27;z+=1.5){
+ if(Math.abs(x)>30&&Math.abs(x)<37&&Math.abs(z)>1.5)continue;
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
@@ -13,10 +14,10 @@ function route(start,end){
 const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})<6)}));
 /*ACTIVITIES*/
 const details=window.hubData.profiles.length?window.hubData.profiles:Array.from({length:54},(_,i)=>({name:'',look:i}));
-const initial=stations.filter((s,i)=>s.kind==='sleep'?i!==2:s.kind==='dance'||s.kind==='sing'?i!==6:i%4!==0);
+const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%4===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sleep'?i!==2:s.kind==='dance'||s.kind==='sing'?i!==6:i%4!==0);
 for(let i=initial.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[initial[i],initial[k]]=[initial[k],initial[i]]}
 for(let [i,p] of details.entries()){
- let available=cells.filter(c=>!c.owner&&!c.station),pick=rand(available);
+ let available=cells.filter(c=>!c.owner&&!c.station&&Math.abs(c.x)<30),pick=rand(available);
  if(!pick)break;
  for(let j=0;j<26;j++){let t=rand(available);if(people.every(a=>Math.hypot(a.cell.x-t.x,(a.cell.z-t.z)*.7)>3)){pick=t;break}}
  let seat=i>=8&&i<8+initial.length?initial[i-8]:null;
@@ -25,13 +26,13 @@ for(let [i,p] of details.entries()){
  Object.assign(a,{cell:pick,home:pick,wait:i<6?i*2:12+Math.random()*95,path:[],speed:.88+Math.random()*.88,angle:Math.random()-.5,phase:Math.random()*6,profile:p});
  a.action='idle';a.icon=add(world,'span','','activity');
  if(seat){reserve(a,seat);arrive(a);a.wait=seat.kind==="sit"?40+Math.random()*135:22+Math.random()*70;pose(a,1)}
- a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=()=>select(a);
+ a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=()=>pickPerson(a);
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
-function render(dt){ambient(dt);
- for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
- positionLabels();renderer.render(scene,camera)
+function render(dt){ambient(dt);animateParks();
+ for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;let away=districtOf(x)!==district;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"?1.85:2.58*a.body.scale.x),z)}
+ if(chosen){ring.visible=districtOf(chosen.root.position.x)===district;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;positionLabels();renderer.render(scene,camera)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<50)return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);
@@ -40,12 +41,13 @@ const shadow=new T.CircleGeometry(.63,18),shade=new T.MeshBasicMaterial({color:0
 for(let a of people){let m=new T.Mesh(shadow,shade);m.rotation.x=-Math.PI/2;m.position.y=.018;m.scale.setScalar(a.body.scale.x);a.root.add(m)}
 
 
+const ring=new T.Mesh(new T.RingGeometry(.89,1.19,36),new T.MeshBasicMaterial({color:0xffd027,side:T.DoubleSide,depthTest:false,transparent:true,opacity:.95}));ring.rotation.x=-Math.PI/2;ring.renderOrder=100;scene.add(ring);
 world.classList.add('labels');
 let prevLabel=0;
 function positionLabels(){
  if(!world.classList.contains('labels')||performance.now()-prevLabel<110)return;
  prevLabel=performance.now();
- const W=world.clientWidth,H=W/2,used=[],points=people.map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
+ const W=world.clientWidth,H=W/2,used=[],points=people.filter(a=>!a.tag.hidden).map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
  for(let {a,x,y,w,h} of points.sort((a,b)=>a.y-b.y)){
   let l=Math.max(1,Math.min(W-w-1,x-w/2)),top=Math.max(1,y-h),best=Infinity;
   for(let dy of [0,-1,1,-2,2,-3,3,-4,4])for(let dx of [0,-.52,.52,-1,1]){

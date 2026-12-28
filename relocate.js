@@ -1,13 +1,13 @@
-let chosen=null,grab=null;
-const hint=stage.querySelector('.caption span'),normalHint='Drag a character or select Move · Simulated only';
+
+const hint=stage.querySelector('.caption span'),normalHint='Select a person, then a destination · Double-tap for profile';
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=normalHint,5500)}
 hint.textContent=normalHint;
 function direct(a){
- let dest=a.manual,near=stations.filter(s=>!s.owner&&(!s.gate.owner||s.gate===a.cell)&&dist(dest,s)<(s.kind==="sleep"&&dest.z>21?14:3.4)).sort((s,t)=>dist(dest,s)-dist(dest,t));
+ let dest=a.manual,at=dest.ride,near=stations.filter(s=>!s.owner&&(!s.gate.owner||s.gate===a.cell)&&(at?s.kind===at:s.ride?dist(dest,s)<6||dist(dest,s.gate)<3:dist(dest,s)<(s.kind==="sleep"&&dest.z>21?14:3.4))).sort((s,t)=>dist(dest,s)-dist(dest,t));
  for(let c of [...near.map(s=>s.gate),...cells.filter(c=>!c.owner&&!c.station?.owner).sort((s,t)=>dist(dest,s)-dist(dest,t)).slice(0,24)]){
  let path=paused?[c]:route(a.cell,c);if(!path.length&&c!==a.cell)continue;
- if(dest.z>21&&dest.x< -10&&!near.includes(c.station))say('Beds are busy. Resting nearby.');if(near.includes(c.station))reserve(a,c.station);a.path=path;a.goal=c;if(!path.length)arrive(a);return
+ if(dest.z>21&&dest.x< -10&&dest.x> -30&&!near.includes(c.station))say('Beds are busy. Resting nearby.');if(at&&!near.includes(c.station))say('No free seat · heading to the nearest path');if(near.includes(c.station))reserve(a,c.station);a.path=path;a.goal=c;if(!path.length)arrive(a);return
  }
  a.manual=null;a.wait=5;say('No clear route. Choose another spot.')
 }
@@ -15,14 +15,30 @@ function sendTo(a,e){
  let b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
  if(u<0||u>1||v<0||v>1)return;
  let z0=project(0,0,0)[1],z1=project(0,0,1)[1];
- a.manual={x:(u-.5)*68,z:(v*100-z0)/(z1-z0)};
+ a.hit.blur();a.manual={x:(u-.5+district)*68,z:(v*100-z0)/(z1-z0)};
+ let {x,z}=a.manual;
+ if(x<-35){if(x<-69&&z<3)a.manual.ride='wheel';else if(x>-65&&z<2)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-64&&z>7)a.manual.ride='carousel'}
+ if(x>35&&z>11&&z<24)a.manual.ride='boat';
  a.wait=0;a.path=[];a.goal=null;if(a.action==='idle'&&!a.leaving)release(a);
- chosen=null;view.classList.remove('choosing');
+ chosen=null;lastPerson=null;view.classList.remove('choosing');
  if(paused){if(a.next){a.next.owner=null;a.next=null}release(a);a.action='idle';a.leaving=false;direct(a);if(a.goal){a.cell.owner=null;a.cell=a.goal;a.cell.owner=a;a.path=[];a.root.position.set(a.cell.x,.09,a.cell.z);arrive(a)}pose(a,1);render(0)}
- if(!hint.textContent.startsWith('Beds')&&!hint.textContent.startsWith('No clear'))say(a.name+' · Destination selected');a.hit.focus({preventScroll:true});
+ if(!hint.textContent.startsWith('Beds')&&!hint.textContent.startsWith('No clear'))say(a.name+' · Destination selected');render(0);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){chosen=null;view.classList.remove('choosing');hint.textContent=normalHint}});
 const marker=add(world,'span','','destination');
-view.addEventListener('pointerdown',e=>{grab=fingers.size===1?(chosen||people.find(a=>a.hit===e.target)):null;if(fingers.size>1)marker.hidden=true});
-view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&(dragged||chosen)){sendTo(grab,e);dragged=true}grab=null});
+
+let lastTap=0,lastPerson=null;
+function clearPick(){chosen=null;ring.visible=false;view.classList.remove('choosing');hint.textContent=normalHint;render(0)}
+function pickPerson(a){
+ if(dialog.open)return;
+ let t=performance.now();if(lastPerson===a&&t-lastTap<570){lastPerson=null;clearPick();select(a);return}
+ lastPerson=a;lastTap=t;clearTimeout(timer);chosen=a;view.classList.add('choosing');hint.textContent=a.name+' · Select a destination or press Esc';render(0)
+}
+view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a.hit===e.target):null;if(fingers.size>1)marker.hidden=true});
+view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){sendTo(grab,e)}grab=null});
+view.addEventListener('click',e=>{if(chosen&&!e.target.closest('button')&&!dragged)sendTo(chosen,e)});
 view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true});
+document.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>switchTo(+b.dataset.zone));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPick()});
+
+view.addEventListener('dblclick',e=>{let a=people.find(p=>p.hit===e.target);if(a&&!dialog.open){clearPick();select(a)}});

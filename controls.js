@@ -5,7 +5,7 @@ function move(){let w=base*zoom;ox=Math.max(Math.min(0,view.clientWidth-w),Math.
 world.style.width=w+'px';world.style.height=w/2+'px';world.style.transform='translate('+(w<view.clientWidth?(view.clientWidth-w)/2:ox)+'px,'+(w/2<view.clientHeight?(view.clientHeight-w/2)/2:oy)+'px)';prevLabel=-200;positionLabels()}
 function fit(){zoom=1;ox=oy=0;move()}
 function layout(){
- let fullscreen=document.fullscreenElement||stage.classList.contains('expanded'),available=innerHeight-stage.querySelector('.tools').offsetHeight-stage.querySelector('.caption').offsetHeight-4;
+ let fullscreen=document.fullscreenElement||stage.classList.contains('expanded'),available=innerHeight-stage.querySelector(".districts").offsetHeight-stage.querySelector('.tools').offsetHeight-stage.querySelector('.caption').offsetHeight-4;
  let w=view.clientWidth,h=w/2;
  if(w<760)h=Math.min(available,innerHeight*.63);
  view.style.height=(fullscreen?available:h)+'px';base=Math.min(w,view.clientHeight*2);fit();
@@ -26,11 +26,10 @@ view.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let dx=
  else{ox+=dx;oy+=dy;move()}fingers.set(e.pointerId,e)};
 view.onpointerup=view.onpointercancel=e=>fingers.delete(e.pointerId);
 view.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true);
-function focus(a){let p=a.root.position,[x,y]=project(p.x,1,p.z);zoom=Math.max(1.5,1650/base);ox=view.clientWidth/2-base*zoom*x/100;oy=view.clientHeight/2-base*zoom*y/200;move();a.hit.focus({preventScroll:true});a.wave=performance.now()+3200}
+function focus(a){switchTo(districtOf(a.root.position.x));let p=a.root.position,[x,y]=project(p.x,1,p.z);zoom=Math.max(1.5,1650/base);ox=view.clientWidth/2-base*zoom*x/100;oy=view.clientHeight/2-base*zoom*y/200;move();a.hit.focus({preventScroll:true});a.wave=performance.now()+3200}
 function select(a){openPanel();let p=a.profile;add(content,'small',p.department||'Virtual Office');add(content,'h2',p.name||'Office character');
  if(p.avatar)add(content,'img').src=p.avatar;
  for(let k of ['role','introduction','interests','message','favourites','languages'])if(p[k]){add(content,'small',k.toUpperCase());add(content,'p',p[k])}
- let mover=add(content,'button','Move here ↗','move-person');mover.onclick=()=>{dialog.close();chosen=a;view.classList.add('choosing');hint.textContent='Choose a spot for '+a.name+' · Esc to cancel'};
  let reactions=add(content,'div','','reactions');for(let label of ['Wave hello','Coffee','Thank you']){let btn=add(reactions,'button',label);btn.onclick=()=>{dialog.close();focus(a);a.tag.textContent=(a.name||'')+' · '+label;clearTimeout(a.reset);a.reset=setTimeout(()=>a.tag.textContent=a.name,2700)}};add(content,'p','Local animation only. No message will be sent.')}
 function directory(){openPanel();add(content,'h2','Find a colleague');let q=add(content,'input');q.placeholder='Search by name';let list=add(content,'div');list.id='results';q.oninput=()=>{list.replaceChildren();for(let a of people.filter(a=>a.name&&(!dept.value||a.profile.department===dept.value)&&a.name.toLowerCase().includes(q.value.toLowerCase()))){let b=add(list,'button',a.name);b.onclick=()=>{dialog.close();focus(a)}}if(!list.children.length)add(list,'p','No matching published profiles.')};q.oninput();q.focus()}
 dept.append(new Option('All departments',''));for(let d of hubData.departments)dept.append(new Option(d,d));dept.onchange=()=>dept.value?directory():fit();$('find').onclick=directory;

@@ -14,10 +14,16 @@ for(let [kind,x,z] of furnishings){
  }
 }
 for(let x of [-7.5,-4.5,-1.5,1.5,4.5,7.5]){B(x,.4,26.8,1,.8,.9,greenery);station(x,26.8,'sit',x,27,.57,Math.PI)}
+for(let ride of rides){
+ let gate=cells.filter(c=>!c.station&&districtOf(c.x)===districtOf(ride.x)).sort((a,b)=>dist(a,ride)-dist(b,ride))[0];
+ let s={kind:ride.kind,ride,gate,x:ride.bench?.[0]??ride.x,z:ride.bench?.[1]??ride.z,height:1,angle:0};
+ stations.push(s);gate.station=s
+}
+animateParks();
 function reserve(a,s){a.seat=s;s.owner=a}
 function release(a){if(a.seat){a.seat.owner=null;a.seat=null}}
 function arrive(a){
- a.action=a.seat?.kind||(a.cell.x>11&&a.cell.x<27&&a.cell.z>=21?rand(["dance","sing"]):"idle");a.wait=a.manual?75+Math.random()*45:(a.action==="sit"?90:30)+Math.random()*65;a.manual=null;
+ a.action=a.seat?.kind||(a.cell.x>11&&a.cell.x<27&&a.cell.z>=21?rand(["dance","sing"]):"idle");a.wait=a.manual?300:(a.action==="sit"?90:30)+Math.random()*65;a.manual=null;
  a.angle=a.seat?.angle??(Math.random()-.5);a.goal=null;
 }
 const moving=()=>people.filter(a=>a.next||a.path.length).length;
@@ -33,8 +39,8 @@ function plan(a){
 }
 function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
- const sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit';
- let b=a.body,lerp=Math.min(1,dt*4),step=a.next?.49*Math.sin(a.phase):0;
+ const sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||!!s?.ride;
+ let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?.49*Math.sin(a.phase):0;
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);
  b.rotation.x+=((sleep?-Math.PI/2:0)-b.rotation.x)*lerp;
  b.rotation.y+=Math.atan2(Math.sin(a.angle-b.rotation.y),Math.cos(a.angle-b.rotation.y))*lerp;
@@ -51,8 +57,8 @@ function pose(a,dt){
  if(icon)place(a.icon,p.x+1.15,p.y+(sleep?1:1.96)+.22*Math.sin(t),p.z);
 }
 function advance(a,dt){
- let p=a.root.position;a.wait-=dt;
- if(a.leaving){p.lerp(new T.Vector3(a.cell.x,.09,a.cell.z),Math.min(1,dt*4));if(dist(p,a.cell)<.05){a.leaving=false;release(a);a.wait=a.manual?0:4+Math.random()*14}}
+ let p=a.root.position;if(chosen===a)return;a.wait-=dt;
+ if(a.leaving){if(a.seat?.ride)p.set(a.cell.x,.09,a.cell.z);p.lerp(new T.Vector3(a.cell.x,.09,a.cell.z),Math.min(1,dt*4));if(dist(p,a.cell)<.05){a.leaving=false;release(a);a.wait=a.manual?0:4+Math.random()*14}}
  else if(a.wait<=0){
   if(a.action!=='idle'){a.action='idle';a.leaving=true}
   else{
@@ -63,7 +69,7 @@ function advance(a,dt){
     else{a.next=c;c.owner=a}
    }
    if(a.next){
-    let c=a.next,d=dist(c,p),f=Math.min(1,dt*a.speed/Math.max(d,.001));a.angle=Math.atan2(c.x-p.x,c.z-p.z);
+    let c=a.next,d=dist(c,p),f=Math.min(1,dt*(a.manual?Math.max(3.5,a.speed):a.speed)/Math.max(d,.001));a.angle=Math.atan2(c.x-p.x,c.z-p.z);
     p.x+=(c.x-p.x)*f;p.z+=(c.z-p.z)*f;a.phase+=dt*a.speed*4;
     if(f===1){a.cell.owner=null;a.cell=c;a.next=null;if(!a.path.length){if(a.manual&&!a.goal)a.wait=0;else arrive(a)}}
    }

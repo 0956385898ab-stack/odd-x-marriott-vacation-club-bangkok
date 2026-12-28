@@ -11,7 +11,7 @@ for(let x=-32.5;x<34;x+=5){B(x,2.45,-21.65,4.8,4.3,.15,night?0x34394a:hour>16?0x
 for(let k=-3;k<4;k++){let h=.8+Math.abs(Math.sin(x*k+3))*1.7;B(x+k*.67,.35+h/2,-21.52,.62,h,.1,night?0x192037:0x839b9c);if(night)B(x+k*.67,.96,-21.44,.23,.14,.03,0xffde85)}
 B(x,2.4,-21.3,.09,4.35,.12,cream)}
 for(let [x,z,w,d,c] of [[-21,14,13,10,0xb67d65],[21,14,14,11,0x9ea488],[21,-14,14,11,0xb7aa97],[11,2,10,9,0xceb89d],[-4,-15,11,9,0xa7ae9a],[0,17,12,6,0xb76d62]])B(x,.04,z,w,.06,d,c);
-for(let [x,z,w,d] of [[14,-15,.3,11],[23,-8,10,.3],[19,0,.3,7],[-16,-17,.3,7],[24,5,10,.3]]){
+for(let [x,z,w,d] of [[14,-15,.3,11],[23,-8,10,.3],[19,0,.3,7],[-16,-17,.3,7],[21,5,4,.3]]){
 solid(x,z,w,d);B(x,.4,z,w,.8,d,0x84614d);B(x,.85,z,w+.15,.12,d+.15,cream);
 for(let i=-4;i<=4;i+=2)B(x+(w>d?i:0),1.15,z+(w<d?i:0),.65,.58,.6,greenery,.19)}
 for(let [type,x,z] of furnishings){
@@ -45,3 +45,4 @@ function consolidate(group){
  batches.forEach((parts,mat)=>{group.add(new T.Mesh(mergeGeometries(parts),mat));parts.forEach(g=>g.dispose())})
 }
 consolidate(scene);
+

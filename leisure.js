@@ -8,8 +8,9 @@ for(const {x,z} of beds){
 }
 B(19,.05,24.5,19,.07,8.4,wine);for(let i=-3;i<=3;i++)for(let j=0;j<3;j++)B(19+i*1.85,.1,22+j*2,1.8,.04,1.95,[0xb47568,0x935760,0xd5a373][(i+j+3)%3]);
 for(let x of [11,27]){B(x,1.29,22,1.7,2.48,1.2,ink,.14);solid(x,22,1.7,1.2);for(let y of [.78,1.85]){B(x,y,22.63,1,.9,.14,0xc5a775,.4);B(x,y,22.73,.56,.54,.13,ink,.22)}}
-for(let x of [-31,31])for(let z of [-16,-6,6,16,25]){plant(scene,x,z);solid(x,z,1.6,1.5)}
+for(let x of [-31,31])for(let z of [-16,-6,16,25]){plant(scene,x,z);solid(x,z,1.6,1.5)}
 for(let x of [-5,5]){B(x,.56,25,7,1.08,1.85,wood);B(x,1.14,25,7.2,.16,2,cream);solid(x,25,7.2,2)}
 const extras=[['Nap room',-19.5,24.5],['Music lounge',19,24.5]];
 for(let [name,x,z] of extras)place(add(world,'span',name,'zone'),x,.15,28.2);
 areas.push(...extras)
+
