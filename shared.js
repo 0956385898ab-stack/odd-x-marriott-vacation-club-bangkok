@@ -161,7 +161,7 @@ function groundTap(e){
  }else tapPoint=point
 }
 function updateExit(){
- const id=mineActor()?.liveRoom;quit.hidden=!id
+ const id=mineActor()?.liveRoom;quit.hidden=!id;refreshSigns()
  if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
  else if(activeGame&&activeGame.id!==id){
  if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
@@ -177,7 +177,7 @@ async function directRide(id,slot){
  clearPick();stopCamera()
  if(games[id])buildWest()
  if(!await command('play',id,{slot}))return
- activeGame=s;s.mine=true;bar.hidden=false;drawBar()
+ activeGame=s;s.mine=true;bar.hidden=true;refreshSigns()
  if(s.classic){tracking=a;zoom=68/(document.body.classList.contains('mobileWorld')?21:44);trackCamera(1);move()}
  else{overview(s);if(s.running)aim(s)}
  render(0)
@@ -200,3 +200,32 @@ function landAt(a,m){
  stopCamera();chosen=null;targetPerson=a;cx=point.x;cy=1.4-point.z*.6;zoom=68/(document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
  }
 }
+
+const rideActions={pool:'Swim',boat:'Board',tuk:'Ride',mystery:'Grab!',claw:'Grab!',disco:'Dance',run:'Walk',fans:'Cheer',king:'Sit',cannon:'Fire!',bounce:'Jump',space:'Float',cake:'Celebrate',keys:'Play',sumo:'Battle',racer:'Slide',spiral:'Slide',raft:'Slide',ufo:'Fly'}
+window.positionRide=s=>{
+ const id=s.node.dataset.ride||s.node.dataset.play
+ if(!id)return false
+ if(!s.strip){
+ const row=s.strip=add(world,'div','','rideStrip')
+ row.dataset.facility=id
+ row.append(s.node)
+ s.startBtn=actionButton(row,rideActions[id]||'Start Ride',()=>directRide(id))
+ s.startBtn.className='rideStart'
+ s.more=actionButton(row,'···',()=>{activeGame=games[id]||classic[id];bar.hidden=!bar.hidden;drawBar()})
+ s.more.setAttribute('aria-label','Ride options')
+ s.more.className='rideOptions'
+ }
+ const row=s.strip,on=mineActor()?.liveRoom===id
+ if(s.on!==on){
+ s.on=on;row.classList.toggle('inRide',on);s.more.hidden=!on;s.startBtn.hidden=on
+ if(on){row.insertBefore(quit,s.more);quit.hidden=false}
+ }
+ place(row,s.x,s.y,s.z)
+ if(on){
+ const [x,y]=project(s.x,s.y,s.z)
+ row.style.left='clamp(min(48%, 144px), '+x+'%, max(52%, 100% - 144px))'
+ row.style.top='clamp(34px, '+y+'%, 100% - 82px)'
+ }
+ return true
+}
+refreshSigns()

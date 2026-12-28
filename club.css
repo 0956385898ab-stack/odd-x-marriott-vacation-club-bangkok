@@ -126,3 +126,14 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #stage #view #quitRide{right:14px}
 
 #world .boardHere{position:absolute;transform:translate(-50%,-50%);background:#ffe196;color:#23160b;border:2px solid white;font:700 14px Arial;padding:6px 10px;border-radius:18px;z-index:42;pointer-events:none;white-space:nowrap}
+
+#world .rideStrip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;z-index:16;background:#281e18;padding:3px;border-radius:6px;box-shadow:0 2px 5px #19161333}
+#world.far .rideStrip:not(.inRide){display:none}
+#world .rideStrip.inRide{z-index:57}
+#world .rideStrip.inRide button.gate{visibility:visible}
+#stage #view #world .rideStrip button{position:static;transform:none;min-height:32px;font:600 12px Arial;color:#fff5df;background:transparent;border:0;border-radius:4px;padding:6px 9px;outline:none;box-shadow:none;cursor:pointer;touch-action:manipulation}
+#stage #view #world .rideStrip button.rideStart{background:#ffda82;color:#302017}
+#stage #view #world .rideStrip #quitRide{background:#9f3347;color:white}
+#stage #view #world .rideStrip button:focus-visible,#stage #view #world .rideStrip button:hover{outline:2px solid ivory;outline-offset:-2px}
+#world .rideStrip button[hidden]{display:none!important}
+@media(max-width:780px){#stage #view #world .rideStrip button{min-height:40px;padding-inline:7px}}
