@@ -26,8 +26,8 @@ for(let side of [-1,1]){
  for(let z of [-2.7,2.7])tile(x,2,z,.57,4,.65,red);
  tile(x,4,0,.85,.58,6.2,gold);tile(x,4.46,0,1,.35,6.9,red)
  }
- for(let z of [-20,-13,-7,7,14,22])tree(o+side*31,z,2.8+Math.cos(z));
- for(let z of [-16,-10,10,18,24])tree(o-side*30,z);
+ for(let z of (side>0?[-20,-13,-7]:[-20,-13,-7,7,14,22]))tree(o+side*31,z,2.8+Math.cos(z));
+ for(let z of (side>0?[-16,-10]:[-16,-10,10,18,24]))tree(o-side*30,z);
  for(let x of [-24,-10,10,24]){
  tile(o+x,1.6,-2.8,.16,3.2,.16,ink);tile(o+x,3.35,-2.8,.67,.86,.67,0xffdf8b,.17);tile(o+x,3.86,-2.8,.89,.17,.89,ink)}
 }
@@ -89,7 +89,7 @@ box(merry,0,4,0,1.2,8,1.2,gold);solid(-53,15,14,14);
 ticks.push(t=>merry.rotation.y=t*.33);sign('Carousel',-53,23);
 for(let x of [-65,-40,-62,-45])tree(x,24);
 // Riverside animal garden.
-for(let x of [43,55,68,82,94]){
+for(let x of [46,56,68,78,90]){
  tree(x,-19,3.4);tree(x+1.5,-16,2.4);
  for(let z of [-3,6]){tile(x,.71,z,5,1.2,1.14,0x915b38);tile(x,1.45,z-.61,5,.92,.25,0x815137);solid(x,z,5,1.2);for(let dx of [-1.4,1.4])rides.push({kind:'bench',x:x+dx,z:z+2,bench:[x+dx,z+.35]})}
 }
@@ -118,18 +118,7 @@ function animal(x,z,kind,color,size){
 animal(50,-10,'giraffe',0xe7a344,1.07);animal(55,-8,'giraffe',0xf1be68,.7);
 animal(79,-10,'cat',0xe08b41,1);animal(83,-10,'dog',0xab6938,.87);animal(91,-10,'elephant',0x819297,1.27);
 sign('Giraffes',52,-5);sign('Cats & dogs',80,-5);sign('Elephants',92,-5);
-tile(68,.09,18,68,.15,13,0x457f88);solid(68,18,68,13);
-for(let i=0;i<90;i++)tile(36+i*29%64,.19,12+(i*1.137)%12,.55+i%3*.65,.03,.12,i%2?0xa5d6cd:0x619b9b);
-for(let x of [44,74,93]){tile(x,.27,11.5,5,.47,4,wood);for(let k of [-2,2])tile(x+k,.76,13,.38,1.53,.38,ink)}
-for(let i=0;i<2;i++){
- let boat=group(scene,0,0,0);
- box(boat,0,.35,0,8,.73,2.15,0x8c412a);box(boat,0,.81,0,7.9,.22,2.18,gold);
- for(let k of [-1,1]){box(boat,k*4.2,.86,0,1.36,.58,1.78,wood).rotation.z=.42*k;box(boat,k*2.65,1.75,-.7,.14,2,.14,cream)}
- box(boat,0,2.93,-.58,5.9,.24,1.62,i?red:aqua);
- ticks.push(t=>boat.position.set(68+27*Math.sin(.095*t+i*3.14+1.1),.17+.08*Math.cos(t*2),15+i*5));
- for(let k of [-1,1])passenger('boat',group(boat,k*1.25,1,.54),45+i*45+k*1.5,9,.21)
-}
-sign('Chao Phraya',52,18);
+/*RIVER*/
 function prang(x,z,s){
  let y=0;
  for(let j=0;j<17;j++){
@@ -141,9 +130,9 @@ function prang(x,z,s){
  }
  tile(x,y+1.25*s,z,.21*s,3*s,.21*s,gold);
 }
-tile(68,.12,28,24,.34,7,cream);prang(68,27,1.04);for(let k of [-1,1]){prang(68+k*6,27,.58);prang(68+k*10,27,.37)}
+tile(68,.28,28,24,.66,6,cream);prang(68,27,1.04);for(let k of [-1,1]){prang(68+k*6,27,.58);prang(68+k*10,27,.37)}
 sign('Wat Arun · วัดอรุณ',68,29,1.8);
-for(let x of [40,50,85,93])tree(x,27);
+for(let x of [40,50,86,93])tree(x,27);
 consolidate(staticPark);
 function refreshSigns(){for(let s of signs){s.node.hidden=s.zone!==district;if(!s.node.hidden&&s.x!=null)place(s.node,s.x,s.y,s.z)}}
 function switchTo(id){

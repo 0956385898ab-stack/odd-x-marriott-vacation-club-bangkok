@@ -6,9 +6,28 @@ for(let x=-99;x<=99;x+=1.5)for(let z=-18;z<=27;z+=1.5){
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
+// Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
 function route(start,end){
- const q=[start],prev=new Map([[start,null]]);
- for(let c of q){if(c===end)break;for(let next of c.links)if(!prev.has(next)&&!next.owner&&(!next.station?.owner||next===end)){prev.set(next,c);q.push(next)}}
+ if(!end||start===end)return [];
+ const prev=new Map([[start,null]]),cost=new Map([[start,0]]),queue=[{c:start,f:0}],closed=new Set();
+ const east=end.x>start.x;
+ while(queue.length){
+  let best=0;for(let i=1;i<queue.length;i++)if(queue[i].f<queue[best].f)best=i;
+  const c=queue[best].c;queue[best]=queue.at(-1);queue.pop();
+  if(c===end)break;if(closed.has(c))continue;closed.add(c);
+  for(let n of c.links){
+   if(closed.has(n)||n.owner||(n.station?.owner&&n!==end))continue;
+   const side=Math.abs(n.x)>32,main=Math.abs(n.z)<=1.5;
+   const quay=n.x>35&&(Math.abs(n.z-quai(n.x)+1.6)<1.4||[51,62,84,93].some(x=>Math.abs(n.x-x)<1.1&&n.z>=0));
+   const paved=main||quay||(side&&Math.abs(Math.abs(n.x)-68)<2);
+   let g=cost.get(c)+(paved?1:side?1.7:1.24);
+   if(main&&n.x!==c.x&&n.z!==(east?1.5:-1.5))g+=.22;
+   if(prev.get(c)&&prev.get(c).x!==n.x&&prev.get(c).z!==n.z)g+=.41;
+   if(n.station&&n!==end)g+=2;
+   if(g>=(cost.get(n)??Infinity))continue;
+   cost.set(n,g);prev.set(n,c);queue.push({c:n,f:g+(Math.abs(n.x-end.x)+Math.abs(n.z-end.z))/1.5})
+  }
+ }
  let path=[];if(prev.has(end))for(let p=end;p!==start;p=prev.get(p))path.unshift(p);return path
 }
 const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})<6)}));
@@ -26,7 +45,7 @@ for(let [i,p] of details.entries()){
  Object.assign(a,{cell:pick,home:pick,wait:i<6?i*2:12+Math.random()*95,path:[],speed:.88+Math.random()*.88,angle:Math.random()-.5,phase:Math.random()*6,profile:p});
  a.action='idle';a.icon=add(world,'span','','activity');
  if(seat){reserve(a,seat);arrive(a);a.wait=seat.kind==="sit"?40+Math.random()*135:22+Math.random()*70;pose(a,1)}
- a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=()=>pickPerson(a);
+ a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=a.tag.onclick=()=>pickPerson(a);
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
@@ -62,3 +81,4 @@ function positionLabels(){
  }
 }
 render(0);requestAnimationFrame(frame);
+

@@ -23,6 +23,7 @@ animateParks();
 function reserve(a,s){a.seat=s;s.owner=a}
 function release(a){if(a.seat){a.seat.owner=null;a.seat=null}}
 function arrive(a){
+ if(a.manual&&a.seat?.ride&&!chosen)say(a.name+" · "+(rideLabels[a.seat.kind]||"Riverside")+" · Arrived");
  a.action=a.seat?.kind||(a.cell.x>11&&a.cell.x<27&&a.cell.z>=21?rand(["dance","sing"]):"idle");a.wait=a.manual?300:(a.action==="sit"?90:30)+Math.random()*65;a.manual=null;
  a.angle=a.seat?.angle??(Math.random()-.5);a.goal=null;
 }

@@ -1,5 +1,5 @@
 const fs=require('fs'),r=f=>fs.readFileSync(f,'utf8'),es=require('esbuild');
-let js=['actors','map','interior','decor','leisure','parks','movement','controls','relocate'].map(f=>r(f+'.js').replace('/*ACTIVITIES*/',()=>r('actions.js'))).join('\n');
+let js=['actors','map','interior','decor','leisure','parks','movement','controls','relocate'].map(f=>r(f+'.js').replace('/*RIVER*/',()=>r('river.js')).replace('/*ACTIVITIES*/',()=>r('actions.js'))).join('\n');
 let code=es.buildSync({stdin:{contents:js,resolveDir:process.cwd()},nodePaths:[require('path').resolve(require.resolve('three'),'../../..')],bundle:true,minify:true,write:false}).outputFiles[0].text;
 fs.writeFileSync('office.bundle.js',code);
 if(process.argv[2]){
