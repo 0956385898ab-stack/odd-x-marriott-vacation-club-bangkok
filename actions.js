@@ -41,6 +41,7 @@ function plan(a){
 function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
  const swim=act==="pool",sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
+ if(act==='tuk'&&s?.ride?.g)a.angle=Math.PI/2+s.ride.g.parent.rotation.y
  let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?(b.userData.shoe===19?.19:.49)*Math.sin(a.phase):0;
  if(act==='idle'&&!a.leaving)p.y=deckY(p.x,p.z);
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);

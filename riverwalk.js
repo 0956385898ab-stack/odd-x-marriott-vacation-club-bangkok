@@ -49,6 +49,10 @@ function landscapedBanks(){
  crossing(-102,31.5,false,5.5,wine)
  canal(westBridge,17,122,5.4)
  crossing(westBridge,25.5,false,5.5,0x35545b)
+ tile(136,.042,17.8,5.6,.08,26.4,0x66574e)
+ for(let x of [133.3,138.7])tile(x,.092,17.8,.15,.06,26.4,0xf0cb94)
+
+ for(let z=7;z<30;z+=3)tile(136,.096,z,.13,.04,1.46,0xf3d79e)
  // River walk, gallery junction and games boulevard.
  for(let x of [-68,0,68,136])paving(x,31.5,59,5.2)
  paving(-130,31.5,47,5.2)

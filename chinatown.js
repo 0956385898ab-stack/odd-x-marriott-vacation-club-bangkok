@@ -115,6 +115,46 @@ for(let x=108;x<=164;x+=4){
  beam(staticPark,V(x,5.7+Math.cos(x*.21),24),V(x+4,5.7+Math.cos((x+4)*.21),24),.065,ink)
 }
 for(let x=108;x<=164;x+=4)lantern(x,5+Math.cos(x*.21),24);
+// Shared clock and seeded junction choices keep each cab on the same street on every device.
+const taxiRoutes=new Map()
+function taxiPath(lap,car){
+ const key=lap+':'+car
+ if(taxiRoutes.has(key))return taxiRoutes.get(key)
+ let seed=(Math.imul(lap,2654435761)^Math.imul(car+1,2246822519))>>>0
+ function choose(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed>.5*4294967296}
+ const east=choose(),west=choose(),turn=choose()?-335:-283
+ const points=[[150,1.65],[136,1.65],
+ ...(east?[[68,0],[68,31.5]]:[[136,31.5]]),
+ [0,31.5],[-68,31.5],
+ ...(west?[[-68,0],[-135.75,0],[-135.75,31.5]]:[]),
+ [-138,31.5],[-149,25.5],[-170,25.5],[-184,26.9],[turn,26.9],
+ [turn-2.2,25.4],[turn,23.75],[-184,23.75],[-170,25.5],[-149,25.5],[-138,31.5],
+ ...(!west?[[-135.75,31.5],[-135.75,0],[-68,0],[-68,31.5]]:[]),
+ [0,31.5],...(!east?[[68,31.5],[68,0],[127,0]]:[[136,31.5]]),
+ [136,-1.65],[162,-1.65],[164,0],[162,1.65],[150,1.65]]
+ // Cut only the corners, retaining straight approaches to the narrow bridges.
+ const path=new T.CurvePath(),v=p=>V(p[0],0,p[1])
+ let last=v(points[0])
+ for(let j=1;j<points.length-1;j++){
+  const a=v(points[j-1]),p=v(points[j]),b=v(points[j+1])
+  const r=Math.min(3.1,p.distanceTo(a)*.42,p.distanceTo(b)*.42)
+  const start=p.clone().lerp(a,r/p.distanceTo(a)),end=p.clone().lerp(b,r/p.distanceTo(b))
+  path.add(new T.LineCurve3(last,start));path.add(new T.QuadraticBezierCurve3(start,p,end));last=end
+ }
+ path.add(new T.LineCurve3(last,v(points.at(-1))))
+ path.getLength()
+ if(taxiRoutes.size>8)taxiRoutes.delete(taxiRoutes.keys().next().value)
+ taxiRoutes.set(key,path);return path
+}
+function driveTaxi(cab,t,i){
+ const phase=t/174+i/3,lap=Math.floor(phase),f=phase-lap,road=taxiPath(lap,i)
+ const p=road.getPoint(f),q=road.getPoint(Math.min(.99999999,f+.00042))
+ const ang=Math.atan2(p.z-q.z,q.x-p.x),dx=Math.cos(ang)*2,dz=-Math.sin(ang)*2
+ if(p.x>-135&&p.x<99&&p.z>30)p.z+=1.24*Math.cos(ang)*Math.min(1,(p.x+135)/6,(99-p.x)/6,(p.z-30)/1.5)
+ const front=deckY(p.x+dx,p.z+dz),rear=deckY(p.x-dx,p.z-dz)
+ cab.position.set(p.x,Math.max(deckY(p.x,p.z),(front+rear)*.5)+.055,p.z)
+ cab.rotation.set(0,ang,Math.atan2(front-rear,4),'YXZ')
+}
 // Three-wheeled Bangkok taxis. Cut away the near roof edge while occupied.
 const chrome=0xdce7e4,blue=0x1457ad;
 for(let i=0;i<3;i++){
@@ -158,11 +198,9 @@ for(let i=0;i<3;i++){
  part(.84,4.21,-.12,1.12,.47,.55,0xffc02e);
  neon(cab,.84,4.22,.18,1.13,.47,['TAXI'],'#ffca32','#27190d');
  ticks.push(t=>{
- let u=t*.105+i*tau/3;
+ driveTaxi(cab,t,i);
  roof.scale.z=stations.some(s=>s.ride?.g?.parent===cab&&s.owner?.action==="tuk")?.48:1;
  roof.position.z=(cab.rotation.y>1.57||cab.rotation.y< -1.57?1:-1)*(1-roof.scale.z)*1.65;
- cab.position.set(136+26*Math.sin(u),.09,1.86*Math.cos(u));
- cab.rotation.y=Math.atan2(1.86*Math.sin(u),26*Math.cos(u))
  });
  passenger('tuk',group(cab,-1.48,1.59,.42),115+i*20,5,.04)
 }

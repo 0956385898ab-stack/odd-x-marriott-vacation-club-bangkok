@@ -34,7 +34,7 @@ function sendTo(a,e){
  let [px,py]=project(s.x,s.height+.6,s.z);
  return {s,d:Math.hypot(px/100-u,(py/100-v)/aspect)*68/zoom}
  }).sort((a,b)=>a.d-b.d)[0];
- if(hit&&hit.d<(hit.s.kind==='boat'?3.5:2.2)){a.manual.ride=hit.s.kind;a.manual.preferred=hit.s}
+ if(hit&&hit.d<(['boat','tuk'].includes(hit.s.kind)?3.5:2.2)){a.manual.ride=hit.s.kind;a.manual.preferred=hit.s}
  if(e.ride)a.manual.ride=e.ride;
  if(a.manual.ride==='boat'&&!a.manual.preferred)a.manual.preferred=stations.filter(s=>s.kind==='boat').sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
  let kind=a.manual.ride,preferred=a.manual.preferred;a.manual=null;clearPick()

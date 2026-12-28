@@ -792,9 +792,35 @@ async function upload(file){
  return (await rpc('upload',{data:{src:c.toDataURL('image/jpeg',.72)}})).id
 }
 function avatar(p,id,look=wardrobe(id),size=150){let a=human(id);if(a)window.paintAvatar(p,a,look,size)}
+function expressionPanel(p,id,own){
+ const wrap=add(p,'div','','expressionPanel')
+ const list=own?add(wrap,'div','','expressions'):null
+ const preview=add(wrap,'div','','facePreview')
+ const choices=[['laugh','😄','Laugh'],['cry','😭','Cry'],['smirk','😏','Mischievous grin'],['sleep','😴','Sleepy'],['wow','😲','Surprised']]
+ let busy=false
+ if(own){
+ list.setAttribute('role','group');list.setAttribute('aria-label','Change expression')
+ for(const [key,icon,label] of choices){
+ const button=btn(list,icon,async()=>{
+ if(busy||me!==id)return
+ busy=true
+ try{await save('expression',{data:{mood:one('expression',id)?.mood===key?'':key}});if(wrap.isConnected)draw()}finally{busy=false}
+ },'moodChoice')
+ button.dataset.value=key;button.title=label;button.setAttribute('aria-label',label)
+ }
+ }
+ function draw(){
+ const current=one('expression',id)?.mood
+ for(let b of list?.children||[])b.setAttribute('aria-pressed',String(current===b.dataset.value))
+ preview.replaceChildren();avatar(preview,id,wardrobe(id),264)
+ if(own)add(preview,'small',current?'Tap again to reset':'Choose an expression')
+ }
+ draw()
+ window.refreshPanel=()=>{if(wrap.isConnected&&(!own||me===id))draw()}
+}
 function profile(a){
  let id=uid(a),info=one('profile',id)||{},p=panel(a.name,a.profile.department),own=id===me
- avatar(p,id,wardrobe(id),236)
+ expressionPanel(p,id,own)
  if(info.status)add(p,'blockquote',info.status)
  if(info.bio)add(p,'p',info.bio)
  if(info.birthday)add(p,'p','Birthday · '+info.birthday+(born(id)?'  🎂 Happy birthday!':''))

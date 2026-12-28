@@ -137,3 +137,13 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #stage #view #world .rideStrip button:focus-visible,#stage #view #world .rideStrip button:hover{outline:2px solid ivory;outline-offset:-2px}
 #world .rideStrip button[hidden]{display:none!important}
 @media(max-width:780px){#stage #view #world .rideStrip button{min-height:40px;padding-inline:7px}}
+
+.expressionPanel{display:flex;gap:clamp(6px,2vw,22px);align-items:center;justify-content:center;margin:16px auto}
+.expressions{display:grid;gap:5px;flex:none}
+#panel button.moodChoice{display:grid;place-items:center;width:45px;height:45px;background:#ede5da;border:1px solid transparent;border-radius:12px;font:24px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif;padding:0;margin:0;cursor:pointer}
+#panel button.moodChoice:hover,#panel button.moodChoice:focus-visible{border-color:#812b3d}
+#panel button.moodChoice[aria-pressed=true]{background:#812b3d;border-color:#812b3d}
+.facePreview{min-width:0;text-align:center}
+.facePreview canvas.portrait{display:block;max-width:100%;height:auto;margin:auto}
+#panel .facePreview small{font:12px/1.4 Arial;letter-spacing:.02em;text-transform:none}
+#world .tag[data-mood]::after{content:attr(data-mood);margin-left:4px;font:14px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif}

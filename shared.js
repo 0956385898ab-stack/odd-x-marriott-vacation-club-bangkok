@@ -24,7 +24,7 @@ function hydrate(data){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
  if(a.liveGate&&!room)a.root.position.set(a.cell.x,.1,a.cell.z);a.liveGate=null;a.liveRoom=room?.id
  if(a.play&&a.play.id!==room?.id)releaseGame(a)
- if(a.sharedSeat&&(a.sharedSeat.kind!==room?.id||!room.start||room.start>data.now)){release(a);a.sharedSeat=null;normalPose(a);a.action='idle';a.wait=12;a.root.position.set(a.cell.x,.1,a.cell.z)}
+ if(a.sharedSeat&&(a.sharedSeat.kind!==room?.id||!room.start||room.start>data.now)){if(a.sharedSeat.kind==='tuk')a.lastCab={x:a.sharedSeat.x,z:a.sharedSeat.z};release(a);a.sharedSeat=null;normalPose(a);a.action='idle';a.wait=12;a.root.position.set(a.cell.x,.1,a.cell.z)}
  if(room||a.manual)a.parked=false; if(!room&&move&&move.stamp!==a.walkStamp){a.walkStamp=move.stamp;if(move.exit||move.jump)landAt(a,move);else{if(move.from)landAt(a,{ride:move.from});applyWalk(a,{...move})}}
  a.liveState=room?(room.start&&room.start<=data.now?'Playing':'Waiting'):move?.exit&&data.now-move.stamp<600?'Exiting':!data.online.includes(id)?'Offline':a.manual?'Walking':'Idle'
  }
@@ -176,6 +176,7 @@ async function directRide(id,slot){
  try{
  clearPick();stopCamera()
  if(games[id])buildWest()
+ if(id==='tuk'&&slot==null)slot=stations.filter(st=>st.kind==='tuk'&&st.ride?.g).map((st,i)=>({i,d:Math.hypot(st.x-cx,st.z+cy/.6)})).sort((a,b)=>a.d-b.d)[0]?.i
  if(!await command('play',id,{slot}))return
  activeGame=s;s.mine=true;bar.hidden=true;refreshSigns()
  if(s.classic){tracking=a;zoom=68/(document.body.classList.contains('mobileWorld')?21:44);trackCamera(1);move()}
@@ -186,7 +187,7 @@ async function directRide(id,slot){
 const fronts={ship:[-84,4],cars:[-53,25],pool:[-84,25],coaster:[-51,4],boat:[0,quai(0)-2],tuk:[136,6]}
 function landAt(a,m){
  let s=games[m.ride],pos=fronts[m.ride]||(s?[s.x,Math.min(s.z+s.d+1,s.x< -170?75:73)]:[m.x,m.z])
- const dest={x:pos[0],z:pos[1]}
+ const dest=m.ride==='tuk'&&a.lastCab?{...a.lastCab,z:a.lastCab.z+2.8}:{x:pos[0],z:pos[1]}
  if(s)buildWest()
  if(a.next)a.next.owner=null
  release(a);a.cell.owner=null

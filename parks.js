@@ -93,7 +93,7 @@ for(let x of [-65,-40,-62,-45])tree(x,24);
 // Riverside animal garden.
 for(let x of [46,56,68,78,90]){
  tree(x,-19,3.4);tree(x+1.5,-16,2.4);
- for(let z of [-3,6]){tile(x,.71,z,5,1.2,1.14,0x915b38);tile(x,1.45,z-.61,5,.92,.25,0x815137);solid(x,z,5,1.2);for(let dx of [-1.4,1.4])rides.push({kind:'bench',x:x+dx,z:z+2,bench:[x+dx,z+.35]})}
+ for(let z of [-3,6]){if(x===68&&z===6)continue;tile(x,.71,z,5,1.2,1.14,0x915b38);tile(x,1.45,z-.61,5,.92,.25,0x815137);solid(x,z,5,1.2);for(let dx of [-1.4,1.4])rides.push({kind:'bench',x:x+dx,z:z+2,bench:[x+dx,z+.35]})}
 }
 
 for(let [x,z,w,d,c] of [[52,-11,18,11,0xbac888],[78,-11,17,10,0xc8bd86],[54,17,19,12,0x84a567],[84,17,21,12,0x70adb0]]){
@@ -120,7 +120,7 @@ function kiosk(x,z,label,c){
  for(let j=-2;j<=2;j++)tile(x+j*.66,1.6,z,.52,.69,.48,j%2?gold:cream);
  sign(label,x,z+1.6)
 }
-kiosk(54,14,'Pet café',aqua);kiosk(-65,25,'Popcorn',red);kiosk(-42,20,'Gelato',aqua);
+kiosk(54,14,'Pet café',aqua);kiosk(-62,26,'Popcorn',red);kiosk(-42,20,'Gelato',aqua);
 tile(-51,.32,-.7,10,.62,1.65,wood);
 for(let k of [-1,1])tile(-92+k*.74,.68,10,.11,1.3,.14,cream);
 for(let i=0;i<16;i++)tile(-91+i%5*3.8,.27,11+i*7%11,1.13,.04,.13,0x9edbe0);

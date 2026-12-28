@@ -18,9 +18,59 @@ function person(name,i){
  box(body,0,1.57,0,.91,.78,.77,skin,.18);box(body,0,1.93,-.03,1,.35,.87,hc,.16);
  if(!hero&&(profile?(profile.hair?profile.hair!=="short":profile.gender==="F")&&people.length%2===0:styleIndex%4===2))box(body,0,2.18,-.14,.45,.39,.45,hc,.18);if(!hero&&(profile?(profile.hair?profile.hair!=="short":profile.gender==="F")&&people.length%2===1:styleIndex%4===3))for(let side of [-1,1])box(body,side*.43,1.53,0,.2,.84,.66,hc,.1);box(body,-.27,1.81,.34,.44,.2,.18,hc,.09).rotation.z=.24;
  if((profile?(profile.hair?profile.hair!=="short":profile.gender==="F"):styleIndex%3===1)||hero)box(body,0,1.51,-.33,1,.88,.32,hc,.15);
- for(let s of [-1,1]){box(body,s*.18,1.57,.393,.074,.104,.04,ink,.03);if(!hero&&styleIndex%5===1)box(body,s*.18,1.58,.413,.25,.026,.035,ink);if(hero)box(body,s*.51,1.81,-.13,.33,.72,.41,0xffcd25,.16).rotation.z=s*.34}
- box(body,0,1.4,.39,.15,.038,.03,ink);
+ const face=group(body,0,0,0);face.name='expression'
+ if(hero)for(let s of [-1,1])box(body,s*.51,1.81,-.13,.33,.72,.41,0xffcd25,.16).rotation.z=s*.34
  if(hero){box(body,0,.61,0,.9,.23,.65,0x772499);box(body,.5,1.93,-.23,.35,.7,.36,hc);box(body,0,1.8,.42,.14,.14,.05,0xffbc35).rotation.z=.785}
  const tag=document.createElement('button');tag.className=profile.manager?'tag manager':'tag';tag.title=name;tag.textContent=name;world.append(tag);
- const a={root,body,legs,arms,tag,name,x,y,i,hero};people.push(a);tag.onclick=()=>select(a);
+ const a={root,body,legs,arms,tag,name,x,y,i,hero};a.styleIndex=styleIndex;changeFace(a,'');people.push(a);tag.onclick=()=>select(a);
+}
+
+// Face markings use the same small brick geometry as the original avatar.
+function changeFace(a,mood){
+ if(a.mood===mood)return
+ a.mood=mood
+ const face=a.body.getObjectByName('expression')
+ face.clear()
+ const mark=(x,y,w,h,color=ink,angle=0,z=.402)=>{
+  const part=box(face,x,y,z,w,h,.022,color,.009);part.rotation.z=angle
+ }
+ for(const k of [-1,1]){
+  const x=.176*k
+  if(mood==='laugh'||mood==='cry'){
+   for(const d of [-1,1])mark(x+d*.039,1.57,.104,.039,ink,-d*.73)
+   if(mood==='cry'){
+    mark(x,1.445,.067,.161,0x439ada,0,.41)
+    mark(x-.012,1.47,.019,.098,0x9aeaff,0,.425)
+   }else mark(k*.273,1.467,.105,.039,0xf59a8d)
+  }else if(mood==='sleep'){
+   for(const d of [-1,1])mark(x+d*.041,1.549,.094,.034,ink,d*.29)
+  }else{
+   const wide=mood==='wow'
+   mark(x,1.567,wide?.111:.074,wide?.134:.104)
+   if(wide||mood==='smirk')mark(x-.012,1.59,.026,.028,cream,0,.422)
+   if(mood==='smirk')mark(x,1.66,.179,.046,ink,k*.41,.427)
+   if(wide)mark(x,1.68,.12,.027,ink,k*.14)
+  }
+  if(!a.hero&&a.styleIndex%5===1)mark(x,1.58,.25,.026,ink,0,.43)
+ }
+ if(mood==='laugh'){
+  mark(0,1.418,.277,.093);mark(0,1.368,.195,.058)
+  mark(0,1.447,.23,.031,cream,0,.423);mark(0,1.37,.134,.037,0xef727c,0,.423)
+ }else if(mood==='cry'){
+  mark(0,1.407,.14,.104);mark(0,1.365,.2,.052)
+  mark(0,1.37,.12,.043,0xe87879,0,.425)
+ }else if(mood==='smirk'){
+  mark(.012,1.4,.205,.041,ink,.12);mark(.136,1.438,.12,.04,ink,.54)
+ }else if(mood==='sleep'){
+  mark(0,1.403,.084,.062)
+  for(let i=0;i<2;i++){
+   const x=.31+i*.092,y=1.4+i*.127
+   for(let k of [-1,1])mark(x,y+k*.036,.086,.021,0x5263a4,0,.45)
+   mark(x,y,.097,.023,0x5263a4,.78,.45)
+  }
+ }else if(mood==='wow'){
+  mark(0,1.405,.134,.14);mark(0,1.405,.072,.078,0x983e50,0,.423)
+ }else mark(0,1.4,.15,.038)
+ const icon={laugh:'😄',cry:'😭',smirk:'😏',sleep:'😴',wow:'😲'}[mood]
+ if(icon)a.tag.dataset.mood=icon;else delete a.tag.dataset.mood
 }
