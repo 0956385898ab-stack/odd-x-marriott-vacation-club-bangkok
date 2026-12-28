@@ -64,7 +64,7 @@ function profile(a){
  add(p,'small','Reactions are local animations only.')
 }
 function myTools(p){
- for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
  add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
 }
 function editMe(){
@@ -89,7 +89,7 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
+window.club={member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 

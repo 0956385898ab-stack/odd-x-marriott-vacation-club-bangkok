@@ -29,18 +29,15 @@
 #panel small{letter-spacing:.04em;display:block;line-height:1.5}#panel .boutique{color:white}.gather strong{line-height:1.6}#next{scroll-margin-top:60px}#panel .names .chip{max-width:100%}#world .boutique{max-width:none}#world .hit.big{scale:1.08}#panel h2{overflow-wrap:anywhere}
 
 #close{position:sticky;top:0;z-index:10;background:#f5f1ea;color:#812b3d;min-width:36px}.toast{pointer-events:none}#panel .chip:focus-visible,#panel .primary:focus-visible{outline:2px solid #512}
-#mailTools,#arcade,.photoStrip{display:flex;align-items:center;gap:6px;font-size:12px}
+#mailTools,#arcade{display:flex;align-items:center;gap:6px;font-size:12px}
 #mailTools button{padding:6px 9px;white-space:nowrap;color:#f6deb4}
 #mailTools button+button{border-left:1px solid #ffffff40}
-#arcade[hidden],#stage.photo :is(.tools,.districts,.caption,#feed,#arcade,.tag,.gate,.hit,.heart,.letter,.bubble,.playSign){display:none!important}
-#arcade,.photoStrip{background:#392634;color:#fff5dd;padding:7px 12px;flex-wrap:wrap;justify-content:center}
+#arcade[hidden]{display:none!important}
+#arcade{background:#392634;color:#fff5dd;padding:7px 12px;flex-wrap:wrap;justify-content:center}
 #arcade strong{color:#ffdb76;margin-right:6px}
-#arcade :is(button,select),.photoStrip button{padding:6px 9px;background:#ffffff14;border:1px solid #ffffff25;border-radius:4px}
+#arcade :is(button,select){padding:6px 9px;background:#ffffff14;border:1px solid #ffffff25;border-radius:4px}
 #arcade select{max-width:165px;background:#302535}
-#arcade button:hover,.photoStrip button:hover,#arcade button:focus-visible{background:#812b3d}
-#stage.photo{position:fixed;inset:0;z-index:5000;padding:0;overflow:hidden}
-#stage.photo :is(#split,#view){width:100vw!important;height:100dvh!important}
-.photoStrip{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;z-index:50}
+#arcade button:hover:hover,#arcade button:focus-visible{background:#812b3d}
 .heart,.letter{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:30;color:#ff3873;font-size:21px}
 .letter{pointer-events:auto;color:#fff0bd;background:#812b3d;padding:3px 7px;font-size:13px;border-radius:10px}
 #world .playSign{outline:1px solid #f6deb45c;cursor:pointer}
@@ -58,4 +55,34 @@
  #arcade .exitPlay{order:-1;color:#ffe9ae}
  #stage .districts button,#stage .tools button{padding-block:5px}
  #stage #arcade small{order:1;max-width:100%;font-size:11px}
+}
+
+#results button[aria-pressed=true]{background:#812b3d;color:white}
+#results button[aria-pressed=true]:before{content:'✓  '}
+#results button:disabled{opacity:.4}
+#arcade .startPlay{background:#812b3d;color:#fff3da;font-weight:700}
+.worldDock,.worldQuick{display:none}
+.mobileWorld .worldDock,.mobileWorld .worldQuick{display:flex;background:#30251f;gap:2px;justify-content:space-evenly}
+.mobileWorld .worldDock{position:fixed;bottom:0;left:0;right:0;z-index:80;border-top:1px solid #8d7863;padding-bottom:env(safe-area-inset-bottom)}
+.mobileWorld .worldDock button,.mobileWorld .worldQuick button{min-height:45px;padding:4px;font-size:13px;color:#faeacc}
+.mobileWorld .worldDock button:first-child{color:#ffca6f;font-weight:bold}
+.mobileWorld #stage :is(.districts,.tools,.caption){display:none}
+.mobileWorld #stage #arcade{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;padding:5px}
+.mobileWorld #stage #arcade[hidden]{display:none}
+.mobileWorld #stage #arcade :is(button,select){min-height:40px;font-size:13px;max-width:138px}
+.mobileWorld #stage #arcade strong{font-size:11px}
+.mobileWorld #office{padding:0 5px;scroll-margin-top:0}
+.mobileWorld #view{height:calc(88dvh - 80px)!important;min-height:220px}
+.mobileWorld #arcade:not([hidden])+#split #view{height:calc(96dvh - 245px)!important}
+.mobileWorld #feed{position:absolute;inset:0;width:100%;height:100%;z-index:25}
+.mobileWorld #split{position:relative}
+.mobileWorld footer{padding-bottom:75px}
+.mobileWorld #results button{min-height:44px}
+.mobileWorld #stage .playSign{min-height:27px;font-size:11px}
+@media(orientation:landscape) and (max-height:600px){
+.mobileWorld #stage{display:grid;grid-template-columns:minmax(0,1fr) 215px}
+.mobileWorld #stage #split{grid-row:1/3;grid-column:1}
+.mobileWorld #stage #view,.mobileWorld #stage #arcade:not([hidden])+#split #view{height:calc(100dvh - 50px)!important}
+.mobileWorld #stage #arcade,.mobileWorld #stage .worldQuick{grid-column:2;align-content:start;flex-wrap:wrap;overflow:auto}
+.mobileWorld #stage #arcade{max-height:calc(100dvh - 140px)}
 }

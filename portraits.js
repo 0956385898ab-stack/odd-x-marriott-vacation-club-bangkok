@@ -43,7 +43,7 @@ window.greet=(a,label)=>{focus(a);a.tag.textContent=a.name+' · '+label;setTimeo
 $('reset').onclick=()=>{clearPick();switchTo(0)}
 window.dressTick=a=>{
  const riding=a.action!=='idle'&&!!a.seat,scale=riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
- a.body.scale.setScalar(scale*(a.play?.size??1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*scale);a.fx?.forEach(f=>f(elapsed))
+ window.magicTick?.(a);if(a.play)a.body.position.y=(a.body.userData.lift||0)*scale*(a.play.size??1)*(a.magicScale||1);a.body.scale.setScalar(scale*(a.play?.size??1)*(a.magicScale||1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*a.body.scale.x);a.fx?.forEach(f=>f(elapsed))
  if(a.envelope){a.envelope.hidden=a.hit.hidden;place(a.envelope,a.root.position.x+1.4,a.root.position.y+scale*2.74,a.root.position.z)}
  if(a.bubble){a.bubble.hidden=a.hit.hidden||!(a.tag.classList.contains('active')||a===chosen);place(a.bubble,a.root.position.x,a.root.position.y+scale*2.75+.94,a.root.position.z)}
 }

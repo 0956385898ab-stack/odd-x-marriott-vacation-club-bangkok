@@ -10,7 +10,7 @@ for(let x=-168;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
 // A continuous pedestrian strip from the shopping district to the play area.
-for(let x=-237;x< -168;x+=1.5)for(let z of [0,1.5,3]){
+for(let x=-340.5;x< -168;x+=1.5)for(let z of [22.5,24,25.5,27]){
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
@@ -62,7 +62,7 @@ function spawn(i,p){
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
-function render(dt){ambient(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);animateParks();
+function render(dt){ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);animateParks();
  for(let a of people){if(dt&&!a.play)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:2.58*a.body.scale.x+a.body.position.y),z)}
  if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;if(world.route)world.route();positionLabels();renderer.render(scene,camera)
 }

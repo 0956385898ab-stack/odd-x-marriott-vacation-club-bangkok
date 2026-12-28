@@ -90,10 +90,9 @@ function rideRequest(a,kind){
  sendTo(a,{clientX:rect.left+rect.width*x/100,clientY:rect.top+rect.height*y/100,ride:kind});
 }
 function pickRide(kind){
- if(chosen){rideRequest(chosen,kind);return}
- openPanel();add(content,'small','CHOOSE A RIDER');add(content,'h2',rideLabels[kind]);
- const q=add(content,'input');q.placeholder='Search by name';const list=add(content,'div');list.id='results';
- q.oninput=()=>{list.replaceChildren();for(let a of people.filter(a=>a.name.toLowerCase().includes(q.value.toLowerCase()))){let b=add(list,'button',a.name);b.onclick=()=>{dialog.close();rideRequest(a,kind)}}if(!list.children.length)add(list,'p','No matching colleague.')};q.oninput();q.focus()
+ if(chosen){rideRequest(chosen,kind);rideBar(kind);return}
+ const seats=stations.filter(st=>st.kind===kind&&st.ride?.g),players=seats.filter(st=>st.owner?.boarded).map(st=>st.owner)
+ choosePlayer({id:kind,title:rideLabels[kind],cap:seats.length,players},true)
 }
 for(let s of signs){
  let type=s.node.textContent==='Chao Phraya'?'boat':Object.keys(rideLabels).find(k=>rideLabels[k]===s.node.textContent);

@@ -26,7 +26,7 @@ export default {async fetch(req,env,ctx){
  const item=async i=>catalog.find(a=>a.id===i)||(await get('item',i))?.data
  const event=async i=>(await get('event',i))?.data||(i===bbq.id?bbq:null)
  if(op==='state'){
- let {results}=await sql("SELECT * FROM records WHERE kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant') AND (recipient=? OR ?=1)) OR (kind IN ('outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',+admin,+!!me).all()
+ let {results}=await sql("SELECT * FROM records WHERE kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery') AND (recipient=? OR ?=1)) OR (kind IN ('magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',+admin,+!!me).all()
  return reply({me:me||'',rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
@@ -66,7 +66,13 @@ export default {async fetch(req,env,ctx){
  }
  else{
  check(!admin&&await valid(me))
- if(op==='profile'){
+ if(op==='draw'){
+ const pick=crypto.getRandomValues(new Uint32Array(1))[0]%19
+ await put('mystery',me+'_'+pick,{pick},me);notify([me]);return reply({pick})
+ }else if(op==='magic'){
+ check(id===-1||Number.isInteger(id)&&id>=0&&id<19&&await get('mystery',me+'_'+id))
+ await put('magic',me,{pick:id},me)
+ }else if(op==='profile'){
  let birthday=text(d.birthday||'',5);check(!birthday||/^\d\d-\d\d$/.test(birthday)&&!isNaN(Date.parse('2000-'+birthday))&&new Date('2000-'+birthday).toISOString().slice(5,10)===birthday,'Use MM-DD')
  let display=[];for(let i of d.display||[])if(await get('claim',me+'_'+i))display.push(i)
  await put('profile',me,{bio:text(d.bio,500),status:text(d.status,70),birthday,display})

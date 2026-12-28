@@ -25,7 +25,7 @@ function feedView(){
  if(member())btn(card,'Comment',()=>comment(''))
  for(let c of all('comment').filter(c=>c.recipient===r.id).reverse()){
  let el=add(card,'div','','comment'),parent=all('comment').find(v=>v.id===c.data.parent)
- add(el,'b',nameOf(c.author)+(parent?' → '+nameOf(parent.author):''));add(el,'p',c.data.text);if(member())btn(el,'Reply',()=>comment(c.id));manageRow(el,c)
+ avatar(el,c.author,wardrobe(c.author),34);add(el,'small',stamp(c)+' · Bangkok');add(el,'b',nameOf(c.author)+(parent?' → '+nameOf(parent.author):''));add(el,'p',c.data.text);if(member())btn(el,'Reply',()=>comment(c.id));manageRow(el,c)
  }
  }
 }
@@ -65,7 +65,9 @@ get('bells').onclick=()=>{
  if(!member())return locked(p)
  window.refreshPanel=()=>{p.querySelectorAll('.alertRow').forEach(n=>n.remove())
  let messages=all('msg').filter(r=>r.recipient===me&&!r.data.read)
+ let activity=all('like').concat(all('comment')).filter(r=>r.author!==me&&(all('post').some(k=>k.id===r.recipient&&k.author===me)||r.data.parent&&all('comment').some(c=>c.id===r.data.parent&&c.author===me))).sort((a,b)=>b.stamp-a.stamp)
  if(!messages.length)add(p,'p','No unread messages.','alertRow')
- for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')}
+ for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')
+ for(let r of activity.slice(0,20))btn(p,nameOf(r.author)+(r.kind==='like'?' liked your post':' replied · '+r.data.text)+' · '+stamp(r),()=>{dialog.close();get('feed').hidden=false;feedView();get('feed').scrollIntoView()},'chip alertRow')}
  window.refreshPanel()
 }

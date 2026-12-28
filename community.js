@@ -808,7 +808,7 @@ function profile(a){
  add(p,'small','Reactions are local animations only.')
 }
 function myTools(p){
- for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
  add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
 }
 function editMe(){
@@ -833,7 +833,7 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>preview(i));b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
+window.club={member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 
@@ -932,7 +932,7 @@ function feedView(){
  if(member())btn(card,'Comment',()=>comment(''))
  for(let c of all('comment').filter(c=>c.recipient===r.id).reverse()){
  let el=add(card,'div','','comment'),parent=all('comment').find(v=>v.id===c.data.parent)
- add(el,'b',nameOf(c.author)+(parent?' → '+nameOf(parent.author):''));add(el,'p',c.data.text);if(member())btn(el,'Reply',()=>comment(c.id));manageRow(el,c)
+ avatar(el,c.author,wardrobe(c.author),34);add(el,'small',stamp(c)+' · Bangkok');add(el,'b',nameOf(c.author)+(parent?' → '+nameOf(parent.author):''));add(el,'p',c.data.text);if(member())btn(el,'Reply',()=>comment(c.id));manageRow(el,c)
  }
  }
 }
@@ -972,8 +972,10 @@ get('bells').onclick=()=>{
  if(!member())return locked(p)
  window.refreshPanel=()=>{p.querySelectorAll('.alertRow').forEach(n=>n.remove())
  let messages=all('msg').filter(r=>r.recipient===me&&!r.data.read)
+ let activity=all('like').concat(all('comment')).filter(r=>r.author!==me&&(all('post').some(k=>k.id===r.recipient&&k.author===me)||r.data.parent&&all('comment').some(c=>c.id===r.data.parent&&c.author===me))).sort((a,b)=>b.stamp-a.stamp)
  if(!messages.length)add(p,'p','No unread messages.','alertRow')
- for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')}
+ for(let r of messages)btn(p,'✉ '+nameOf(r.author)+' · '+stamp(r),()=>conversation(r.author),'chip alertRow')
+ for(let r of activity.slice(0,20))btn(p,nameOf(r.author)+(r.kind==='like'?' liked your post':' replied · '+r.data.text)+' · '+stamp(r),()=>{dialog.close();get('feed').hidden=false;feedView();get('feed').scrollIntoView()},'chip alertRow')}
  window.refreshPanel()
 }
 
