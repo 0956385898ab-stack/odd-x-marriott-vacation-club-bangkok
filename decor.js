@@ -11,7 +11,7 @@ function parquet(){
  for(let i=-72;i<72;i++)for(let j=-20;j<=20;j++){
  let x=i*24+j*96,y=i*24-j*96;board(x,y,false);board(x+120,y-72,true)}
  let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
- let m=new T.Mesh(new T.PlaneGeometry(60,48),new T.MeshStandardMaterial({map:tex,roughness:.92}));m.rotation.x=-Math.PI/2;m.position.y=.03;scene.add(m)
+ let m=new T.Mesh(new T.PlaneGeometry(68,56),new T.MeshStandardMaterial({map:tex,roughness:.92}));m.rotation.x=-Math.PI/2;m.position.z=4;m.position.y=.03;scene.add(m)
 }
 parquet();
 function clearBox(x,y,z,w,h,d,c,opacity){const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c,transparent:true,opacity,depthWrite:false}));m.position.set(x,y,z);scene.add(m);return m}

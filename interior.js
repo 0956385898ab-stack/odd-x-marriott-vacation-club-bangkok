@@ -1,13 +1,13 @@
 const B=(...args)=>box(scene,...args),obs=[],greenery=0x777c65,wine=0x812b3d;
-camera.position.set(0,49,64);camera.lookAt(0,1,0);Object.assign(camera,{left:-30,right:30,top:16,bottom:-14});camera.updateProjectionMatrix();camera.updateMatrixWorld();
+camera.position.set(0,49,64);camera.lookAt(0,1,0);Object.assign(camera,{left:-34,right:34,top:16,bottom:-18});camera.updateProjectionMatrix();camera.updateMatrixWorld();
 function project(x,y,z){let p=new T.Vector3(x,y,z).project(camera);return [(p.x+1)*50,(1-p.y)*50]}
 function place(node,x,y,z){let [u,v]=project(x,y,z);node.style.left=u+'%';node.style.top=v+'%'}
 function solid(x,z,w,d){obs.push([x,z,w/2,d/2])}
-B(0,-.5,0,60,1,48,wood);
+B(0,-.5,4,68,1,56,wood);
 for(let i=0;i<48;i++)B(0,0,i-23.5,60,.05,.995,[0xe5c5a1,0xe9cba9,0xe2bf97][i%3],0);
 const hour=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:'Asia/Bangkok'}).format(new Date()),night=hour>=19||hour<6;
-B(0,2,-22,60,5,.5,0x564033);
-for(let x=-27.5;x<30;x+=5){B(x,2.45,-21.65,4.8,4.3,.15,night?0x34394a:hour>16?0xf2bc94:0xb7d9dc);
+B(0,2,-22,68,5,.5,0x564033);
+for(let x=-32.5;x<34;x+=5){B(x,2.45,-21.65,4.8,4.3,.15,night?0x34394a:hour>16?0xf2bc94:0xb7d9dc);
 for(let k=-3;k<4;k++){let h=.8+Math.abs(Math.sin(x*k+3))*1.7;B(x+k*.67,.35+h/2,-21.52,.62,h,.1,night?0x192037:0x839b9c);if(night)B(x+k*.67,.96,-21.44,.23,.14,.03,0xffde85)}
 B(x,2.4,-21.3,.09,4.35,.12,cream)}
 for(let [x,z,w,d,c] of [[-21,14,13,10,0xb67d65],[21,14,14,11,0x9ea488],[21,-14,14,11,0xb7aa97],[11,2,10,9,0xceb89d],[-4,-15,11,9,0xa7ae9a],[0,17,12,6,0xb76d62]])B(x,.04,z,w,.06,d,c);
