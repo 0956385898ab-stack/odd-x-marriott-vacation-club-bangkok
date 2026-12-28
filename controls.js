@@ -3,10 +3,20 @@ if(!details.some(p=>p.name)){for(let id of ["find","names","dept"])$(id).hidden=
 
 let cx=0,cy=-1,zoom=1,aspect=2,tracking=null,following=true,flight=0;
 const limit=(v,r)=>Math.max(-Math.max(0,r),Math.min(Math.max(0,r),v));
+// Fill the viewport up to the outer streets, then pan across the long axis.
+const mapBounds={left:-342,right:170,top:26,bottom:-86.8}
+function minimumZoom(){
+ const {left,right,top,bottom}=mapBounds
+ return 68/Math.min(right-left,(top-bottom)*aspect)
+}
 function move(draw=true){
- window.loadZones?.(cx,68/zoom);
+ zoom=Math.max(minimumZoom(),zoom)
+
  let w=68/zoom,h=w/aspect;
- cx=limit(cx+86,256-w/2)-86;cy=limit(cy+28,60-h/2)-28;
+ const {left,right,top,bottom}=mapBounds
+ cx=Math.max(left+w/2,Math.min(right-w/2,cx))
+ cy=Math.max(bottom+h/2,Math.min(top-h/2,cy))
+ window.loadZones?.(cx,w)
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
  world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
@@ -20,7 +30,7 @@ function travel(x,y,width,exact=false){
  function go(t){if(n!==flight)return;let u=Math.min(1,(t-start)/Math.min(1900,500+Math.hypot(x-X,y-Y)*10)),k=paused?1:u*u*(3-2*u);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
  go(start)
 }
-function fit(){stopCamera();cx=-86;cy=-28;zoom=68/Math.max(512,120*aspect);move()}
+function fit(){stopCamera();zoom=minimumZoom();move()}
 function layout(){
  let available=innerHeight-(document.body.classList.contains('mobileWorld')?55:0)-$('arcade').offsetHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
  let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
@@ -31,7 +41,7 @@ function layout(){
 }
 new ResizeObserver(layout).observe(view);new ResizeObserver(layout).observe($('arcade'));window.addEventListener('resize',layout);layout();
 function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){
- stopCamera();let old=zoom;zoom=Math.min(5,Math.max(68/Math.max(512,120*aspect),v));
+ stopCamera();let old=zoom;zoom=Math.min(5,Math.max(minimumZoom(),v));
  let d=68/old-68/zoom;cx+=d*(x/view.clientWidth-.5);cy-=d*(y/view.clientHeight-.5)/aspect;move()
 }
 view.addEventListener('wheel',e=>{e.preventDefault();let b=view.getBoundingClientRect();scale(zoom*Math.exp(-e.deltaY*.0016),e.clientX-b.left,e.clientY-b.top)},{passive:false});
