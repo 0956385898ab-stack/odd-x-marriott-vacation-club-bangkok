@@ -1,17 +1,25 @@
 // The same clearance grid drives spawning, routes, and seat approaches.
 const cells=[],key=(x,z)=>x+','+z,grid=new Map(),rand=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-for(let x=-168;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
- if(x< -101&&(z>42||Math.abs(x+102)<3.5&&Math.abs(z)>1.5))continue;
+for(let x=-168;x<=168;x+=1.5)for(let z=-25.5;z<=72;z+=1.5){
+ if(x< -101&&z>42)continue;
+ if(Math.abs(x+169.5)<3.7&&Math.abs(z-25.5)>1.5)continue;
  const crossingRiver=Math.abs(x-135)<=1.5&&z>=33&&z<=57;
  if(x>101&&Math.abs(z)<3.5&&Math.abs(x-136)>2&&x>107)continue;
  if(x>=-101&&z>quai(x)-1&&!crossingRiver&&!(x>=106&&z>=Math.max(55.5,river(x)+7.5)))continue;
- if(canals.some(u=>Math.abs(x-u)<3.7)&&Math.abs(z)>1.5&&Math.abs(z-31.5)>1.5)continue;
+ if([...canals,-102].some(u=>Math.abs(x-u)<3.7)&&Math.abs(z)>1.5&&Math.abs(z-31.5)>1.5&&Math.abs(z+25.5)>1.5)continue;
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
 // A continuous pedestrian strip from the shopping district to the play area.
 for(let x=-340.5;x< -168;x+=1.5)for(let z of [22.5,24,25.5,27]){
+ if(Math.abs(x+169.5)<3.7&&Math.abs(z-25.5)>1.5)continue
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
+}
+// Connect the boulevard to the boarding aprons without routing through ride models.
+for(let [x,z] of [[-328.5,19.5],[-306,19.5],[-285,19.5],[-241.5,19.5],[-202.5,19.5],[-190.5,19.5],[-177,19.5],[-307.5,31.5],[-222,31.5]]){
+ for(let i=-1;i<=1;i++)for(let v=z;v<22.5||v>27;v+=v<22.5?1.5:-1.5){
+  const c={x:x+i*1.5,z:v};cells.push(c);grid.set(key(c.x,v),c)
+ }
 }
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
 // Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
@@ -27,7 +35,7 @@ function route(start,end){
    if(closed.has(n)||n.owner||(n.station?.owner&&n!==end))continue;
    const side=Math.abs(n.x)>32,main=Math.abs(n.z)<=1.5;
    const quay=n.z>28&&(Math.abs(n.z-quai(n.x)+1.6)<1.4||[51,62,84,93].some(x=>Math.abs(n.x-x)<1.1&&n.z>=0));
-   const paved=main||quay||(side&&Math.abs(Math.abs(n.x)-68)<2);
+   const paved=Math.abs(n.x+135.75)<1&&n.z>0||Math.abs(n.z-31.5)<=1.5||Math.abs(n.z+25.5)<=1.5||n.x<-145&&Math.abs(n.z-25.5)<=1.5||main||quay||(side&&Math.abs(Math.abs(n.x)-68)<2);
    let g=cost.get(c)+(paved?1:side?1.7:1.24);
    if(main&&n.x!==c.x&&n.z!==(east?1.5:-1.5))g+=.22;
    if(prev.get(c)&&prev.get(c).x!==n.x&&prev.get(c).z!==n.z)g+=.41;

@@ -2,7 +2,7 @@
 tile(-136,-.52,25,68,1,100,0xcab399)
 tile(-136,.025,0,68,.06,6,0xeedcc2)
 for(let i=0;i<9;i++){
- const back=i<5,x=back?-162+i*13:-158+(i-5)*15,z=back?-13:17
+ const back=i<5,x=back?-162+i*13:-158+(i-5)*15+(i<7?-1.5:1.5),z=back?-13:17
  const c=[wine,0x326461,0x845943,0x4d3b63,0xb47642,0x375669,0xb56e6b,0x654651,0x272631][i]
  const w=back?11.6:13,h=i===8?8:5.5+(i%3)*.55
  solid(x,z,w,8)
@@ -31,7 +31,7 @@ for(let i=0;i<9;i++){
  sign(window.shopNames[i],x,z+4.46,5.65,()=>window.club.storeView(i))
  signs.at(-1).node.classList.add('boutique')
 }
-for(let x of [-165,-148,-132,-116]){
+for(let x of [-159,-145,-127,-112]){
  tree(x,6);tile(x,.54,9,5,.95,1.19,wood);solid(x,9,5,1.2)
  rides.push({kind:'bench',x,z:10.5,bench:[x,9]})
 }
@@ -41,7 +41,7 @@ crossing(-102,0,false,5.5,wine)
 sign('Shopping ←',-98,0,4,()=>switchTo(5))
 sign('Fun Park →',-106,0,4,()=>switchTo(-1))
 tile(-136,.02,45,68,.08,30,grass)
-for(let x=-165;x<-106;x+=6)tree(x,34,3)
+for(let x=-165;x<-106;x+=6)if(Math.abs(x+135)>3)tree(x,35,2.6)
 solid(-136,39,20,1);tile(-136,2.8,39,20,5.6,1,wood);tile(-136,2.9,39.6,19,5,.3,cream)
 for(let j=-6;j<=6;j++)tile(-136+j*1.34,2.4+Math.sin(j),39.85,1.1,1.4,.13,[wine,gold,aqua][(j+6)%3]).rotation.z=Math.sin(j)*.23
 sign('Appreciation Wall',-136,40,5.3,()=>window.club.wall())

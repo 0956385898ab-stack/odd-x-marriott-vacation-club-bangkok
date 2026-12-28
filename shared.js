@@ -195,7 +195,7 @@ function landAt(a,m){
  Object.assign(a,{cell,manual:null,next:null,path:[],goal:null,leaving:false,action:'idle',wait:300,parked:true,angle:0})
  normalPose(a);a.root.quaternion.identity()
  const point=s?dest:cell
- a.root.position.set(point.x,.12,point.z)
+ a.root.position.set(point.x,deckY(point.x,point.z),point.z)
  if(a===mineActor()){
  stopCamera();chosen=null;targetPerson=a;if(m.jump&&a.pendingDrop&&dist(a.pendingDrop,m)<.01){render(0);return}cx=point.x;cy=1.4-point.z*.6;zoom=68/(document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
  }

@@ -188,7 +188,7 @@ sign('Wat Arun · วัดอรุณ',0,73,1.8);
 consolidate(staticPark);
 
 function refreshSigns(){for(let s of signs){if(!window.positionRide?.(s))place(s.node,s.x,s.y,s.z)}}
-function switchTo(id){window.changeZone?.(id);if(id>=6)return travel(...({6:[-136,-32,68],7:[-307,7,78],8:[-222,-29,98],9:[-242,7,78],10:[-308,-28,68],11:[-190,5,65]})[id]);if(id===5)return travel(-136,-1,68);if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
+function switchTo(id){window.changeZone?.(id);if(id>=6)return travel(...({6:[-136,-32,68],7:[-307,7,78],8:[-222,-29,98],9:[-242,7,78],10:[-308,-28,68],11:[-190,5,65]})[id]);if(id===5)return travel(-136,-3.8,Math.max(83,aspect*33),!document.body.classList.contains("mobileWorld"));if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
 function animateParks(){
  for(let f of ticks)f(window.parkTime?.()??elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}
