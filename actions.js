@@ -32,7 +32,7 @@ function plan(a){
  if(moving()>=7){a.wait=2+Math.random()*6;return}
  const open=stations.filter(s=>!s.owner&&!s.gate.owner),special=open.filter(s=>s.kind!=='sit');
  const s=rand(Math.random()<.6&&special.length?special:open);
- let wander=Math.random()<.53,zone=rand([0,1,2,3,3,4]);let target=wander?rand(cells.filter(c=>districtWalk(c,zone))):s?s.gate:rand(rand(zones).cells);
+ let wander=Math.random()<.53,zone=rand([0,1,2,3,5,4]);let target=wander?rand(cells.filter(c=>districtWalk(c,zone))):s?s.gate:rand(rand(zones).cells);
  if(!target)return;
  a.path=route(a.cell,target);
  if(!a.path.length){a.wait=2+Math.random()*7;return}
@@ -42,6 +42,7 @@ function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
  const swim=act==="pool",sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
  let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?.49*Math.sin(a.phase):0;
+ if(act==='idle'&&!a.leaving)p.y=deckY(p.x,p.z);
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);
  b.rotation.x+=((swim?1.24*Math.cos(elapsed*.54+a.i):sleep?-Math.PI/2:0)-b.rotation.x)*lerp;
  b.rotation.y+=Math.atan2(Math.sin(a.angle-b.rotation.y),Math.cos(a.angle-b.rotation.y))*lerp;

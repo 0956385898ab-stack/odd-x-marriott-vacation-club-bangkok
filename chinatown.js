@@ -61,7 +61,7 @@ for(let [i,[thai,han,vertical,bg,fg]] of shops.entries()){
  neon(scene,u,v,-9.26,1.7,6,[...vertical],bg,fg);
  for(let k of [-3,3])lantern(x+k,3,-9.7)
 }
-for(let x of [105,125,147,167]){
+for(let x of [106,125,147,167]){
  tile(x,3.4,-6,.23,6.8,.25,ink);
  tile(x,6.75,-5,.22,.17,2.3,ink);tile(x,6.65,-4,.78,.2,.69,0xffda8c);
  if(x<167)for(let k of [0,.3,.51])for(let j=0;j<8;j++){
@@ -161,8 +161,8 @@ for(let i=0;i<3;i++){
  let u=t*.105+i*tau/3;
  roof.scale.z=stations.some(s=>s.ride?.g?.parent===cab&&s.owner?.action==="tuk")?.48:1;
  roof.position.z=(cab.rotation.y>1.57||cab.rotation.y< -1.57?1:-1)*(1-roof.scale.z)*1.65;
- cab.position.set(136+29*Math.sin(u),.09,1.86*Math.cos(u));
- cab.rotation.y=Math.atan2(1.86*Math.sin(u),29*Math.cos(u))
+ cab.position.set(136+26*Math.sin(u),.09,1.86*Math.cos(u));
+ cab.rotation.y=Math.atan2(1.86*Math.sin(u),26*Math.cos(u))
  });
  passenger('tuk',group(cab,-1.48,1.59,.42),115+i*20,5,.04)
 }

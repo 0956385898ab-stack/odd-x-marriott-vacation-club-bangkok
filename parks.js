@@ -22,12 +22,9 @@ for(let side of [-1,1]){
  tile(o,-.5,3,68,1,56,side<0?0xaebe87:grass);
  tile(o,.03,0,68,.09,5.4,0xecd6ad);tile(o,.03,3,5.6,.1,54,0xecd6ad);
  for(let i=-31;i<33;i+=3)tile(o+i,.09,0,2.85,.04,4.25,0xf5dfba);
- for(let x of [side*32,side*36]){
- for(let z of [-2.7,2.7])tile(x,2,z,.57,4,.65,red);
- tile(x,4,0,.85,.58,6.2,gold);tile(x,4.46,0,1,.35,6.9,red)
- }
- for(let z of (side>0?[-20,-13,-7]:[-20,-13,-7,7,14,22]))tree(o+side*31,z,2.8+Math.cos(z));
- for(let z of (side>0?[-16,-10]:[-16,-10,10,18,24]))tree(o-side*30,z);
+
+ for(let z of (side>0?[-20,-13,-7]:[-20,-13,-7,7,14,22]))tree(o+side*29,z,2.8+Math.cos(z));
+ for(let z of (side>0?[-16,-10]:[-16,-10,10,18,24]))tree(o-side*29,z);
  for(let x of [-24,-10,10,24]){
  tile(o+x,1.6,-2.8,.16,3.2,.16,ink);tile(o+x,3.35,-2.8,.67,.86,.67,0xffdf8b,.17);tile(o+x,3.86,-2.8,.89,.17,.89,ink)}
 }
@@ -152,7 +149,7 @@ function animal(x,z,kind,color,size){
  g.position.y=.18+pace*Math.abs(Math.sin(t*3))*(rabbit?.22:.035);
  g.rotation.y=-Math.atan2(-.7*Math.sin(u),1.68*v);
  if(dog){
- let q=t*.027,dx=Math.cos(q);g.position.set(96*Math.sin(q),.14,1.07*Math.sin(6*q));g.rotation.y=dx>0?0:Math.PI;pace=Math.abs(dx)
+ let q=t*.027,dx=Math.cos(q);g.position.set(96*Math.sin(q),.14,1.07*Math.sin(6*q));g.position.y=deckY(g.position.x,g.position.z)+.06;g.rotation.y=dx>0?0:Math.PI;pace=Math.abs(dx)
  }
  tail.rotation.x=.62*Math.sin(t*3+x);
  if(trunk)trunk.rotation.z=.22*Math.sin(t*1.7);
@@ -191,7 +188,7 @@ sign('Wat Arun · วัดอรุณ',0,73,1.8);
 consolidate(staticPark);
 
 function refreshSigns(){for(let s of signs)place(s.node,s.x,s.y,s.z)}
-function switchTo(id){travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
+function switchTo(id){if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}
 function animateParks(){
  for(let f of ticks)f(elapsed);
  for(let s of stations)if(s.ride?.g){let p=s.ride.g.getWorldPosition(new T.Vector3());s.x=p.x;s.z=p.z;s.height=p.y+s.ride.h}

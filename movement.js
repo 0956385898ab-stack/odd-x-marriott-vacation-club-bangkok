@@ -1,9 +1,10 @@
 // The same clearance grid drives spawning, routes, and seat approaches.
 const cells=[],key=(x,z)=>x+','+z,grid=new Map(),rand=a=>a[Math.floor(Math.random()*a.length)],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-for(let x=-99;x<=168;x+=1.5)for(let z=-18;z<=42;z+=1.5){
- if(x>101&&z>29||x>101&&Math.abs(z)<3.5&&Math.abs(x-136)>2)continue;
- if(z>quai(x)-1)continue;
- if(z<29&&Math.abs(x)>30&&Math.abs(x)<37&&Math.abs(z)>1.5)continue;
+for(let x=-99;x<=168;x+=1.5)for(let z=-18;z<=72;z+=1.5){
+ const crossingRiver=Math.abs(x-135)<=1.5&&z>=33&&z<=57;
+ if(x>101&&Math.abs(z)<3.5&&Math.abs(x-136)>2&&x>107)continue;
+ if(z>quai(x)-1&&!crossingRiver&&!(x>=106&&z>=Math.max(55.5,river(x)+7.5)))continue;
+ if(canals.some(u=>Math.abs(x-u)<3.7)&&Math.abs(z)>1.5&&Math.abs(z-31.5)>1.5)continue;
  if(obs.some(([u,v,w,d])=>Math.abs(x-u)<w+.87&&Math.abs(z-v)<d+.87))continue;
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
@@ -37,12 +38,12 @@ const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})
 const details=window.hubData.profiles.length?window.hubData.profiles:Array.from({length:54},(_,i)=>({name:'',look:i}));
 const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%3===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sit'?i%3===0:i%2===0);
 function districtWalk(c,zone){
- if(c.station||c.owner)return false;
- return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4,c.z>=31&&Math.abs(c.x)<91][zone]
+ if(c.station||c.owner||canals.some(u=>Math.abs(c.x-u)<5)||Math.abs(c.x-135)<3&&c.z>32&&c.z<58)return false;
+ return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57][zone]
 }
 for(let i=initial.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[initial[i],initial[k]]=[initial[k],initial[i]]}
 for(let [i,p] of details.entries()){
- let available=cells.filter(c=>districtWalk(c,[0,3,2,4,1,3,2,3][i%8])),pick=rand(available);
+ let available=cells.filter(c=>districtWalk(c,[0,3,2,4,1,5,2,3][i%8])),pick=rand(available);
  if(!pick)break;
  for(let j=0;j<26;j++){let t=rand(available);if(people.every(a=>Math.hypot(a.cell.x-t.x,(a.cell.z-t.z)*.7)>3)){pick=t;break}}
  let seat=i>=8&&i<8+initial.length?initial[i-8]:null;

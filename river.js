@@ -2,7 +2,7 @@
 function bend(x){return 2.12*Math.sin((x-41)*.116)+.64*Math.sin((x-51)*.218)}
 function river(x){return 45+bend(x)}
 function quai(x){return river(x)-6.2}
-for(let i=0;i<408;i++){
+for(let i=0;i<544;i++){
  let x=-101.75+i*.5,z=river(x);
  tile(x,.095,z,.51,.16,12.5,0x487f85);
  tile(x,.187,z-.45,.52,.025,8.5,0x40767e);
@@ -12,8 +12,8 @@ for(let i=0;i<408;i++){
  for(let k of [-4.8,4.85])tile(x,.206,z+k,.51,.02,.14,0x67979a);
  if(i%3===0){let d=(i*7.21)%10-5;tile(x,.221,z+d,1.15,.025,.1,0x92b9b3).rotation.y=-.16*Math.cos(x*.116)}
 }
-for(let x=-101;x<102;x+=1.5)solid(x,quai(x)+9,1.55,18);
-for(let x of [-76,-34,0,35,73]){
+for(let x=-101;x<130;x+=1.5)solid(x,quai(x)+9,1.55,18);
+for(let x of [-76,-34,0,35,73,116]){
  let z=quai(x);tile(x,.18,(z+29)/2,2.4,.12,z-29,0xdec39b);
  tile(x,.37,z+1,4.3,.49,3.36,wood);
  for(let k of [-1.75,1.75]){tile(x+k,.93,z+2.35,.33,1.47,.33,ink);tile(x+k,1.69,z+2.35,.38,.19,.38,cream)}
@@ -21,18 +21,18 @@ for(let x of [-76,-34,0,35,73]){
 for(let x of [-94,-63,-43,-18,-6,6,22,44,63,86,97]){
  let z=quai(x)-.48;tile(x,1.55,z,.16,3,.16,ink);tile(x,3.07,z,.64,.79,.64,0xffd797,.16);tile(x,3.53,z,.9,.19,.9,ink);solid(x,z,.2,.2)
 }
-for(let i=0;i<4;i++){
+for(let i=0;i<5;i++){
  let boat=group(scene,0,0,0);
  box(boat,0,.51,0,7.4,.72,1.92,0x91412c);box(boat,0,.9,0,7.55,.14,1.97,gold);
  for(let k of [-1,1]){box(boat,k*4,.89,0,1.44,.45,1.6,wood).rotation.z=.41*k;box(boat,k*2.4,1.84,-.66,.12,2,.12,cream)}
  box(boat,0,2.99,-.68,5.75,.2,1.45,i?red:aqua);
  for(let k of [-1,1])box(boat,-5.3,.11,k*1.24,3,.06,.13,0xc4d9cc).rotation.y=k*.24;
  ticks.push(t=>{
-  const u=t*.076+1.15+i*Math.PI,x=(i-1.5)*48+20*Math.sin(u),z=river(x)+2.38*Math.cos(u);
+  const u=t*.076+1.15+i*Math.PI,x=i===4?116+11*Math.sin(u):(i-1.5)*48+20*Math.sin(u),z=river(x)+2.38*Math.cos(u);
   boat.position.set(x,.17+.08*Math.cos(t*2),z);
   boat.rotation.y=-Math.atan2((river(x+.1)-river(x-.1))*5*20*Math.cos(u)-2.38*Math.sin(u),20*Math.cos(u))
  });
- for(let k of [-1,1])passenger('boat',group(boat,k*1.26,1,.52),[-76,-34,0,73][i]+k*1.5,quai([-76,-34,0,73][i])-1.7,.21)
+ for(let k of [-1,1])passenger('boat',group(boat,k*1.26,1,.52),[-76,-34,0,73,116][i]+k*1.5,quai([-76,-34,0,73,116][i])-1.7,.21)
 }
 sign('Chao Phraya',0,39);sign('แม่น้ำเจ้าพระยา',11,46,.6);
 // Riverside skyline. Blue-glass terraces spiral around the pixel tower.
@@ -60,7 +60,7 @@ tile(0,-.6,51,204,1.18,48,0x92a776);
 tile(0,.02,32,204,.06,4,0xe2ca9f);
 for(let i=-99;i<100;i+=5){
  if(Math.abs(i%17)>4)tree(i,57+Math.sin(i)*2,2+Math.cos(i));
- if(Math.abs(i%12)>4)tree(i,29,2);
+ if(Math.abs(i%12)>4&&Math.abs(Math.abs(i)-34)>5)tree(i,29,2);
 }
 for(let x of [-90,-74,-55,-36,36,56,75,91]){
  for(let j=-2;j<=2;j++){

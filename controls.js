@@ -9,14 +9,14 @@ function move(draw=true){
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
  world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
- let id=cy<-19?2:cx>102?3:districtOf(cx);
+ let id=cy<-19?cx>102?4:2:cx>102?3:districtOf(cx);
  for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',w<150&&+b.dataset.zone===id);
  if(draw)render(0)
 }
 function stopCamera(){flight++;tracking=null}
 function travel(x,y,width){
  stopCamera();let n=flight,start=performance.now(),X=cx,Y=cy,Z=zoom,end=68/Math.min(width,Math.max(30,aspect*35));
- function go(t){if(n!==flight)return;let k=paused?1:1-Math.pow(1-Math.min(1,(t-start)/480),3);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
+ function go(t){if(n!==flight)return;let u=Math.min(1,(t-start)/Math.min(1900,500+Math.hypot(x-X,y-Y)*10)),k=paused?1:u*u*(3-2*u);cx=X+(x-X)*k;cy=Y+(y-Y)*k;zoom=Z+(end-Z)*k;move();if(k<1)requestAnimationFrame(go)}
  go(start)
 }
 function fit(){stopCamera();cx=34;cy=-15;zoom=68/Math.max(272,62*aspect);move()}
