@@ -1,0 +1,76 @@
+{
+  "news": "Song Wat coffee, old shophouses and sunset at Wat Arun.",
+  "stories": [
+    {
+      "category": "Food & Café",
+      "title": "Song Wat Coffee Roasters",
+      "image": "coffee.jpg",
+      "alt": "Coffee preparation, illustrative photograph",
+      "time": "11:00",
+      "thai": "กาแฟย่านทรงวาด",
+      "description": "Order a medium-roast Song Wat latte or try the dirty coffee, a double espresso poured over flakes of frozen milk. Look for the roaster behind the counter.",
+      "price": "Latte ฿140 · Dirty ฿150",
+      "address": "578 Song Wat Road",
+      "hours": "Mon–Fri 09:00–17:00 · Sat–Sun 09:00–18:00",
+      "source": "https://www.timeout.com/bangkok/attractions/your-ultimate-guide-to-song-wat-road",
+      "caption": "Illustrative coffee photograph",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Song%20Wat%20Coffee%20Roasters%2C%20Bangkok%2C%20Thailand"
+    },
+    {
+      "category": "Neighbourhood",
+      "title": "Song Wat Road",
+      "thai": "ถนนทรงวาด",
+      "time": "12:30",
+      "image": "songwat.jpg",
+      "alt": "Shophouses along Song Wat Road",
+      "description": "Walk the old trading street at the edge of Chinatown. Look above the awnings for the original façades, then follow the lanes towards the river. Leave time for a noodle stop.",
+      "address": "Song Wat Road, Samphanthawong",
+      "source": "https://www.timeout.com/bangkok/attractions/your-ultimate-guide-to-song-wat-road",
+      "caption": "Street photograph · Phoebus 28",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Song%20Wat%20Road%2C%20Bangkok%2C%20Thailand"
+    },
+    {
+      "category": "Landmark",
+      "title": "Wat Arun",
+      "thai": "วัดอรุณราชวราราม",
+      "time": "16:00",
+      "image": "arun.jpg",
+      "alt": "Wat Arun seen across the Chao Phraya at sunset",
+      "description": "Head to Tha Tien and take the cross-river ferry. Look closely at the porcelain flowers on the central prang. Cover shoulders and knees, then return to the east bank for the sunset view.",
+      "address": "Wang Doem Road, Bangkok Yai",
+      "hours": "Daily 08:00–18:00 · Check admission at the gate",
+      "source": "https://www.wat-arun.com/",
+      "caption": "View from the Chao Phraya",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Wat%20Arun%2C%20Bangkok%2C%20Thailand"
+    }
+  ],
+  "events": [
+    {
+      "title": "Coffee on Song Wat",
+      "date": "",
+      "place": "Proposed stop · Song Wat Coffee Roasters",
+      "description": "A small coffee meetup followed by a photo walk. This is a community proposal. The date and group size are still open.",
+      "capacity": null,
+      "joined": null,
+      "form": ""
+    }
+  ],
+  "social": [
+    "Team gatherings",
+    "Running & sports",
+    "Weekend trips",
+    "Other activities"
+  ],
+  "moments": [],
+  "poll": {
+    "question": "What should we do together first?",
+    "choices": [
+      "A coffee walk on Song Wat",
+      "Sunset at Wat Arun",
+      "Dinner in Yaowarat",
+      "A weekend away"
+    ],
+    "form": ""
+  },
+  "submissionForm": ""
+}
