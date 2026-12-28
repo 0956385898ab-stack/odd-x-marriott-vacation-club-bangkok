@@ -197,7 +197,7 @@ function landAt(a,m){
  const point=s?dest:cell
  a.root.position.set(point.x,.12,point.z)
  if(a===mineActor()){
- stopCamera();chosen=null;targetPerson=a;cx=point.x;cy=1.4-point.z*.6;zoom=68/(document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
+ stopCamera();chosen=null;targetPerson=a;if(m.jump&&a.pendingDrop&&dist(a.pendingDrop,m)<.01){render(0);return}cx=point.x;cy=1.4-point.z*.6;zoom=68/(document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
  }
 }
 

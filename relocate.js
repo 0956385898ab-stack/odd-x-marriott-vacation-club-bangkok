@@ -1,5 +1,5 @@
 
-const hint=stage.querySelector('.caption span'),normalHint='Double-tap to walk · Go to for instant travel · Tap a ride to play';
+const hint=stage.querySelector('.caption span'),normalHint='Double-tap to walk · Drag to teleport · Drop on a ride to play';
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=chosen?chosen.name+' · Select a destination':normalHint,7500)}
 hint.textContent=normalHint;
@@ -19,13 +19,16 @@ function sendTo(a,e){
  const z0=project(0,0,0)[1],z1=project(0,0,1)[1];
  if(e.dest){clearPick();command('jump','',e.dest);return}
  let target={x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)}
- if(e.walk){clearPick();command('move','',target);return}
+ if(e.walk){if(paused)$('pause').click();clearPick();command('move','',target);return}
  a.manual=target;
  let {x,z}=a.manual;
  if(!e.ride&&window.dropPlay?.(a,x,z,e)){a.manual=null;return}
  
 
- if(x>-100&&x<-39&&z<28){if(x<-69&&z<5)a.manual.ride='ship';else if(x>-65&&z<4)a.manual.ride='coaster';else if(x<-71&&z>7)a.manual.ride='pool';else if(x>-65&&z>5)a.manual.ride='cars'}
+ if(Math.abs(x+84)<12&&Math.abs(z+6)<5)a.manual.ride='ship'
+ else if(Math.abs(x+52)<12&&Math.abs(z+8)<7)a.manual.ride='coaster'
+ else if(Math.abs(x+83)<9.5&&Math.abs(z-16)<7)a.manual.ride='pool'
+ else if(Math.abs(x+53)<10.5&&Math.abs(z-15)<7.5)a.manual.ride='cars'
  if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  let hit=stations.filter(s=>s.ride?.g).map(s=>{
  let [px,py]=project(s.x,s.height+.6,s.z);
@@ -36,7 +39,9 @@ function sendTo(a,e){
  if(a.manual.ride==='boat'&&!a.manual.preferred)a.manual.preferred=stations.filter(s=>s.kind==='boat').sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
  let kind=a.manual.ride,preferred=a.manual.preferred;a.manual=null;clearPick()
  if(kind)return directRide(kind,preferred?stations.filter(st=>st.kind===kind&&st.ride?.g).indexOf(preferred):undefined)
- command('move','',{x,z})
+ stopCamera()
+ const drop=a.pendingDrop={x,z}
+ command('jump','',drop).finally(()=>{if(a.pendingDrop===drop)a.pendingDrop=null})
 }
 function applyWalk(a,dest){
  a.parked=false;a.manual=dest;
