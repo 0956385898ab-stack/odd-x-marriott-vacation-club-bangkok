@@ -10,7 +10,7 @@ function move(draw=true){
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
  world.style.setProperty('--unit',view.clientWidth/w+'px');world.classList.toggle('far',w>108);
- let id=Math.abs(cx)<39&&cy<-49?12:cx< -170?(cy<-15?(cx< -274?10:8):cx<-274?7:cx<-209?9:11):cx< -102&&cy<-21?6:cy<-19?cx>102?4:2:cx>102?3:cx< -102?5:districtOf(cx);
+ let id=Math.abs(cx)<59&&cy<-44?12:cx< -170?(cy<-15?(cx< -274?10:8):cx<-274?7:cx<-209?9:11):cx< -102&&cy<-21?6:cy<-19?cx>102?4:2:cx>102?3:cx< -102?5:districtOf(cx);
  for(let b of document.querySelectorAll('[data-zone]'))b.setAttribute('aria-pressed',w<150&&+b.dataset.zone===id);
  if(draw)render(0)
 }

@@ -51,7 +51,7 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  if(action==='move'||action==='jump'){
- requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=38&&d.z<=144))
+ requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=58&&d.z<=144))
  if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
