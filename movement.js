@@ -21,6 +21,13 @@ for(let [x,z] of [[-328.5,19.5],[-306,19.5],[-285,19.5],[-241.5,19.5],[-202.5,19
   const c={x:x+i*1.5,z:v};cells.push(c);grid.set(key(c.x,v),c)
  }
 }
+// Central garden promenade and the north-south ramp beside the coaster.
+for(let z=-25.5;z<22.5;z+=1.5){
+ let c={x:-210,z};cells.push(c);grid.set(key(c.x,c.z),c)
+}
+for(let x=-208.5;x<=-174;x+=1.5){
+ let c={x,z:-3};cells.push(c);grid.set(key(c.x,c.z),c)
+}
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
 // Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
 function route(start,end){

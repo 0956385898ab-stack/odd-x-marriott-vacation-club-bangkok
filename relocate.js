@@ -112,7 +112,7 @@ for(let s of signs){
 refreshSigns();
 
 let targetPerson=null;
-const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5]];
+const stops=[['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5]];
 for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
 $('go').onchange=e=>{
  if(!stops[+e.target.value])return;let [,x,z]=stops[+e.target.value];e.target.selectedIndex=0;
