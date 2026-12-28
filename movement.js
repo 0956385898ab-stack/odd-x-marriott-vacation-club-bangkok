@@ -13,7 +13,7 @@ function route(start,end){
 const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})<6)}));
 const seats=furnishings.filter(f=>f[0]==='sofa').flatMap(([,x,z])=>[-2,0,2].map(dx=>({x:x+dx,z:z+.56})));
 for(let seat of seats)seat.gate=cells.filter(c=>c.z>seat.z).sort((a,b)=>dist(a,seat)-dist(b,seat))[0];
-const details=window.hubData.profiles.length?window.hubData.profiles:Array.from({length:28},(_,i)=>({name:'',look:i}));
+const details=window.hubData.profiles.length?window.hubData.profiles:Array.from({length:54},(_,i)=>({name:'',look:i}));
 for(let [i,p] of details.entries()){
  let available=cells.filter(c=>!c.owner),pick=rand(available);
  if(!pick)break;
@@ -55,9 +55,9 @@ function advance(a,dt){
  a.arms[1].rotation.z=a.wave>performance.now()?2.3+.42*Math.sin(performance.now()/90):0;
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
-function render(dt){
+function render(dt){ambient(dt);
  for(let a of people){if(dt)advance(a,dt);let {x,y,z}=a.root.position;place(a.hit,x,y,z);place(a.tag,x,y+2.58*a.body.scale.x,z)}
- renderer.render(scene,camera)
+ positionLabels();renderer.render(scene,camera)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<50)return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);
@@ -65,4 +65,24 @@ renderer.setSize(innerWidth<700?1536:2048,innerWidth<700?768:1024,false);
 const shadow=new T.CircleGeometry(.63,18),shade=new T.MeshBasicMaterial({color:0x47331e,transparent:true,opacity:.19,depthWrite:false});
 for(let a of people){let m=new T.Mesh(shadow,shade);m.rotation.x=-Math.PI/2;m.position.y=.018;m.scale.setScalar(a.body.scale.x);a.root.add(m)}
 
+
+world.classList.add('labels');
+let prevLabel=0;
+function positionLabels(){
+ if(!world.classList.contains('labels')||performance.now()-prevLabel<110)return;
+ prevLabel=performance.now();
+ const W=world.clientWidth,H=W/2,used=[],points=people.map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
+ for(let {a,x,y,w,h} of points.sort((a,b)=>a.y-b.y)){
+  let l=Math.max(1,Math.min(W-w-1,x-w/2)),top=Math.max(1,y-h),best=Infinity;
+  for(let dy of [0,-1,1,-2,2,-3,3,-4,4])for(let dx of [0,-.52,.52,-1,1]){
+   let X=Math.max(1,Math.min(W-w-1,x-w/2+dx*w)),Y=Math.max(1,Math.min(H-h-1,y-h+dy*(h+2)));
+   let cost=Math.abs(X+w/2-x)+Math.abs(Y+h-y)*1.4;
+   if(cost>=best)continue;
+   if(used.some(b=>X<b.r+1&&X+w>b.l-1&&Y<b.b+1&&Y+h>b.t-1))cost+=3000;
+   if(points.some(b=>b.x>X-W*.008&&b.x<X+w+W*.008&&b.y+W*.008>Y&&b.y+W*.008<Y+h))cost+=80;
+   if(cost<best){l=X;top=Y;best=cost}
+  }
+  used.push({l,t:top,r:l+w,b:top+h});a.tag.style.transform='translate('+(l-x)+'px,'+(top-y)+'px)';
+ }
+}
 render(0);requestAnimationFrame(frame);

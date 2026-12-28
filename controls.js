@@ -2,7 +2,7 @@ const stage=$('stage'),dept=$('dept');
 if(!details.some(p=>p.name)){for(let id of ["find","names","dept"])$(id).hidden=true}
 let zoom=1,ox=0,oy=0,base=0;
 function move(){let w=base*zoom;ox=Math.max(Math.min(0,view.clientWidth-w),Math.min(0,ox));oy=Math.max(Math.min(0,view.clientHeight-w/2),Math.min(0,oy));
-world.style.width=w+'px';world.style.height=w/2+'px';world.style.transform='translate('+(w<view.clientWidth?(view.clientWidth-w)/2:ox)+'px,'+(w/2<view.clientHeight?(view.clientHeight-w/2)/2:oy)+'px)'}
+world.style.width=w+'px';world.style.height=w/2+'px';world.style.transform='translate('+(w<view.clientWidth?(view.clientWidth-w)/2:ox)+'px,'+(w/2<view.clientHeight?(view.clientHeight-w/2)/2:oy)+'px)';prevLabel=-200;positionLabels()}
 function fit(){zoom=1;ox=oy=0;move()}
 function layout(){
  let fullscreen=document.fullscreenElement||stage.classList.contains('expanded'),available=innerHeight-stage.querySelector('.tools').offsetHeight-stage.querySelector('.caption').offsetHeight-4;
@@ -14,7 +14,7 @@ function layout(){
 new ResizeObserver(layout).observe(stage);window.addEventListener('resize',layout);layout();
 function scale(v,x=view.clientWidth/2,y=view.clientHeight/2){let r=world.getBoundingClientRect(),b=view.getBoundingClientRect(),old=zoom;zoom=Math.min(Math.max(5,2200/base),Math.max(1,v));ox=x-(x+b.left-r.left)*zoom/old;oy=y-(y+b.top-r.top)*zoom/old;move()}
 $('fit').onclick=fit;$('plus').onclick=()=>scale(zoom*1.35);$('minus').onclick=()=>scale(zoom/1.35);
-$('names').onclick=()=>$('names').setAttribute('aria-pressed',world.classList.toggle('labels'));
+$('names').onclick=()=>$('names').setAttribute('aria-pressed',world.classList.toggle('labels'));$('names').addEventListener('click',()=>{prevLabel=-200;for(let a of people)a.tag.style.transform='';positionLabels()});
 function play(){ $('pause').textContent=paused?'Play':'Pause'}play();$('pause').onclick=()=>{paused=!paused;play()};
 $('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else{stage.classList.toggle('expanded');$('full').textContent=stage.classList.contains('expanded')?'Exit':'Fullscreen'}layout()};
 document.onfullscreenchange=()=>{layout();$('full').textContent=document.fullscreenElement?'Exit':'Fullscreen'};
@@ -35,3 +35,10 @@ function directory(){openPanel();add(content,'h2','Find a colleague');let q=add(
 dept.append(new Option('All departments',''));for(let d of hubData.departments)dept.append(new Option(d,d));dept.onchange=()=>dept.value?directory():fit();$('find').onclick=directory;
 
 
+
+if(!details.some(p=>p.name)){
+ dept.hidden=false;dept.setAttribute('aria-label','Explore the office');dept.replaceChildren(new Option('Explore the office',''));
+ areas.forEach(([title],i)=>dept.add(new Option(title,i)));
+ dept.onchange=()=>{if(!dept.value)return fit();let [,x,z]=areas[+dept.value],[u,v]=project(x,0,z);zoom=Math.max(2.2,1500/base);ox=view.clientWidth/2-u*base*zoom/100;oy=view.clientHeight/2-v*base*zoom/200;move()};
+ $('fit').onclick=()=>{dept.value='';fit()};
+}
