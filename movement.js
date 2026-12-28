@@ -41,7 +41,7 @@ function route(start,end){
 const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})<6)}));
 /*ACTIVITIES*/
 const details=window.hubData.profiles.length?window.hubData.profiles:Array.from({length:54},(_,i)=>({name:'',look:i}));
-const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%3===0:stations.findLast(t=>t.kind===s.kind)!==s:s.kind==='sit'?i%3===0:i%2===0);
+const initial=stations.filter((s,i)=>s.ride?s.kind==='bench'?i%3===0:false:s.kind==='sit'?i%3===0:i%2===0);
 function districtWalk(c,zone){
  if(c.station||c.owner||canals.some(u=>Math.abs(c.x-u)<5)||Math.abs(c.x-135)<3&&c.z>32&&c.z<58)return false;
  return [Math.abs(c.x)<29&&c.z<26,c.x<-39&&c.x>-99&&c.z<27,c.x>39&&c.x<99&&c.z<27,c.x>105&&Math.abs(c.z)>4&&c.z<30,c.z>=31&&Math.abs(c.x)<91,c.x>106&&c.z>57,c.x< -107&&c.x>=-168&&c.z<26][zone]
@@ -63,7 +63,7 @@ function spawn(i,p){
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
 function render(dt){ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);animateParks();
- for(let a of people){if(dt&&!a.play)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:2.58*a.body.scale.x+a.body.position.y),z)}
+ for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:2.58*a.body.scale.x+a.body.position.y),z)}
  if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;if(world.route)world.route();positionLabels();renderer.render(scene,camera)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}

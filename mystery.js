@@ -21,18 +21,9 @@ function mysteryMotion(s){
  s.grip.position.set(x+(5-x)*(u-v),9-3.45*h,z+(4-z)*(u-v))
  if(t>1.35&&t<5.95)b.position.set(x+(5-x)*u,7.7-3.45*h-6*ease((t-4.1)/.7),z+(5-z)*u)
  else b.position.set(x,4.25,z)
- if(t>=4.8&&s.winner){let a=s.winner;s.winner=null;burst(s,5,2,5,44);awardPrize(a)}
+ if(t>=4.8&&s.winner){let a=s.winner;s.winner=null;burst(s,5,2,5,44)}
 }
-async function awardPrize(a){
- const mine=club.member()&&club.uid(a)===club.current()
- try{
- let pick=mine?(await club.save('draw',{})).pick:Math.floor(Math.random()*19)
- if(!mine)(a.demoPrizes??=new Set()).add(pick)
- club.toast(a.name+' · '+prizes[pick]+(mine?' · Saved':' · Temporary'))
- if(activeGame===games.mystery&&!dialog.open)window.mysteryShelf(a,pick)
- }catch(e){club.toast(e.message)}
-}
-window.mysteryShelf=(a,fresh)=>{
+window.mysteryShelf=(a,fresh)=>{if(!a||a!==mineActor())return;
  const id=club.uid(a),mine=club.member()&&id===club.current()
  openPanel();add(content,'small',mine?'MY MYSTERY COLLECTION':'TEMPORARY · THIS VISIT')
  add(content,'h2',fresh!=null?'★ '+prizes[fresh]:'Mystery Collection')

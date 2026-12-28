@@ -1,3 +1,4 @@
+import {world} from './world.mjs'
 import catalog from '../catalog.json'
 import bbq from '../bbq.json'
 const live='https://0956385898ab-stack.github.io'
@@ -25,12 +26,37 @@ export default {async fetch(req,env,ctx){
  const put=async(k,i,body,dest='',owner=me,stamp=Date.now())=>sql('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',k,i,owner,dest,JSON.stringify(body),stamp).run()
  const item=async i=>catalog.find(a=>a.id===i)||(await get('item',i))?.data
  const event=async i=>(await get('event',i))?.data||(i===bbq.id?bbq:null)
+ if(op==='arena'){
+ const action=d.action
+ check(typeof action==='string'&&(action==='snapshot'||me&& !admin))
+ check(!['uid','actor','author','target','player','character','userId'].some(k=>Object.hasOwn(JSON.parse(raw),k)))
+ check(!d.uid&&!d.author&&!d.actor&&!d.target&&!d.player&&(!to||action==='invite'))
+ if(action==='invite')check(await valid(to))
+ let res=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action,id,to,d})})
+ let data=await res.json();return reply(data,data.error?403:200)
+ }
  if(op==='state'){
  let {results}=await sql("SELECT * FROM records WHERE kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery') AND (recipient=? OR ?=1)) OR (kind IN ('magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',+admin,+!!me).all()
  return reply({me:me||'',rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
  if(!me)return reply({error:'Open your personal link to continue.'},401)
+ if(op==='history'){
+ const rows=(await sql("SELECT id,author,body,stamp FROM records WHERE kind='chat' AND (stamp<? OR (stamp=? AND id<?)) ORDER BY stamp DESC,id DESC LIMIT 41",d.before||1e15,d.before||1e15,String(d.cursor||'')).all()).results
+ return reply({more:rows.length>40,rows:rows.slice(0,40).map(r=>({...r,text:JSON.parse(r.body).text,body:undefined}))})
+ }
+ if(op==='chat'||op==='erase'){
+ check(!to&&!d.author&&!d.uid)
+ if(op==='chat'){
+ check(!admin&&await valid(me)&&/^[a-f0-9-]{36}$/.test(id))
+ let body=text(d.text,1500);check(body)
+ await sql("INSERT OR IGNORE INTO records VALUES('chat',?,?,?,?,?)",me+'_'+id,me,'',JSON.stringify({text:body}),Date.now()).run()
+ }else{
+ const row=await get('chat',id);check(row&&(admin||row.author===me))
+ await sql("DELETE FROM records WHERE kind='chat' AND id=?",id).run()
+ }
+ ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify({audience:[],event:op==='erase'?'erase':'chat'})}));return reply({ok:true})
+ }
  if(op==='link'){
  check(admin&&await valid(to));let token=crypto.randomUUID()+crypto.randomUUID()
  if(d.revoke)await sql('DELETE FROM access WHERE uid=?',to).run()
@@ -66,10 +92,7 @@ export default {async fetch(req,env,ctx){
  }
  else{
  check(!admin&&await valid(me))
- if(op==='draw'){
- const pick=crypto.getRandomValues(new Uint32Array(1))[0]%19
- await put('mystery',me+'_'+pick,{pick},me);notify([me]);return reply({pick})
- }else if(op==='magic'){
+if(op==='magic'){
  check(id===-1||Number.isInteger(id)&&id>=0&&id<19&&await get('mystery',me+'_'+id))
  await put('magic',me,{pick:id},me)
  }else if(op==='profile'){
@@ -103,16 +126,21 @@ export default {async fetch(req,env,ctx){
 
 export class Updates {
  constructor(ctx,env){this.ctx=ctx;this.env=env}
+ async alarm(){await this.ctx.blockConcurrencyWhile(()=>world(this,null))}
  async fetch(req){
   if(req.headers.get('Upgrade')==='websocket'){
    const [client,server]=Object.values(new WebSocketPair())
    this.ctx.acceptWebSocket(server)
    return new Response(null,{status:101,webSocket:client})
   }
-  const {audience,revoke}=await req.json()
+  if(new URL(req.url).pathname==='/arena'){
+   const args=await req.json()
+   return Response.json(await this.ctx.blockConcurrencyWhile(()=>world(this,args)))
+  }
+  const {audience,revoke,event}=await req.json()
   for(let socket of this.ctx.getWebSockets()){
    const user=socket.deserializeAttachment()
-   if(user&&(!audience.length||audience.includes(user)))try{socket.send('refresh');if(revoke)socket.close(4001,'Access changed')}catch{}
+   if(user&&(!audience.length||audience.includes(user)))try{socket.send(event||'refresh');if(revoke)socket.close(4001,'Access changed')}catch{}
   }
   return new Response('ok')
  }

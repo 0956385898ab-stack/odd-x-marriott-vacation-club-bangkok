@@ -1,7 +1,7 @@
 const endpoint=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8796':'https://odd-bangkok-community.odd-bangkok-hub.workers.dev'
 let access=new URLSearchParams(location.hash.slice(1)).get('access')
 if(access){history.replaceState(null,'',location.pathname+location.search)}
-access=access||''
+if(access)sessionStorage.setItem('odd.access',access);else access=sessionStorage.getItem('odd.access')||''
 let me='',records=[],online=false,seq=0
 const shopNames=['The Clothing Store','The Bottoms Store','The Shoe Store','The Mask Shop','The Accessories Store','The Tech Store','The Hair Studio','The Costume House','The Elite Collection']
 window.shopNames=shopNames
@@ -27,12 +27,12 @@ async function sync(){
  let n=++seq,res
  try{res=await rpc('state');if(n!==seq)return;online=true}catch{if(n!==seq)return;online=false;res={me:'',rows:[]}}
  let before=records,was=me;me=res.me;records=res.rows
- if(was&&was!==me){dialog.close();content.replaceChildren();get('feed').replaceChildren();cachePic.clear();channel?.close()}
+ if(was&&was!==me){if(online)sessionStorage.removeItem('odd.access');dialog.close();content.replaceChildren();get('feed').replaceChildren();cachePic.clear();channel?.close()}
  if(n>1&&was===me&&records.some(r=>r.kind==='msg'&&r.recipient===me&&!r.data.read&&!before.some(x=>x.id===r.id)))toast('New private message')
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
- get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+ window.memberChanged?.(was,me);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
 async function picture(p,src,alt){
@@ -59,6 +59,7 @@ function profile(a){
  if(own)myTools(p)
  else btn(p,'Send Message',()=>member()?conversation(id):locked(p),'primary')
  btn(p,'Find on map',()=>{dialog.close();window.locatePerson(a)})
+ if(!own)return
  let line=add(p,'div','','reactions')
  for(let label of ['Wave hello','Coffee','Thank you'])btn(line,label,()=>{dialog.close();window.greet(a,label)})
  add(p,'small','Reactions are local animations only.')
@@ -124,10 +125,11 @@ function connect(){
  if(!access||!me||channel&&channel.readyState<2)return
  channel=new WebSocket(endpoint.replace(/^http/,'ws'))
  channel.onopen=()=>channel.send(access)
- channel.onmessage=e=>{liveConnected=true;clearTimeout(queued);queued=setTimeout(sync,500)}
+ channel.onmessage=e=>{liveConnected=true;if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
 window.startClub=async()=>{await sync();connect()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 
+window.socketReady=()=>liveConnected

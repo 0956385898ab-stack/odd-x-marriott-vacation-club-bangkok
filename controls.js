@@ -48,7 +48,7 @@ view.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let dx=
  else{stopCamera();cx-=dx*68/zoom/view.clientWidth;cy+=dy*68/zoom/view.clientWidth;move()}fingers.set(e.pointerId,e)};
 view.onpointerup=view.onpointercancel=e=>fingers.delete(e.pointerId);
 view.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true);
-function focus(a){let p=a.root.position;choose(a);travel(p.x,-.6*p.z,43);a.hit.focus({preventScroll:true});a.wave=performance.now()+3200}
+function focus(a){let p=a.root.position;choose(a);travel(p.x,-.6*p.z,43);a.hit.focus({preventScroll:true});if(a===mineActor())a.wave=performance.now()+3200}
 function select(a){window.club.profile(a)}
 function directory(){openPanel();add(content,'h2','Find a colleague');let q=add(content,'input');q.placeholder='Search by name';let list=add(content,'div');list.id='results';q.oninput=()=>{list.replaceChildren();for(let a of people.filter(a=>a.name&&(!dept.value||a.profile.department===dept.value)&&a.name.toLowerCase().includes(q.value.toLowerCase()))){let b=add(list,'button',a.name);b.onclick=()=>{dialog.close();focus(a)}}if(!list.children.length)add(list,'p','No matching published profiles.')};q.oninput();q.focus()}
 dept.append(new Option('All departments',''));for(let d of hubData.departments)dept.append(new Option(d,d));dept.onchange=()=>dept.value?directory():fit();$('find').onclick=directory;

@@ -78,7 +78,7 @@ function ridePosition(s,a,j){
  let q=slot*2.4,r=2+Math.sqrt(slot)*1.85,u=s.lift||0
  x=r*Math.sin(q+t*.35*u)+s.ship.position.x;z=r*Math.cos(q+t*.35*u)+s.ship.position.z;y=.55+u*(s.ship.position.y+1.6+Math.sin(q+t));rz=u*.45*Math.sin(t+q);ry=t*u;hands=u*1.91
  if(!p.alien){p.alien=group(p.props,0,3.65,0);for(let k of [-1,1]){box(p.alien,.34*k,.33,0,.1,.72,.1,green);orb(p.alien,.34*k,.75,0,.22,0x92ff30)}}
- p.alien.visible=!!s.alien
+ p.alien.visible=!!p.alienMode
  }else{
  let race=s.id==='racer',raft=s.id==='raft',q=slot*tau/6,u=ease((t-3-(race?slot*.12:raft?0:slot*.6))/6)
  let v=s.paths[race?slot:0].getPointAt(u),offset=raft?3.64:race?1.44:.72
