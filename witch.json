@@ -1,108 +1,101 @@
 {
   "sites": {
-    "wc": [
-      "Grand Magic Castle",
-      "ENTER THE CASTLE",
-      -147,
-      105,
-      45
-    ],
-    "wk": [
-      "Witch’s Kitchen",
-      "BREW A POTION",
-      -185,
-      106,
-      6
-    ],
     "wd": [
       "Dragon Rider",
       "RIDE A DRAGON",
-      -103,
-      104,
+      -99,
+      105,
       36
     ],
-    "wm": [
-      "Hungry Monster",
-      "FEED ME!",
-      -225,
-      106,
-      18
-    ],
-    "wr": [
-      "Broomstick Madness",
-      "LET’S FLY!",
-      -224,
-      139,
-      30
-    ],
-    "wb": [
-      "Magic Battle",
-      "JOIN MAGIC BATTLE",
-      -184,
-      139,
-      90
-    ],
-    "wf": [
-      "Mushroom Madness",
-      "ENTER THE MAGIC FOREST",
-      -143,
-      139,
-      30
-    ],
-    "wh": [
-      "Haunted Mansion",
-      "BECOME A GHOST",
-      -226,
-      174,
-      60
+    "wk": [
+      "Witch’s Kitchen",
+      "MIX THREE",
+      -137,
+      105,
+      0
     ],
     "we": [
       "Creature Hatchery",
       "HATCH MY MAGICAL PET",
-      -98,
-      139,
+      -176,
+      105,
       7
+    ],
+    "ww": [
+      "Sky Whale",
+      "RIDE THE WHALE",
+      -213,
+      105,
+      58
+    ],
+    "wg": [
+      "Mutation Lab",
+      "MUTATE!",
+      -251,
+      105,
+      0
+    ],
+    "wb": [
+      "Magic Battle",
+      "JOIN MAGIC BATTLE",
+      -288,
+      105,
+      90
     ],
     "wp": [
       "Mystery Portal",
-      "ENTER THE UNKNOWN",
-      -190,
-      174,
-      26
+      "SURPRISE ME!",
+      -325,
+      105,
+      0
     ],
-    "ws": [
-      "Forbidden Spellbook",
-      "CAST A MYSTERY SPELL",
-      -264,
-      139,
-      25
+    "wt": [
+      "Fortune Wheel",
+      "SPIN FREE",
+      -99,
+      136,
+      0
     ],
     "w0": [
       "Broomstick Boutique",
       "FLYING TOOLS",
-      -151,
-      174,
+      -137,
+      136,
       0
     ],
     "w1": [
       "Witch & Wizard Fashion",
       "TRY ON",
-      -120,
-      174,
+      -176,
+      136,
+      0
+    ],
+    "wmc": [
+      "Magic Carpet",
+      "ALL ABOARD",
+      -213,
+      136,
+      72
+    ],
+    "w3": [
+      "Mystical Accessories",
+      "ACCESSORIES & PETS",
+      -251,
+      136,
       0
     ],
     "w2": [
       "Magic Wand Shop",
       "CHOOSE WAND",
-      -90,
-      174,
+      -288,
+      136,
       0
     ],
-    "w3": [
-      "Mystical Accessories",
-      "ACCESSORIES & PETS",
-      -263,
-      174,
+    "wcl": [
+      "Clone Factory",
+      "MAKE MINI ME",
+      -325,
+      136,
       0
     ]
   },
@@ -169,6 +162,109 @@
       "Floating Stars",
       "Mansion Jewel",
       "Witching Hour Halo"
+    ],
+    [
+      "Sunburst Wings",
+      "Aurora Wings",
+      "Flame Crown",
+      "Ice Queen Tiara",
+      "Saturn Rings",
+      "Orbiting Moons",
+      "Rainbow Cape",
+      "Cherry Blossom Cape",
+      "Giant Rabbit Hood",
+      "Black Cat Ears",
+      "Royal Peacock Tail",
+      "Fiery Nine Tails",
+      "Double Rainbow",
+      "Galaxy Halo",
+      "Floating Hearts",
+      "Golden Stars",
+      "Twin Thunderbolts",
+      "Crystal Antlers",
+      "Butterfly Wings",
+      "Lunar Portal",
+      "Rose Festival Fan",
+      "Flying Lanterns",
+      "Comet Train",
+      "Emerald Dragon Tail"
+    ]
+  ],
+  "forms": [
+    "Silver Wolf",
+    "Long Dachshund",
+    "Round Corgi",
+    "Cool Black Cat",
+    "Pink Bunny",
+    "Gorilla in a Suit",
+    "Giant Goose",
+    "Capybara",
+    "Giraffe",
+    "Mini T-Rex",
+    "Running Toilet",
+    "Pearl Tea",
+    "Walking Fridge",
+    "Roast Chicken",
+    "Banana in Heels",
+    "Salmon Sushi",
+    "Sleepy Bed",
+    "Flying Potato",
+    "Office Chair",
+    "Runaway Suitcase",
+    "Nine-Tailed Fox",
+    "Solar Phoenix",
+    "Cerberus",
+    "Unicorn",
+    "Midnight Pegasus",
+    "Crystal Dragon",
+    "Six-Winged Angel",
+    "Galaxy Beast"
+  ],
+  "dest": [
+    [
+      "Our Office",
+      0,
+      0
+    ],
+    [
+      "Fun Park",
+      -67,
+      0
+    ],
+    [
+      "Zoo",
+      59,
+      0
+    ],
+    [
+      "Chinatown",
+      136,
+      8
+    ],
+    [
+      "Riverside",
+      0,
+      35
+    ],
+    [
+      "Shopping District",
+      -136,
+      0
+    ],
+    [
+      "The Playground",
+      -241.5,
+      25.5
+    ],
+    [
+      "Little Japan",
+      0,
+      118.5
+    ],
+    [
+      "Little Taiwan",
+      91.5,
+      103.5
     ]
   ]
 }

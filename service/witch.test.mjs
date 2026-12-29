@@ -31,8 +31,15 @@ test('Witching World: ownership, persistence, timers and multiplayer',async t=>{
  await exit(a,'wb');await exit(b,'wb');await exit(c,'wd')
  for(let [id,site] of Object.entries(cfg.sites)){
   if(id==='we')continue
-  if(!site[4]){const slot=+id[1];assert.equal((await req(a,id,'equipMagic',{slot,item:1})).magic.gear[a][slot],1);continue}
+  if(/^w[0-3]$/.test(id)){const slot=+id[1];assert.equal((await req(a,id,'equipMagic',{slot,item:1})).magic.gear[a][slot],1);continue}
   const result=await play(a,id,{recipe:[1,2,3],item:2,consent:true})
+  if(!site[4]){
+   assert.ok(!result.error,result.error)
+   if(id==='wp')assert.ok(result.magic.destination)
+   else if(id==='wt'){assert.ok(result.magic.bag.includes('4:'+result.magic.spin.i));assert.ok((await play(a,id)).error)}
+   else {assert.equal(result.magic.fx[a].kind,id);now+=id==='wk'?180000:120000;assert.equal((await req(a)).magic.fx[a],undefined)}
+   continue
+  }
   assert.ok(result.rooms.some(r=>r.id===id))
   now+=site[4]*1000
   const after=await req(a)
@@ -40,5 +47,9 @@ test('Witching World: ownership, persistence, timers and multiplayer',async t=>{
   if(id==='wk'){assert.equal(after.magic.fx[a].end,now+30000);now+=30000;assert.equal((await req(a)).magic.fx[a],undefined)}
  }
  assert.equal((await req(a)).magic.pets[a].name,'星')
- assert.ok((await req(a,'','hour')).error)
+ assert.equal((await req(a,'','petCare',{item:5})).magic.pets[a].act.i,5)
+ assert.ok((await req(b,'','petCare',{item:5})).error)
+ const seen=new Set()
+ for(let i=0;i<24;i++){now+=86400000;seen.add((await play(b,'wt')).magic.spin.i)}
+ assert.equal(seen.size,24)
 })

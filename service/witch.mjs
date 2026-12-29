@@ -11,37 +11,64 @@ export function magic(w,me,action,id,d,now,r,add,remove){
   check(pet&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=24)
   pet.name=d.name.trim();return
  }
+ if(action==='petCare'){
+  check(pet&&valid(d.item,9))
+  if(d.item===4){check(valid(d.hat,4));pet.hat=d.hat;return}
+  if(d.item===7){delete pet.act;return}
+  check(!r,'Leave your ride first')
+  if(d.item===6){w.moves[me]={x:-175.5,z:118.5,jump:true,stamp:now};return}
+  if(d.item===8){check(pet.at+86400000<=now);pet.evolved=true;return}
+  if(d.item===5)delete m.fx[me]
+  pet.act={i:d.item,at:now,end:now+(d.item===5?120000:15000)};return
+ }
+ if(action==='restoreW'){delete m.fx[me];return}
+ if(action==='cloneMode'){const f=m.fx[me];check(f?.kind==='wcl'&&valid(d.item,5));f.mode=d.item;return}
  if(action==='hour'){
   check(now%900000<60000,'The next hour starts every 15 minutes')
   earn(bag,'3:9');return
  }
  if(action==='equipMagic'){
   const {slot,item}=d
-  check(valid(slot,4)&& (item===-1||valid(item,goods[slot].length)))
+  check(valid(slot,5)&&(item===-1||valid(item,goods[slot].length)))
   if(item!==-1&&!bag.includes(slot+':'+item)){
-   check(item<8||slot!==3)
+   check(slot<4&&(item<8||slot!==3))
    check(id==='w'+slot)
    earn(bag,slot+':'+item)
   }
   ;(m.gear[me]??={})[slot]=item;return
  }
- check(Object.hasOwn(wCaps,id)&&sites[id][4])
+ check(Object.hasOwn(wCaps,id))
  if(action==='play'){
   check(!r,'Leave your current game first')
+  if(id==='wt'){
+   const day=Math.floor((now+25200000)/86400000)
+   check(m.spins[me]?.day!==day,'Already spun today · resets at midnight in Bangkok')
+   const free=goods[4].map((_,i)=>i).filter(i=>!bag.includes('4:'+i))
+   const i=free.length?free[pick(free.length)]:pick(goods[4].length)
+   m.spins[me]={day,i,at:now};earn(bag,'4:'+i);return
+  }
+  if(['wk','wg','wcl','wp'].includes(id)){
+   if(id==='wk')check(Array.isArray(d.recipe)&&new Set(d.recipe).size===3&&d.recipe.length===3&&d.recipe.every(i=>valid(i,8)))
+   if(id==='wp'){
+    const pool=cfg.dest.filter(v=>v[0]!=='Little Taiwan'||d.allowTaiwan)
+    const [name,x,z]=pool[pick(pool.length)]
+    w.moves[me]={x,z,jump:true,stamp:now};delete m.fx[me];m.portal[me]=name;return
+   }
+   if(pet?.act?.i===5)delete pet.act
+   const type=id==='wk'?(pick(100)<13?20+pick(8):pick(20)):id==='wg'?pick(8):5+pick(6)
+   m.fx[me]={kind:id,type,at:now,end:now+(id==='wk'?180000:120000),mode:0}
+   w.moves[me]={x:sites[id][2],z:sites[id][3]+4,jump:true,stamp:now};return
+  }
+  check(sites[id][4])
   let type=0
   if(id==='we'){check(!pet,'Your companion has already hatched');check(valid(d.item,3));type=pick(16)}
-  if(id==='wk'){check(Array.isArray(d.recipe)&&new Set(d.recipe).size===3&&d.recipe.length===3&&d.recipe.every(i=>valid(i,8)));type=pick(10)}
   if(id==='wd'){check(valid(d.item,6));type=d.item}
   if(id==='wb')check(d.consent===true,'Confirm battle participation')
-  if(id==='wc'||id==='wp')type=pick(7)
-  if(id==='ws')type=pick(12)
   add(w,me,id)
   const room=w.rooms[id];room.start||=now
   const seat=room.seats.at(-1)
   Object.assign(seat,{at:now,until:now+sites[id][4]*1000,type})
-  if(id==='we'){seat.egg=d.item;m.pets[me]={type,at:now,name:''}}
-  if(id==='wh'){seat.secret=pick(4);seat.zone=0}
-  if(id==='wk'){seat.hue=d.recipe.reduce((a,b)=>a+b)%7}
+  if(id==='we'){seat.egg=d.item;m.pets[me]={type,at:now,since:now,name:''}}
   return
  }
  check(r?.id===id)
@@ -51,18 +78,11 @@ export function magic(w,me,action,id,d,now,r,add,remove){
  check(!p.tap||now-p.tap>=250)
  if(id==='wb'){
   check(valid(i,9))
-  const others=r.seats.filter(s=>s!==p)
-  const target=others[pick(others.length||1)]
+  const others=r.seats.filter(s=>s!==p),target=others[pick(others.length||1)]
   if(target)target.spell={i,until:now+4000}
   else p.dummy={i,until:now+4000}
- }else if(id==='wh'){
-  check(valid(i,4));p.zone=i
-  if(i===p.secret){earn(bag,'3:8');p.found=true}
- }else if(id==='wc')p.type=(p.type+1+pick(6))%7
- else if(id==='wf'){check(valid(i,7));p.type=i===6?pick(6):i}
- else if(id==='wd'||id==='wr'){check([-1,0,1].includes(i));p.lane=Math.max(-2,Math.min(2,(p.lane||0)+i));if(!i)p.boost=now}
+ }else if(id==='wd'){check([-1,0,1].includes(i));p.lane=Math.max(-2,Math.min(2,(p.lane||0)+i));if(!i)p.boost=now}
  else check(false)
  p.tap=now
 }
-
 

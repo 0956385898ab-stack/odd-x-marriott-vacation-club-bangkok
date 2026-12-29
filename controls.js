@@ -15,7 +15,7 @@ function move(draw=true){
  let w=68/zoom,h=w/aspect;
  const {left,right,top,bottom}=mapBounds
  cx=Math.max(left+w/2,Math.min(right-w/2,cx))
- const south=bottom-27*Math.min(1,Math.max(0,(Math.abs(cx)-52)/17),Math.max(0,(cx+305)/23))
+ const south=bottom-27*Math.min(1,Math.max(0,(cx-52)/17))
  cy=Math.max(south+h/2,Math.min(top-h/2,cy))
  window.loadZones?.(cx,w)
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
