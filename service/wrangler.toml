@@ -16,3 +16,6 @@ class_name = "Updates"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Updates"]
+
+[vars]
+TAIWAN_RELEASE = "private"

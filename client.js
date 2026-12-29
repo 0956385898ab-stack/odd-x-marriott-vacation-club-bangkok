@@ -101,7 +101,7 @@ function editMe(){
  btn(p,'Save profile',async()=>{await save('profile',{data:{bio:bio.value,status:status.value,birthday:birthday.value,display:checks.filter(j=>j[1].checked).map(j=>j[0])}});profile(human(me))},'primary')
 }
 function backpack(){
- const p=panel('Backpack','MY WARDROBE')
+ const p=panel('Backpack','MY WARDROBE');if(member())window.taiwanBag?.(p)
  if(!member())return locked(p)
  const current=wardrobe(me),owned=items().filter(i=>one('claim',me+'_'+i.id))
  const worn=i=>current[i.slot]?.id===i.id

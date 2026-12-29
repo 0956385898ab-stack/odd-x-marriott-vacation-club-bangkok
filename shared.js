@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
- window.jpSync?.(data)
+ window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
@@ -162,9 +162,9 @@ function groundTap(e){
  }else tapPoint=point
 }
 function updateExit(){
- const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id];refreshSigns()
+ const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id]||!!window.twSite?.(id);refreshSigns()
  if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
- else if(jpSites[id]){bar.hidden=true;activeGame=null;lens=null}
+ else if(jpSites[id]||window.twSite?.(id)){bar.hidden=true;activeGame=null;lens=null}
  else if(activeGame&&activeGame.id!==id){
  if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
  }
@@ -189,7 +189,7 @@ async function directRide(id,slot){
 }
 const fronts={dino:[136,4],ship:[-84,4],cars:[-53,25],pool:[-84,25],coaster:[-51,4],boat:[0,quai(0)-2],tuk:[136,6]}
 function landAt(a,m){
- let s=games[m.ride],pos=fronts[m.ride]||(s?[s.x,Math.min(s.z+s.d+1,s.x< -170?75:73)]:[m.x,m.z])
+ let s=games[m.ride],pos=m.landing?[92,103]:fronts[m.ride]||(s?[s.x,Math.min(s.z+s.d+1,s.x< -170?75:73)]:[m.x,m.z])
  const dest=['tuk','dino'].includes(m.ride)&&a.lastCab?{...a.lastCab,z:a.lastCab.z+2.8}:{x:pos[0],z:pos[1]}
  if(s)buildWest()
  if(a.next)a.next.owner=null

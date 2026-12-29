@@ -137,9 +137,9 @@ function jpFrame(dt){
  const show=camera.bottom< -35&&camera.left<60&&camera.right> -60
  if(show||Object.keys(jpSites).includes(mineActor()?.liveRoom))buildJapan()
  japanScene.visible=show
- jpTitle.hidden=!show||cy> -42||!!jpSites[mineActor()?.liveRoom]
+ jpTitle.hidden=cx>58||!show||cy> -42||!!jpSites[mineActor()?.liveRoom]
  jpNight=jpMode==='Night'||jpMode==='Auto'&&((new Date(nowLive()).getUTCHours()+7)%24>=18||(new Date(nowLive()).getUTCHours()+7)%24<6)
- view.classList.toggle('jpNight',jpNight&&show&&cy< -42)
+ view.classList.toggle('jpNight',jpNight&&cx<58&&show&&cy< -42)
  const now=nowLive(),my=mineActor(),form=jpData.forms?.[myUid()]
  jpTimer.hidden=!(form?.end>now)
  if(!jpTimer.hidden)jpTimer.textContent=['Mochi','Spicy','Sumo'][form.flavour]+' · '+Math.ceil((form.end-now)/1000)+'s'

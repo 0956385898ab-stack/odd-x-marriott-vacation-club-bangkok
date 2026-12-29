@@ -1,5 +1,6 @@
+import {taiwanAccess,sites,tcaps,prepareTW,validateTW,beginTW,doTW,finishTW,twView} from './taiwan.mjs'
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
-const caps={...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+const caps={...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
 const durations={dino:90000,mystery:6100,mega:35000,spiral:9000,racer:7500,raft:7500,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
@@ -26,10 +27,14 @@ function signal(self,kind,users){
 export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
+ prepareTW(w)
  w.forms??={};w.fortunes??={};w.japanWins??={}
  for(const [uid,f] of Object.entries(w.forms))if(f.end<=now)delete w.forms[uid]
  for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
  for(let [id,r] of Object.entries(w.rooms)){
+ if(Object.hasOwn(sites,id))for(const p of [...r.seats])if(p.until&&now>=p.until){
+  finishTW(w,r,p);remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now,...(p.glide?{landing:true}:{})};changed=true
+ }
  if(Object.hasOwn(japan,id))for(const p of [...r.seats])if(p.until&&now>=p.until){
   await completeJapan(self,w,r,p,now)
   remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now};changed=true
@@ -52,14 +57,18 @@ export async function world(self,input){
  }
  w.invites=w.invites.filter(i=>i.until>now)
  let {me,action,id,to,d}=input||{}
+ const twOK=taiwanAccess(self.env,me)
  let fault
  try{
  if(me&&me!=='admin'&&action!=='snapshot')w.seen[me]=now
  if(action&&!['snapshot','pulse'].includes(action)){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
- if(action==='move'||action==='jump'){
- requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=58&&d.z<=144))
+ if(action==='twWear'){
+  requireOK(twOK&&(d.item===-1||w.tw.bag[me]?.includes(d.item)))
+  if(d.item===-1)delete w.tw.gear[me];else w.tw.gear[me]=d.item
+ }else if(action==='move'||action==='jump'){
+ requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=142))
  if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
@@ -67,13 +76,25 @@ export async function world(self,input){
  w.invites=w.invites.filter(i=>i!==inv)
  }else{
  requireOK(typeof id==='string'&&Object.hasOwn(caps,id))
- if(Object.hasOwn(japan,id)){
+ if(Object.hasOwn(sites,id)){
+  requireOK(twOK)
+  if(action==='play'){
+   requireOK(!r,'Leave your current activity first.');validateTW(id,d);add(w,me,id)
+   const room=w.rooms[id];room.start||=now
+   beginTW(w,room,room.seats.find(p=>p.uid===me),d,now)
+  }else{
+   requireOK(r?.id===id)
+   if(action==='leave'){remove(w,me);w.moves[me]={exit:true,ride:id,stamp:now}}
+   else{requireOK(action==='interact');doTW(w,r,r.seats.find(p=>p.uid===me),d,now)}
+  }
+ }else if(Object.hasOwn(japan,id)){
   if(action==='play'){
    requireOK(!r,'Leave your current ride first.')
    if(id==='ramen')requireOK([0,1,2].includes(d.item),'Choose a ramen flavour.')
    if(id==='capsule')requireOK(d.turn?typeof d.turn==='string'&&d.turn.length<=48&&!w.recentTurns?.[me]?.includes(d.turn):!(w.japanWins[me]?.at+8000>now),'Turn already processed.')
 
    add(w,me,id)
+   if(id==='ramen')delete w.tw.effects[me]
    const room=w.rooms[id];room.start||=now
    arriveJapan(w,room,room.seats.find(s=>s.uid===me),d,now)
   }else{
@@ -132,6 +153,6 @@ export async function world(self,input){
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
- const rooms=Object.values(w.rooms).map(({pick,...r})=>r)
- return {now,rooms,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:w.moves,invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(({prize,...seat})=>seat)}))
+ return {now,rooms,tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }
