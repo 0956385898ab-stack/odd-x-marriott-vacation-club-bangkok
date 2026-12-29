@@ -191,12 +191,7 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #world .twSite{background:#123337f2;border:1px solid #ffdea3;white-space:nowrap;max-width:225px}
 #world .twSite.jpActive{transform:translateX(-50%);z-index:32;max-width:92%;white-space:normal;overflow-wrap:anywhere}
 .twTools button{margin:2px}.twTools[hidden]{display:none}
-.twPad{display:grid;grid-template-columns:repeat(5,1fr);width:250px;margin:auto;gap:3px}
-#world .twPad button{width:45px;height:45px;border-radius:50%;background:radial-gradient(circle at 32% 24%,white 3%,var(--ball) 21%,var(--ball) 75%,#673536);transition:transform .19s,opacity .22s}
-#world .twPad button.burst{transform:scale(.1);opacity:.14}
-#world .twShoot{background:#113638e8}
-@media(max-width:780px),(pointer:coarse){#world .twSite button{min-width:44px;min-height:44px}#world .twSite.jpActive:not(.twShoot){margin-left:39px;max-width:calc(100% - 120px)}}
-@media(max-height:500px){#world .twShoot.jpActive{bottom:0!important;max-height:100%;overflow:auto}}
+@media(max-width:780px),(pointer:coarse){#world .twSite button{min-width:44px;min-height:44px}#world .twSite.jpActive{margin-left:39px;max-width:calc(100% - 120px)}}
 
 .twDawn{position:absolute;inset:0 0 auto;height:28%;overflow:hidden;pointer-events:none;z-index:3;background:linear-gradient(#222446,#815073 50%,#ffc091);opacity:min(1,calc(.15 + var(--rise)*5));mask-image:linear-gradient(#000 76%,transparent)}
 .twDawn:before{content:'';position:absolute;inset:0;background:linear-gradient(#b77575,#ffbc62,#ffe49a);opacity:var(--rise)}

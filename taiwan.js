@@ -1,6 +1,6 @@
 // Little Taiwan: the authenticated snapshot supplies the site plan and seats.
 {
-const gate=$('taiwanGate'),entry=actionButton(world,'LITTLE TAIWAN 🇹🇼 · COMING SOON',welcome)
+const gate=$('taiwanGate'),entry=actionButton(world,'LITTLE TAIWAN 🇹🇼 · Connecting…',welcome)
 entry.className='jpRow twGate'
 const messages=Array.from({length:6},()=>{const m=add(world,'div','','twWish');m.hidden=true;return m})
 const root=group(scene,0,0,0),anim=[],draw={},rows={},mint=0x59b9a9,red=0xd62e39,blue=0x26435c,ivory=0xffebc4,amber=0xffba44,pink=0xf5849b,jade=0x377864,soil=0x975039
@@ -13,13 +13,13 @@ const label=(g,x,y,z,w,h,str,bg='#87263a')=>neon(g,x,y,z,w,h,[str],bg,'#fff2cb')
 const feature=id=>state?.sites?.[id],here=()=>mineActor()?.liveRoom
 window.twSite=feature
 function focusTW(x=117,z=97,w=126){travel(x,1-z*.6,w,true)}
-function enter(){dialog.close();$('office').scrollIntoView();if(!state)return;focusTW(...(view.clientWidth<760?[91,102,39]:[117,97,126]))}
+function enter(){dialog.close();$('office').scrollIntoView();if(!state)return;focusTW(...(view.clientWidth<760?[91,102,39]:[117,106,126]))}
 function welcome(){
  openPanel();const banner=add(content,'div','','twBanner')
  add(banner,'small','TAIWAN   •   台 灣');add(banner,'h2','LITTLE TAIWAN 🇹🇼');add(banner,'p','The Island of Endless Fun')
- if(!state){add(banner,'strong','COMING SOON');add(banner,'p','Get ready for night markets, bubble tea, exciting adventures, and a whole new world of surprises!');return}
+ if(!state){add(banner,'strong','Connecting…');add(banner,'p','Please reopen Little Taiwan once the world is connected.');return}
  actionButton(banner,state.private?'PRIVATE PREVIEW — ENTER TAIWAN':'ENTER TAIWAN',enter).className='chip'
- for(let [name,x,z,w] of [['Night Market',91,102,44],['Taipei City',141,94,48],['Jiufen & Pingxi',139,117,49],['Alishan',130,131,77]])actionButton(content,name,()=>{enter();focusTW(x,z,view.clientWidth<720?Math.min(40,w):w)}).className='chip'
+ for(let [name,x,z,w] of [['Night Market',91,102,44],['Taipei City',141,94,48],['Jiufen & Pingxi',139,117,49],['Alishan',138,155,74]])actionButton(content,name,()=>{enter();focusTW(x,z,view.clientWidth<760||view.clientHeight<425?Math.min(40,w):w)}).className='chip'
  add(content,'h3','Explore Taiwan')
  for(const [title,,x,z] of Object.values(state.sites))actionButton(content,title,()=>{enter();focusTW(x,z-2,Math.max(26,aspect*20))}).className='chip'
 }
@@ -35,7 +35,7 @@ window.taiwanBag=p=>{
 }
 function twGrid(){
  const extra=[]
- for(let x=57;x<=166.5;x+=1.5)for(let z=79.5;z<=141;z+=1.5){
+ for(let x=57;x<=166.5;x+=1.5)for(let z=79.5;z<=187.5;z+=1.5){
   if(x<69&&Math.abs(z-106.5)>1.6)continue
   if(Object.values(state.sites).some(([,,u,v])=>Math.abs(x-u)<8.4&&z<v+1&&z>v-10))continue
   const c={x,z,tw:true};cells.push(c);extra.push(c);grid.set(key(x,z),c)
@@ -49,10 +49,10 @@ function menu(title,items,fn){
 async function start(id,item,message=0){
  if(!feature(id)||busy)return
  const a=mineActor(),[title,,x,z]=feature(id)
- if(!a)return
+ if(!a)return club.toast('Open your personal link to play.')
  if(item==null){
   if(id==='pearl')return menu(title,['Classic Pearl Milk Tea','Brown Sugar Bubble Tea','Taro Bubble Tea'],i=>start(id,i))
-  if(id==='scoot')return menu(title,['Retro','Pink','Giant','Future','Gold','Bear'],i=>start(id,i))
+
   if(id==='wish'){
    openPanel();add(content,'h2','Pingxi • Make a wish')
    const select=add(content,'select');wishes.forEach((v,i)=>select.add(new Option(v,i)))
@@ -73,7 +73,7 @@ async function start(id,item,message=0){
 }
 function act(id,item){
  const p=classic[id].room?.seats.find(p=>p.uid===myUid())
- if(p)command('interact',id,{item,shot:p.shots})
+ if(p)command('interact',id,{item,})
 }
 function buildControls(){
  twGrid()
@@ -85,34 +85,24 @@ function buildControls(){
   row.dataset.tw=id;go.className='jpStart'
   const exit=actionButton(row,'EXIT',()=>command('leave',id));exit.className='jpExit'
   const button=(t,fn)=>actionButton(tools,t,fn)
-  if(id==='pop'){
-   const pad=add(tools,'div','','twPad')
-   for(let i=0;i<15;i++){const b=actionButton(pad,'',()=>act(id,i));b.style.setProperty('--ball',['#fa5045','#ffbc38','#4ccdb8','#ee84c9'][i%4]);b.setAttribute('aria-label','Balloon '+(i+1))}
-   pad.onclick=e=>{if(e.target===pad)act(id,-1)}
-  }
   if(id==='sky101'||id==='ali'){
-   button('ENJOY THE VIEW',()=>{overviewTW=!overviewTW;if(overviewTW)focusTW();else{stopCamera();tracking=mineActor();zoom=68/Math.max(26,aspect*22);trackCamera(1);move()}})
+   button('ENJOY THE VIEW',()=>{overviewTW=!overviewTW;if(overviewTW)focusTW(118,148,Math.max(106,aspect*40));else{stopCamera();tracking=mineActor();zoom=68/Math.max(26,aspect*22);trackCamera(1);move()}})
    if(id==='sky101')button('SKY ADVENTURE',()=>{tracking=mineActor();overviewTW=false;zoom=68/Math.max(29,aspect*23);act(id,1)})
   }
-  if(id==='scoot')for(const [i,t] of ['←','BOOST','→'].entries())button(t,()=>act(id,i-1))
+
   if(id==='lion'){let b=button('♫ On',()=>{music=!music;if(music)enableBeat();b.textContent=music?'♫ On':'Muted'})}
   rows[id]={row,name,go,tools,exit,x,z}
  }
 }
 window.twSync=data=>{
  state=data.tw
- if(!state){entry.textContent='LITTLE TAIWAN 🇹🇼 · COMING SOON';root.visible=false;for(const u of Object.values(rows))u.row.hidden=true;return}
+ if(!state){entry.textContent='LITTLE TAIWAN 🇹🇼 · Connecting…';root.visible=false;for(const u of Object.values(rows))u.row.hidden=true;return}
  if(!ready){ready=true;buildControls();entry.textContent='🇹🇼 ENTER LITTLE TAIWAN'}
  const n=state.news
  if(n&&n.at!==lastNews&&data.now-n.at<5000){
-  lastNews=n.at;club.toast(n.id==='temple'?prayers[n.pick]:n.score+' / 5 • '+(n.pick<0?'Try again!':prizes[n.pick]+' · Backpack'))
+  lastNews=n.at;club.toast(n.id==='temple'?prayers[n.pick]:'Alishan • '+prizes[n.pick]+' · Backpack')
  }
 }
-window.addEventListener('keydown',e=>{
- if(here()!=='scoot'||dialog.open||e.target.closest('input,textarea,select,[contenteditable]'))return
- const k=['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key)
- if(k>=0){e.preventDefault();act('scoot',k-1)}
-})
 const trains=[],fish=[],scooters=[],floats=[],dragon=[],skylights=[],bursts=[]
 let rail,circuit,sun,dawn,lift
 function makeWorld(){
@@ -147,20 +137,20 @@ function makeWorld(){
  for(let j=0;j<4;j++)for(let i=0;i<2;i++)shops(118+j*5.5,106+i*3.1,2.85-i*1.42)
  for(let i=0;i<10;i++){b(115,.41+i*.45,114-i,3,.55,1,ivory);lamp(113,2+i*.45,114-i)}
  // Market stalls: scalloped awnings, lacquer counters and model signs.
- for(const [j,id] of ['pearl','tofu','pop','cutlet'].entries()){
-  const [,,x,z]=feature(id),c=[0x974c89,0xcf5129,0x29767f,0xcf3931][j]
+ for(const [j,id] of ['pearl','tofu','cutlet'].entries()){
+  const [,,x,z]=feature(id),c=[0x974c89,0xcf5129,0xcf3931][j]
   b(x,2.6,z-6,16,5,2,blue)
   for(let k of [-1,1]){b(x+k*7.6,3,z-2,.47,6,.5,soil);lamp(x+k*6.9,4,z-1.9)}
   for(let k=-6;k<=6;k++){b(x+k*1.27,5.7,z-4,1.29,.45,6,k%2?c:ivory);b(x+k*1.27,5.26,z-1,1.29,1,.54,k%2?c:ivory,.17)}
   b(x,1.05,z-2,15.7,1.9,1.72,c);b(x,2,z-2,16,.3,2,ivory)
-  label(town,x,6.54,z-1.3,12,2.12,['珍珠奶茶','酥炸臭豆腐','夜市射氣球','超大雞排'][j],['#7c3265','#ac4422','#146271','#ab3026'][j])
+  label(town,x,6.54,z-1.3,12,2.12,['珍珠奶茶','酥炸臭豆腐','超大雞排'][j],['#7c3265','#ac4422','#ab3026'][j])
   if(j===0){
    b(x,8.2,z-4,3.74,4.76,3.74,0xe1a865,.54);b(x,10.62,z-4,4.22,.46,4.2,ivory);b(x+.58,11.9,z-4,.46,2.8,.46,red).rotation.z=-.29
    for(let k=-2;k<3;k++){o(x+k*.69,8.3+.37*Math.cos(k*4),z-2.11,.32,.33,.33,0x39253b);b(x+k*1.9,2.77,z-2,.89,1.25,.84,tones[(k+2)%4],.2)}
   }else if(j===1){
    for(let k=-2;k<3;k++){b(x+k*1.49,2.63,z-2,1.37,.93,1.1,0xf0ab51,.14);b(x+k*1.49,3.13,z-2,.41,.17,.53,jade)}
    for(let k=-1;k<=1;k++)b(x+k*2,7.6,z-4,1.93,2.51,2.58,amber,.22).rotation.z=k*.3
-  }else if(j===2){for(let k=0;k<15;k++)o(x+(k%5-2)*2.16,2.54+Math.floor(k/5)*1.11,z-3,.69,.73,.68,tones[k%4])}
+  }
   else for(let k=0;k<3;k++)o(x+k-1,8+k*.59,z-4,2.4,1.45,.86,0xf18c24).rotation.z=k*.52
  }
  // Taipei 101 — eight flared glass sections, cornices and antenna.
@@ -198,8 +188,37 @@ function makeWorld(){
   }
   return curve
  }
- circuit=path([[153,98],[162,96],[163,86],[154,83],[144,85],[144,96]],5.4,0x343944)
- rail=path([[149,137],[161,136],[164,128,2],[148,125,3],[117,125,1],[91,124,3],[73,125,4],[70,134,4.5],[82,139,3],[113,140],[131,140]],3.32,0x4a3630,1)
+ // From the old market corner to the high forest.
+ b(118,-.74,166,104,1.42,48,0x58856a)
+ b(80,.21,112,20,.34,18,0x618663)
+ for(let k=0;k<4;k++)for(let l=0;l<5;l++)b(75+2.5*k,.5+k*.24,106+l*2,2.27,.93,1.65,l%2?0x85ad51:0x609738,.25)
+ for(let k=0;k<5;k++)pine(72+k*3,117,4+k%3)
+ label(town,80,3.6,115,10,1.88,'阿里山茶園','#245541')
+ for(let j=0;j<20;j++){
+  const x=70+4.98*j,h=4.1+Math.cos(j*2)*2.2+Math.sin(j)*1.36
+  for(let i=0;i<5;i++)b(x,h*(i/5),184,9.3-1.68*i,h*.34,9.7-1.7*i,[0x32564d,0x416958,0x568461,0x719a72,0xacc188][i],.42)
+  pine(x,178+j%2,4+j%4)
+ }
+ for(let k=0;k<3;k++)for(let j=0;j<8;j++){
+  pine(75+j*3.6,147+k*4.2,4+Math.sin(j)*1.6+k)
+  pine(130+j*3.5,158+k*3.55,5.4+k+Math.cos(j))
+ }
+ for(let k=0;k<6;k++)for(let j=0;j<10;j++)b(97+j*2.84,.44+.19*k,161+k*1.74+.88*Math.sin(j*.6),2.74,1.13,1.48,k%2?0x9cb948:0x69a345,.25)
+ for(let k=0;k<8;k++)b(112+Math.sin(k*.65)*1.4,.13,143+k*2.15,4,.23,2.33,0x74bdb8)
+ for(let x of [119,124,129]){shops(x,146,0);pine(x,151,4)}
+ for(let k=0;k<4;k++){b(144,1.8,147,15,3.6,4.3,0xb14e36);b(139+k*3.3,2,149.2,2.15,2.4,.23,ivory)}
+ roof(144,3.91,147,16,blue)
+ label(town,144,5.1,150,13,2,'阿里山 • ALISHAN','#763332')
+ // Red rail passes through the valley. The touring road stays outside it.
+ circuit=path([[153,96],[141,100],[117,100],[91,100],[73,100],[69.5,109],[69.5,139],[70,166],[76,175],[103,175],[141,175],[161,174],[167,165],[166,129],[166,102],[164,89],[154,85],[144,88],[145,94]],4.35,0x414552)
+ rail=path([[149,153],[158,151],[161,137,2],[155,127,3],[126,125,2],[99,123,3],[78,124,4],[75,134,4],[83,140,3],[98,141,1],[104,149],[94,157,1],[80,159,2],[76,165,3],[89,170,2],[124,170],[155,169],[158,163],[150,158]],3.32,0x4a3630,1)
+ for(let i=0;i<6;i++){
+  const x=145+i*2.86
+  b(x,.74,91,2.57,.73,1.28,blue)
+  for(let k of [-1,1])o(x+k*.83,.46,91,.46,.46,.42,ink)
+  b(x+.73,1.4,91,.54,1.24,1.14,tones[i%4])
+ }
+ label(town,153,3.87,91,12,1.82,'環島 • SCOOTERS','#165448')
  for(let j=0;j<4;j++){
   let g=group(root,0,0,0);trains.push(g)
   B(g,0,.68,0,6.3,1.31,3.5,red,.16);B(g,0,1.27,0,6.34,.28,3.56,ivory)
@@ -211,10 +230,8 @@ function makeWorld(){
  for(let j=0;j<5;j++)for(let k=0;k<6;k++)b(93+j*2,.56,128+k*1.39,1.79,.92,1.2,k%2?0x508143:0x88a94d,.29)
  for(let k of [-1,1])b(80,4,138+2.7*k,5,7,1.65,blue)
  b(80,8,138,6,2,7,0x476157,.48)
- sun=O(root,117,5,127,4,4,1,0xffb552)
+ sun=O(root,140,5,164,4,4,1,0xffb552)
  dawn=new T.MeshBasicMaterial({color:0xffb658,transparent:true,opacity:.35});sun.material=dawn
- label(town,149,4.1,132,13,2.1,'阿里山 • ALISHAN','#763332')
- for(let k of [-1,1])b(149+k*6,2,132,.29,4,.29,soil)
  for(let i=0;i<6;i++){
   const g=group(root,0,0,0),c=[mint,pink,red,blue,amber,soil][i];scooters.push(g)
   B(g,0,.94,0,2.7,.97,1.09,c,.3);B(g,.9,1.53,0,.51,1.6,1.02,c)
@@ -229,7 +246,7 @@ function makeWorld(){
   b(x,2,80,3.57,3.9,3.4,i%2?jade:blue);b(x,4.16,80,3.82,.42,3.81,soil)
   for(let j=0;j<3;j++)b(x+(j-1)*.92,2.46,81.78,.64,1.35,.2,amber)
  }
- for(let j=0;j<12;j++)b(150+j*.64,.64,97.96,.32,.04,3.95,j%2?ivory:blue)
+
  for(let j=0;j<8;j++)pine(117+j*1.54,135+j%2*1.2,3.1+j%4)
  for(let k=0;k<12;k++){
   const x=70+(k%6)*7.2,z=k<6?79:102
@@ -312,10 +329,10 @@ window.twTick=dt=>{
    if(k==='ali'){const car=trains[i>>1];g.position.copy(car.localToWorld(V(i%2?1.12:-1.42,1.4,0)))}
    if(k==='scoot'){
     const bike=scooters[i];bike.visible=true
-    followPath(bike,circuit,(t*1000+p.bonus)/18500+i*.033,p.lane*1.4+(i%3-1)*.54)
+    followPath(bike,circuit,t/62+i*.009,(i%3-1)*.67)
     bike.children[0].material=mats[[mint,pink,red,blue,amber,soil][p.item]]
     bike.scale.setScalar(p.item===2?1.55:1)
-    g.position.copy(bike.position);g.position.y+=bike.scale.x*1.19
+    g.position.copy(bike.position);g.position.y+=bike.scale.x*1.19;g.rotation.y=bike.rotation.y
    }
    if(k==='lion'){let [u,v]=parade(i*1.45);g.position.set(u,.48,v)}
    if(k==='wish'){const l=floats[i];l.visible=true;l.children[0].material=mats[tones[p.item]];l.position.set(g.position.x+Math.sin(t),3.6+t*1.32,z-t*.43);if(p.message&&show){let m=messages[i];m.hidden=false;if(m.textContent!==wishes[p.message])m.textContent=wishes[p.message];place(m,l.position.x,l.position.y+1.66,l.position.z)}}
@@ -330,22 +347,20 @@ window.twTick=dt=>{
   const small=view.clientWidth<760||view.clientHeight<425
   row.hidden=!on&&(!show||u<0||u>100||vv<0||vv>100||68/zoom>(small?52:128))
   if(row.hidden)continue
-  row.classList.toggle('jpActive',on);row.classList.toggle('twShoot',on&&k==='pop')
+  row.classList.toggle('jpActive',on)
   go.hidden=on;tools.hidden=exit.hidden=!on
   row.style.left=on?'50%':'clamp(80px,'+u+'%,calc(100% - 80px))'
   row.style.top=on?'auto':'clamp(8px,'+vv+'%,calc(100% - 82px))'
+  if(!on&&small&&k==='ali')row.style.top='clamp(10px,'+vv+'%,calc(100% - 132px))'
   row.style.bottom=on?(small?'60px':'14px'):'auto'
   let info=s.players.length+'/'+s.cap
   if(on){
    let t=(now-mine.at)/1000
-   if(k==='pop'){
-    info=(5-mine.shots)+' shots • '+mine.hits.length+' hits'
-    Array.from(tools.firstChild.children).forEach((b,i)=>{b.classList.toggle('burst',mine.hits.includes(i));b.disabled=mine.shots>=5})
-   }else if(k==='sky101'){tools.hidden=t<3||!!mine.glide;info=mine.glide?'Gliding':t<3?'Ascending':'Observation deck'}
+   if(k==='sky101'){tools.hidden=t<3||!!mine.glide;info=mine.glide?'Gliding':t<3?'Ascending':'Observation deck'}
    else if(k==='wish')info=wishes[mine.message]&&mine.message?wishes[mine.message]:privateWish||'Private wish'
    else if(k==='ali')info=route>.74?'Sunrise':route>.48?'Tea terraces':'Forest line'
    else if(k==='lion')info=r.seats.length===1?'Lion dance':'Dragon dance'
-   else if(k==='scoot')info=now-mine.boost<900?'Boost!':'← ↑ →'
+   else if(k==='scoot')info='Island tour · '+Math.max(0,Math.ceil((mine.until-now)/1000))+'s'
    else info='Enjoy!'
   }
   const title=s.title+' · '+info
@@ -424,6 +439,6 @@ window.twPose=a=>{
  if(id==='temple'){g.position.y=Math.abs(Math.sin(t*4))*1.31;g.rotation.x=t*4;a.body.rotation.x=.39*Math.abs(Math.sin(t*3))}
  if(['cutlet','pearl','tofu'].includes(id)){g.position.y=.43*Math.sin(t*7);a.arms[0].rotation.x=-1.32;if(id==='tofu')a.body.rotation.z=.24*Math.sin(t*13)}
  if(id==='lion')a.arms[0].rotation.x=a.arms[1].rotation.x=-2.46
- if(id==='scoot')a.arms[0].rotation.x=a.arms[1].rotation.x=-1.3
+ if(id==='scoot'){a.arms[0].rotation.x=a.arms[1].rotation.x=-1.3;a.body.rotation.y=g.rotation.y=scooters[p.slot].rotation.y+Math.PI/2}
 }
 }

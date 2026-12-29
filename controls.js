@@ -15,7 +15,8 @@ function move(draw=true){
  let w=68/zoom,h=w/aspect;
  const {left,right,top,bottom}=mapBounds
  cx=Math.max(left+w/2,Math.min(right-w/2,cx))
- cy=Math.max(bottom+h/2,Math.min(top-h/2,cy))
+ const south=bottom-27*Math.min(1,Math.max(0,(cx-52)/17))
+ cy=Math.max(south+h/2,Math.min(top-h/2,cy))
  window.loadZones?.(cx,w)
  Object.assign(camera,{left:cx-w/2,right:cx+w/2,top:cy+h/2,bottom:cy-h/2});
  camera.updateProjectionMatrix();refreshSigns();prevLabel=-200;
@@ -34,7 +35,10 @@ function fit(){stopCamera();zoom=minimumZoom();move()}
 function layout(){
  let available=innerHeight-(document.body.classList.contains('mobileWorld')?55:0)-$('arcade').offsetHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
  let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
- view.style.height=Math.max(170,h)+'px';h=view.clientHeight;aspect=w/h;
+ view.style.height=Math.max(170,h)+'px';h=view.clientHeight;
+ const atForestEnd=cx>=69&&!tracking&&cy-34/(zoom*aspect)<=-113.7
+ aspect=w/h;
+ if(atForestEnd)cy=-113.8+34/(zoom*aspect)
  let ratio=Math.min(window.detailRatio||1.55,1900/w,1100/h);renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
  if(!world.style.width){world.style.width=world.style.height='100%';zoom=Math.max(1,68/(35*aspect))}
  if(typeof window.reframeJapan==='function')window.reframeJapan()

@@ -1,5 +1,5 @@
 const B=(...args)=>box(scene,...args),obs=[],greenery=0x777c65,wine=0x812b3d;
-camera.far=220;camera.position.set(0,91,120);camera.lookAt(0,1,0);Object.assign(camera,{left:-34,right:34,top:16,bottom:-18});camera.updateProjectionMatrix();camera.updateMatrixWorld();
+camera.far=300;camera.position.set(0,136,180);camera.lookAt(0,1,0);Object.assign(camera,{left:-34,right:34,top:16,bottom:-18});camera.updateProjectionMatrix();camera.updateMatrixWorld();
 function project(x,y,z){let p=new T.Vector3(x,y,z).project(camera);return [(p.x+1)*50,(1-p.y)*50]}
 function place(node,x,y,z){let [u,v]=project(x,y,z);node.style.left=u+'%';node.style.top=v+'%'}
 function solid(x,z,w,d){obs.push([x,z,w/2,d/2])}

@@ -18,4 +18,4 @@ tag = "v1"
 new_sqlite_classes = ["Updates"]
 
 [vars]
-TAIWAN_RELEASE = "private"
+TAIWAN_RELEASE = "members"

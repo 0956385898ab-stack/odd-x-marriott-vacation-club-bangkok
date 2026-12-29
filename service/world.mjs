@@ -28,6 +28,8 @@ export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
  prepareTW(w)
+ for(const [uid,m] of Object.entries(w.moves))if(m?.ride==='pop'){w.moves[uid]={x:90,z:100,jump:true,stamp:now};changed=true}
+ if(w.rooms.pop){for(const p of w.rooms.pop.seats)w.moves[p.uid]={x:90,z:100,jump:true,stamp:now};delete w.rooms.pop;changed=true}
  w.forms??={};w.fortunes??={};w.japanWins??={}
  for(const [uid,f] of Object.entries(w.forms))if(f.end<=now)delete w.forms[uid]
  for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
@@ -48,6 +50,7 @@ export async function world(self,input){
  r.awarded=true;changed=true
  }
  if(r.end&&now>=r.end){
+ if(id==='ali')for(const p of r.seats)if(r.end-p.at>=45000)finishTW(w,r,p)
  
  if(id==='ufo')for(let p of [...r.seats])if(p.transfer&&(w.rooms.space?.seats.length||0)<caps.space){remove(w,p.uid);add(w,p.uid,'space');let room=w.rooms.space;if(!room.start)room.start=now}
  for(const p of [...r.seats])if(id!=='mystery'||p.uid===r.owner){remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now}}
@@ -68,7 +71,7 @@ export async function world(self,input){
   requireOK(twOK&&(d.item===-1||w.tw.bag[me]?.includes(d.item)))
   if(d.item===-1)delete w.tw.gear[me];else w.tw.gear[me]=d.item
  }else if(action==='move'||action==='jump'){
- requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=142))
+ requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
  if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
@@ -153,6 +156,6 @@ export async function world(self,input){
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
- const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(({prize,...seat})=>seat)}))
- return {now,rooms,tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
+ return {now,rooms,tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {world} from './world.mjs'
 import {sites} from './taiwan.mjs'
 
-test('Taiwan private gate, consent, shared rides, five shots, equipment and privacy',async t=>{
+test('Taiwan private gate, consent, shared rides, scenic tour, equipment and privacy',async t=>{
  let data,now=Date.now()
  t.mock.method(Date,'now',()=>now)
  const self={env:{},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(data),put:(_,v)=>{data=structuredClone(v)},setAlarm:()=>{}}}}
@@ -18,20 +18,19 @@ test('Taiwan private gate, consent, shared rides, five shots, equipment and priv
   assert.ok((await req(uid,'','twWear',{item:0})).error)
  }
  assert.ok((await req(alex,'','twWear',{item:1})).error)
- assert.equal((await req(alex,'pop')).rooms[0].seats[0].prize,undefined)
- assert.ok((await req(alex,'ali')).error)
+ assert.ok((await req(alex,'pop')).error)
+ await req(alex,'ali')
+ assert.ok((await req(alex,'scoot')).error)
  assert.equal((await snap(other)).rooms.length,0)
- for(let i=0;i<5;i++){
-  const d={item:i,shot:i}
-  assert.ok(!(await req(alex,'pop','interact',d)).error)
-  assert.ok((await req(alex,'pop','interact',d)).error)
- }
- await tick(650);await tick(650)
+ await tick(48000)
  const bag=(await snap(alex)).tw.bag
  assert.equal(bag.length,1)
  assert.equal((await req(alex,'','twWear',{item:bag[0]})).tw.gear[alex],bag[0])
  // Opt in to a separate in-memory test world only. No deployment binding is modified.
  self.env.TAIWAN_RELEASE='members'
+ assert.equal(Object.keys((await snap('')).tw.sites).length,9)
+ assert.ok((await req('','scoot')).error)
+ assert.ok(!(await req(other,'','jump',{x:120,z:175})).error)
  for(let id of Object.keys(sites)){
   const d={item:0,message:0,text:'private text'}
   const one=await req(alex,id,'play',d)
