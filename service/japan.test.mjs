@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {world} from './world.mjs'
+
+test('Little Japan • isolation, departure, server clock, daily draws and retry-safe awards',async t=>{
+ let data,now=Date.parse('2026-12-28T16:58:00Z')
+ t.mock.method(Date,'now',()=>now)
+ const awards=new Set()
+ const self={ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(data),put:(_,v)=>{data=structuredClone(v)},setAlarm:()=>{}}},env:{DB:{prepare:()=>({bind:(key)=>({run:()=>awards.add(key)})})}}}
+ const play=(me,id,action='play',d={})=>world(self,{me,id,action,d}).then(r=>{if(r.error)throw Error(r.error);return r})
+ const step=async ms=>{now+=ms;await world(self,null)}
+ await assert.rejects(play('', 'onsen'))
+ await play('p1','onsen','play',{uid:'p2'})
+ assert.equal(data.rooms.onsen.seats[0].uid,'p1')
+ await assert.rejects(play('p2','onsen','leave'))
+ await assert.rejects(play('p1','sushi'))
+ await play('p1','onsen','leave')
+
+ for(let i=0;i<3;i++)await play('p'+(i+1),'ramen','play',{item:i})
+ await step(7800)
+ assert.deepEqual(Object.values(data.forms).map(v=>v.flavour),[0,1,2])
+ await step(29999)
+ assert.equal(data.forms.p1.end,now+1)
+ await step(1)
+ assert.deepEqual(data.forms,{})
+ await play('p1','fortune');await step(5200)
+ const first=data.fortunes.p1
+ await play('p1','fortune');await step(5200)
+ assert.deepEqual(data.fortunes.p1,first)
+ await step(74000)
+ await play('p1','fortune');await step(5200)
+ assert.notEqual(data.fortunes.p1.day,first.day)
+ await play('p2','capsule')
+ const before=structuredClone(data)
+ await step(5300)
+ data=before
+ await step(0)
+ assert.equal(awards.size,1)
+ assert.ok([...awards][0].startsWith('p2_'))
+ await assert.rejects(play('p2','capsule'))
+ await play('p1','bullet');await play('p3','bullet')
+ await step(7000)
+ await assert.rejects(play('p2','bullet'))
+ await step(38000)
+ assert.equal(data.rooms.bullet,undefined)
+})

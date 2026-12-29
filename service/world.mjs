@@ -1,4 +1,5 @@
-const caps={dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
+const caps={...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
 const durations={dino:90000,mystery:6100,mega:35000,spiral:13000,racer:13000,raft:13000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
@@ -16,6 +17,7 @@ function remove(w,user){
  let r=find(w,user);if(!r)return
  if(r.id==='mystery'&&r.owner===user)delete r.owner
  r.seats=r.seats.filter(p=>p.uid!==user)
+ if(r.id==='dohyo'&&!r.winner){r.score=0;r.bell=0;r.end=0}
  if(!r.seats.length)delete w.rooms[r.id]
 }
 function signal(self,kind,users){
@@ -24,8 +26,14 @@ function signal(self,kind,users){
 export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
+ w.forms??={};w.fortunes??={};w.japanWins??={}
+ for(const [uid,f] of Object.entries(w.forms))if(f.end<=now)delete w.forms[uid]
  for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
  for(let [id,r] of Object.entries(w.rooms)){
+ if(Object.hasOwn(japan,id))for(const p of [...r.seats])if(p.until&&now>=p.until){
+  await completeJapan(self,w,r,p,now)
+  remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now};changed=true
+ }
  if(id==='mystery'&&r.start&&!r.awarded&&now>=r.start+4800){
  if(r.seats.some(p=>p.uid===r.owner)){
  let uid=r.owner,pick=r.pick
@@ -59,7 +67,21 @@ export async function world(self,input){
  w.invites=w.invites.filter(i=>i!==inv)
  }else{
  requireOK(typeof id==='string'&&Object.hasOwn(caps,id))
- if(action==='play'){
+ if(Object.hasOwn(japan,id)){
+  if(action==='play'){
+   requireOK(!r,'Leave your current ride first.')
+   if(id==='ramen')requireOK([0,1,2].includes(d.item)&&!w.forms[me],'Finish the current transformation first.')
+   if(id==='capsule')requireOK(!(w.japanWins[me]?.at+8000>now),'Please wait a few seconds before another turn.')
+   if(id==='bullet')requireOK(!(w.rooms[id]?.depart<=now+1800),'Train departing. Please wait for the next trip.')
+   add(w,me,id)
+   const room=w.rooms[id];room.start||=now
+   arriveJapan(w,room,room.seats.find(s=>s.uid===me),d,now)
+  }else{
+   requireOK(r?.id===id)
+   if(action==='leave'){remove(w,me);w.moves[me]={exit:true,ride:id,stamp:now}}
+   else{requireOK(action==='interact');japanAction(w,r,r.seats.find(p=>p.uid===me),d,now)}
+  }
+ }else if(action==='play'){
  let preferred
  if(Number.isInteger(d.slot)){requireOK(d.slot>=0&&d.slot<caps[id]);preferred=d.slot;const taken=i=>w.rooms[id]?.seats.some(p=>p.slot===i&&p.uid!==me);if(taken(preferred)&&id==='boat')preferred^=1;requireOK(!taken(preferred),'That seat is occupied. Try another vehicle.')}
  if(r?.id===id&&preferred!=null)r.seats.find(p=>p.uid===me).slot=preferred
@@ -105,11 +127,11 @@ export async function world(self,input){
  if(changed||action==='pulse'||!input){
  await storage.put('arena',w)
  const timers=[...Object.values(w.seen).map(t=>t+90050)]
- for(let r of Object.values(w.rooms)){if(r.end)timers.push(r.end);if(r.id==='mystery'&&r.start&&!r.awarded)timers.push(r.start+4800)}
+ for(let r of Object.values(w.rooms)){for(const p of r.seats)if(p.until)timers.push(p.until);if(r.end)timers.push(r.end);if(r.id==='mystery'&&r.start&&!r.awarded)timers.push(r.start+4800)}
  if(timers.length)await storage.setAlarm(Math.max(now+50,Math.min(...timers)))
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).map(({pick,...r})=>r)
- return {now,rooms,moves:w.moves,invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:w.moves,invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

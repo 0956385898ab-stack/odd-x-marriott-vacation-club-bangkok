@@ -93,7 +93,7 @@ function makeAttraction(s,base){
  ringAt(0,1.7,0,3.55,.08,cream).rotation.x=1.57
  if(id==='bounce')for(let k of [-1,1])disk(k*4.8,1.63,-3,1.4,2.54,berry)
  }else if(id==='space'){buildGalaxy(s,root,fixed);root.scale.x=fixed.scale.x=1.48}else buildAdventure(s,root,fixed)
- const labelZ=id==='mega'?z+22:id==='space'?z+15:id==='run'?z+15:id==='fans'?z+10:id==='disco'?z+6:z+d*.73
+ const labelZ=id==='cake'?z-4:id==='ufo'?z+10:id==='mega'?z+22:id==='space'?z+15:id==='run'?z+15:id==='fans'?z+10:id==='disco'?z+6:z+d*.73
  sign(s.title,x,labelZ,.45,()=>directRide(id))
  let node=signs.at(-1).node;node.dataset.play=id;node.classList.add('playSign')
  s.label=node

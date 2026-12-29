@@ -1,203 +1,257 @@
-// South bank: Tokyo promenade, Shiba plaza and the shopping streets.
+// The original south bank, reached by the office bridge.
+const jpSites={
+ ramen:['Magical Ramen Shop','ORDER RAMEN!',-35,91,5],
+ fortune:['Lucky Shrine','DRAW YOUR FORTUNE',0,91,3],
+ onsen:['Japanese Onsen','SOAK & RELAX',35,91,6],
+ sushi:['Sushi Express','LET’S EAT SUSHI!',-35,111,5],
+ picnic:['Sakura Garden','RELAX UNDER THE SAKURA',0,111,6],
+ taiko:['Taiko Festival','LET’S PLAY TAIKO!',35,111,4],
+ capsule:['Gachapon Station','TURN & SURPRISE!',-35,131,3],
+ bullet:['Shinkansen Express','BOARD SHINKANSEN!',0,131,8],
+ dohyo:['Sumo Championship','JOIN SUMO!',35,131,2]
+}
 {
- const vermilion=0xe84621,porcelain=0xfff2d7,slate=0x354154,stone=0xcac1b1
- const rod=(a,b,w,c)=>beam(staticPark,V(...a),V(...b),w,c)
- const sides=[-1,1]
  crossing(13.5,46.5,true,13.5,0xb62a20)
- sign('Tokyo ↓',13.5,34,1,()=>switchTo(12))
+ sign('Little Japan ↓',13.5,34,1,()=>switchTo(12))
  sign('Office ↑',13.5,60,.6,()=>switchTo(0))
- tile(13.5,.036,69,6,.12,18,stone)
- for(let z=61;z<77;z+=2)tile(13.5,.12,z,5.6,.09,1.9,0xe5d5b7)
- tile(7,.123,101.6,18,.06,4,0xe6c8a0)
- tile(0,.124,107,4,.07,12,0xe6c8a0)
- for(let k of sides){
-  tile(k*2.26,.158,107,.19,.08,12,wood)
-  for(let z of [101,105,109]){
-   tile(k*2.26,1.12,z,.16,2.17,.16,0xbb3825)
-   lantern(k*2.26,2.23,z)
+ tile(13.5,.036,69,5.6,.12,18,0xd5b68c)
+ for(const [id,[,,x,z]] of Object.entries(jpSites)){
+  if(id!=='bullet')solid(x,z-3,22,10)
+ }
+ // Leave the avenues, paths and the bridge open.
+}
+const japanScene=group(scene,0,0,0),jpAnim=[],jpPlates=[],jpRail=[],jpDrums=[]
+let jpBuilt=false,jpNight=false,jpClock=0,jpTrain,jpStorm=0
+function buildJapan(){
+ if(jpBuilt)return
+ jpBuilt=true
+ const stone=group(japanScene,0,0,0),B=(...args)=>box(stone,...args)
+ const scarlet=0xb73528,navy=0x243650,cedar=0x87472e,rice=0xffefce,lime=0x78a264,clay=0xc56840
+ const matLight=new T.MeshBasicMaterial({color:0xffbe67})
+ const lamp=(x,y,z)=>{B(x,y,z,.76,1.12,.76,scarlet,.22).material=matLight;for(let k of [-1,1])B(x,y+k*.55,z,.66,.12,.66,ink)}
+ const panel=(x,y,z,w,h,t,bg='#882922')=>neon(stone,x,y,z,w,h,[t],bg,'#fff2c4')
+ const line=(a,b,w,c)=>beam(stone,V(...a),V(...b),w,c)
+ function disk(g,x,y,z,r,h,c,n=24,top=r){
+  const key='jp'+[r,h,n,top],m=new T.Mesh(geo[key]??=new T.CylinderGeometry(top,r,h,n),mats[c]??=new T.MeshStandardMaterial({color:c}))
+  g.add(m);m.position.set(x,y,z);return m
+ }
+ const D=(...args)=>disk(stone,...args)
+ B(0,-.6,109.5,116,1.18,69,0x90a678)
+ for(let k of [-1,1]){
+  B(k*60,-.25,109.5,4,.33,69,0x407e8c)
+  B(k*64,-.44,109.5,4,.85,69,0x547756)
+  B(k*17.5,.04,109,7,.12,68,0xe2c695)
+  for(let i=0;i<28;i++)B(60*k+Math.sin(i),.03,76+i*2.41,1.36,.06,.16,0x97cdc1)
+ }
+ for(let z of [78,98,118,138]){
+  B(0,.07,z,110,.11,5.2,0xd7bea3)
+  for(let x=-54;x<=54;x+=2)B(x,.135,z,1.93,.035,4.6,0xe7cfaa,0)
+  for(let x of [-50,-14,14,50]){B(x,1.64,z-2,.15,3.2,.15,ink);lamp(x,3.47,z-2);B(x,4.09,z-2,1.02,.17,1.02,navy)}
+ }
+ function sakura(x,z,h=5){
+  B(x,h*.46,z,.6,h,.6,cedar)
+  for(let j=0;j<9;j++){
+   const u=x+2.15*Math.cos(j*2.4),v=z+1.85*Math.sin(j*2.4),y=h+Math.sin(j*4)
+   line([x,h*.52,z],[u,y,v],.24,cedar)
+   B(u,y,v,2.86,1.98,2.71,[0xffafbf,0xec829b,0xffd7d5][j%3],.5)
+   B(u,.21,v,.35,.046,.24,0xffbed0)
+  }
+  B(x,h+1.74,z,3.83,2.1,3.6,0xffb9ca,.46)
+ }
+ for(let k of [-1,1]){
+  for(let z of [86,106,126])sakura(48*k,z)
+  for(let z of [85,106,129])sakura(13*k,z,4)
+ }
+ function roof(x,y,z,w){
+  for(let j=0;j<5;j++)B(x,y+j*.43,z,w-j*1.2,.5,7-j*1.28,j===0?cedar:navy)
+  for(let k of [-1,1])for(let j=0;j<3;j++)B(x+k*(w/2+j*.44-.7),y+.39+j*.19,z,1.2,.4,6.8,navy)
+ }
+ function building(x,z,title,color){
+  B(x,.28,z,21,.47,8,cedar)
+  B(x,2.9,z-2.85,20,5.7,1,wood)
+  for(let j=-4;j<=4;j++){
+   B(x+j*2.15,3,z-2.2,1.9,4.4,.19,rice).material=matLight
+   for(let h of [2,3,4])B(x+j*2.15,h,z-2,2.1,.1,.18,cedar)
+   B(x+j*2.15,5,z+3,2.08,1.7,.24,color)
+  }
+  for(let k of [-1,1]){B(x+9.67*k,3,z+2,.55,6,.55,cedar);lamp(x+8.6*k,4,z+3.4)}
+  roof(x,6,z,21)
+  if(x!==0)panel(x,6.6,z+3.73,10,2,title,color===navy?'#253450':'#9d2926')
+ }
+ // Snow line and foothills.
+ for(let j=0;j<11;j++)D(-25,j*1.13+.51,68,10.8-j*.84,1.3,j>6?rice:0x5579a1,12,10-j*.84)
+ for(let j=0;j<10;j++)B(-36+j*2.5,1.3,80,3,2+Math.sin(j),3,0x456d54,.6)
+ // Entrance and the twin torii.
+ function torii(x,z,w,y){
+  for(let k of [-1,1]){
+   B(x+k*w*.38,y/2,z,.68,y,.68,scarlet)
+   B(x+k*w*.38,.69,z,.92,1.35,.92,ink)
+   lamp(x+k*w*.3,y-1.83,z)
+  }
+  B(x,y-1,z,w,.45,.54,scarlet);B(x,y,z,w+1,.59,.81,scarlet);B(x,y+.4,z,w+1.7,.36,1,ink)
+ }
+ torii(15,80,15,5.7);panel(16,5.35,81.6,11.4,1.69,'Welcome to Japan')
+ B(23,5.65,80,.13,11.3,.13,ink)
+ const flag=group(japanScene,23,9.4,80)
+ for(let j=0;j<21;j++){
+  const u=j/21,m=group(flag,j*.25,0,0)
+  box(m,0,0,0,.265,3.5,.05,0xffffff,0)
+  if(Math.abs(j-10)<=4)box(m,0,0,.04,.26,2.09*Math.sqrt(1-((j-10)/4.25)**2),.05,0xbc002d,0)
+  jpAnim.push(t=>{m.position.z=.43*u*Math.sin(7*u-t*3);m.position.y=.23*u*Math.cos(7*u-t*3)})
+ }
+ building(-35,86,'魔法らーめん',scarlet);building(-35,106,'回転寿司',navy)
+ building(-35,126,'ガチャポン',navy)
+ function bowl(g,x,y,z,s){
+  disk(g,x,y,z,s*.61,s*.77,rice,18,s)
+  disk(g,x,y+s*.28,z,s,.14,scarlet)
+  disk(g,x,y+s*.41,z,s*.91,.085,0xdf983c)
+  for(let k of [-1,1]){disk(g,x+k*s*.36,y+s*.5,z,s*.24,.115,cream);disk(g,x+k*s*.36,y+s*.57,z,s*.12,.112,gold)}
+  box(g,x,y+s*.72,z-s*.52,s*.6,s*.81,.14,green).rotation.z=.35
+ }
+ bowl(stone,-35,9.68,86,3.65)
+ for(let k of [-1,1])line([-34+k*.6,11,86],[-31+k*.65,15,86],.2,wood)
+ function steam(x,y,z,n){
+  for(let i=0;i<n;i++){
+   const mist=box(japanScene,0,0,0,.53,.58,.51,rice,.21)
+   jpAnim.push(t=>{let f=(i/n+t*.41)%1;mist.position.set(x+Math.sin(i*4)*n*.28+Math.sin(t+i)*.52,y+f*3,z+Math.cos(i));mist.scale.setScalar(.12+Math.sin(f*Math.PI)*.92)})
   }
  }
- // Narrow streams outside the two shopping lanes.
- tile(0,-.56,86.25,116,1.08,22.5,stone)
- tile(0,.091,95,115,.1,5.8,slate)
- for(let x=-56;x<57;x+=4)tile(x,.16,95,1.8,.03,.1,cream)
- for(let k of sides){
-  tile(60.5*k,-.45,109.25,5,.76,68.5,0x437a82)
-  tile(58*k,.02,109.25,.45,.5,68.5,0xa88762)
-  tile(66*k,-.24,109.25,6,.47,68.5,0x768b62)
-  for(let j=0;j<20;j++){
-   const z=77+j*3.38
-   tile(k*(60.5+.9*Math.sin(j*4)),0,z,1.47,.04,.14,0x88bbb5)
-   if(j%2===0)tree(k*65,z,3+j%3)
-   if(j%3===1)tile(k*58,.6,z,.65,1.52,.67,wood)
-  }
-  tile(k*35,.145,117,5.4,.06,44,slate)
-  for(let z=98;z<141;z+=4)tile(35*k,.19,z,.1,.03,1.75,cream)
-  for(let s of sides)tile(k*35+s*2.7,.18,117,.2,.08,44,porcelain)
-  for(let z of [95,126.5])for(let j=-3;j<=3;j++)tile(35*k+j*.68,.23,z,.38,.035,4.3,porcelain)
+ steam(-35,11.2,86,6)
+ B(-35,1,92,20,1.9,1.6,wood)
+ for(let j=-2;j<=2;j++){D(-35+j*3.6,.78,90,.76,1.56,scarlet);bowl(stone,-35+j*3.6,2.18,92,.51)}
+ B(-35,1,112,21,1.6,3,cedar);B(-35,1.85,112,21.4,.19,2.96,ink)
+ const toppings=[0xff9352,0xdc324a,0xffcc40,0xff9676,green,0x98ce3a,0x7fa466]
+ for(let i=0;i<14;i++){
+  let tray=group(japanScene,0,2.12,0)
+  disk(tray,0,0,0,.79,.19,toppings[(i+3)%7])
+  box(tray,0,.25,0,1,.38,.61,rice,.16);box(tray,0,.51,0,1.22,.23,.71,toppings[i%7])
+  jpPlates.push(tray)
+  jpAnim.push(t=>{let f=(t*.06+i/14)%1;tray.position.x=-35+9.6*(1-4*Math.abs(f-.5));tray.position.z=112+(f>.5?-.81:.81)})
  }
- // Bridge gateway with a rippling Japanese flag.
- tile(13.5,.065,84,6.2,.12,16,0xe6c8a0)
- for(let k of sides){
-  let x=13.5+k*7.8
-  solid(x,90,.85,.85)
-  tile(x,3.15,90,.79,6.3,.81,0xc03924)
-  tile(x,.66,90,1.16,1.31,1.16,ink)
-  tile(x,5.81,90,1.14,.27,1.17,gold)
-  lantern(x-k*.97,3.68,90)
-  for(let j=0;j<3;j++)tile(13.5+k*(8.4+j*.59),6.74+j*.18,90,.8,.43,1.69,ink)
+ // Shrine, hot springs, picnic lawn.
+ for(let j=0;j<4;j++)B(0,.19+j*.29,87,18-j, .45,10-j,0xa4a097)
+ building(0,85,'開運神社',scarlet);torii(0,90,16,4.6);roof(0,8,84,11);panel(0,7.6,89,8,2,'開運神社')
+ for(let k of [-1,1]){B(k*9,1.24,91,1.2,2.5,1.2,stoneColor());lamp(k*9,2.83,91);B(k*9,3.6,91,2,.42,2,navy)}
+ function stoneColor(){return 0x898680}
+ D(35,.06,89,8,.21,0x57b9bf,30)
+ for(let i=0;i<23;i++){
+  let a=i*tau/23
+  B(35+9*Math.sin(a),.47,89+6*Math.cos(a),2.7,1.52+.6*Math.sin(5*a),2.2,0x899092,.47)
  }
- tile(13.5,6.26,90,19.3,.56,1.28,vermilion)
- tile(13.5,6.69,90,17.7,.42,1.68,ink)
- tile(13.5,4.81,90,18,.4,.65,vermilion)
- neon(staticPark,13.5,5.54,90.88,14.85,2.25,['Welcome to Japan'],'#981c24','#fff0ca')
- tile(21.3,8,90,.14,8,.14,ink)
- tile(21.3,12.1,90,.36,.36,.36,gold)
- const cv=document.createElement('canvas');cv.width=384;cv.height=256
- const pen=cv.getContext('2d');pen.fillStyle='white';pen.fillRect(0,0,384,256)
- pen.fillStyle='#bc002d';pen.beginPath();pen.arc(192,128,76.8,0,tau);pen.fill()
- const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
- const flag=new T.Mesh(new T.PlaneGeometry(5.7,3.8,24,5),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
- flag.position.set(24.15,9.86,90);flag.rotation.x=-.32;scene.add(flag)
- const motionPref=matchMedia("(prefers-reduced-motion: reduce)")
- const pos=flag.geometry.attributes.position,base=pos.array.slice()
- ticks.push(t=>{
-  const phase=motionPref.matches?0:t*3.6
-  for(let i=0;i<pos.count;i++){
-   const x=base[i*3],y=base[i*3+1],u=x/5.7+.5,v=7*u-phase+y*.17
-   pos.setXYZ(i,x,y+u*(.26*Math.sin(v)-.19),u*.58*Math.sin(v+.8))
-  }
-  pos.needsUpdate=true
+ B(35,.36,89,17,.36,11,0x77d2cb,.17);steam(35,1.6,89,20)
+ for(let i=0;i<5;i++){B(33+i,2,82,1.4,4.6,3,0x68675d);B(33+i,2.2,83.7,.96,4.2,.63,0x9ae8dc)}
+ roof(43,4,84,6);B(43,2,84,6,4,5,cedar);panel(43,3,86.8,4,2,'ゆ ♨')
+ sakura(-7,105,7);sakura(6,105,6)
+ D(0,.13,105,5.5,.31,0x439dba)
+ for(let j=-6;j<=6;j++){let y=1.5-j*j*.033;B(j,y,105,.98,.3,3,wood);for(let k of [-1,1])B(j,y+.67,105+1.4*k,1.08,.23,.21,scarlet)}
+ for(let j=-2;j<=2;j++)B(j*3,.23,111,2.96,.13,5,j%2?rice:0xe88272)
+ for(let k of [-1,1]){B(k*9,.6,111,3,.4,1,wood);B(k*9,1,110.5,3,1,.22,cedar)}
+ // Drums, championship ring, capsules.
+ B(35,.47,109,22,.93,10,cedar);roof(35,6,104,22)
+ for(let k of [-1,1])B(35+k*10,3,104,.6,6,.6,scarlet)
+ for(let j=-5;j<=5;j++)lamp(35+j*1.82,4.93,106)
+ panel(35,7,108,11,2,'太鼓祭り')
+ for(let j=0;j<4;j++){
+  let g=group(japanScene,35+(j-1.5)*4,2.2,111);jpDrums.push(g)
+  disk(g,0,0,0,1.44,1.97,scarlet);disk(g,0,1,0,1.49,.18,rice)
+  for(let l=0;l<12;l++)box(g,1.39*Math.cos(l*tau/12),1.1,1.39*Math.sin(l*tau/12),.14,.13,.14,ink)
+ }
+ D(35,.27,129,9,.58,cedar,40);D(35,.61,129,8,.17,cream,40);D(35,.74,129,7.53,.15,0xe1b471,40)
+ for(let k of [-1,1]){for(let j=0;j<3;j++)B(35+k*(9+j),1+j*.55,129,1,1+j,11,navy);panel(35+k*9,4,126,2,5,'勝','#9b2924')}
+ for(let i=0;i<5;i++){
+  let x=-43+i*4
+  B(x,2,129,3.6,4,2,toppings[i]);B(x,2.8,130,3.2,2,.16,navy)
+  for(let j=-1;j<=1;j++)D(x+j,2.6+.52*Math.cos(j+i),130.1,.47,.83,toppings[(j+i+4)%7],8)
+  B(x,1.18,130.21,1.45,.38,.47,rice);B(x,.46,130,1.88,.51,.25,ink)
+ }
+ panel(0,5,129,16,2.5,'新幹線 • EXPRESS','#20355b')
+ for(let k of [-1,1])B(k*7,2.5,129,.35,5,.36,navy)
+ B(0,.35,133,25,.61,7,0x9da4aa)
+ const track=new T.CatmullRomCurve3([[0,136],[39,136],[50,134],[54,126],[54,89],[51,81],[42,79],[0,79],[-42,79],[-51,81],[-54,89],[-54,126],[-50,134],[-39,136]].map(([x,z])=>V(x,0,z)),true)
+ for(let j=0;j<240;j++){
+  const a=track.getPointAt(j/240),b=track.getPointAt((j+1)/240),d=b.clone().sub(a).normalize()
+  const y=a.z<83?4.8:Math.max(.47,4.8-Math.max(0,a.z-83)*.14)
+  B(a.x,y,a.z,1.61,.31,3.52,ink,0).rotation.y=Math.atan2(-d.z,d.x)
+  if(j%5===0&&y>1&&Math.abs(a.x-13.5)>3)B(a.x,y/2,a.z,.58,y,.76,navy)
+  for(let k of [-1,1])B(a.x+k*d.z,y+.2,a.z-k*d.x,1.61,.14,.14,0xb2b9bb,0).rotation.y=Math.atan2(-d.z,d.x)
+ }
+ for(let j=0;j<4;j++){
+  const g=group(japanScene,0,0,0);jpRail.push(g)
+  box(g,0,.73,0,6.48,1.19,3.24,0xf4fbfc,.34)
+  box(g,0,.61,1.62,6.42,.3,.07,0x1c5797)
+  box(g,0,1.82,-1.36,6.4,1.84,.4,0xd3ebf4)
+  for(let k of [-1,1])box(g,k*1.55,1.9,-1.16,2.5,1.25,.08,navy).material=matLight
+  if(!j)for(let i=0;i<6;i++)box(g,3.5+i*.57,1.21-i*.122,0,.87,2.1-i*.28,3.2-.32*i,i===1?navy:0xf7ffff,.24)
+ }
+ jpTrain=f=>jpRail.forEach((g,i)=>{
+  const u=(1+f+(1.5-i)*6.68/track.getLength())%1,p=track.getPointAt(u),v=track.getTangentAt(u)
+  g.position.set(p.x,Math.max(.47,4.8-Math.max(0,p.z-83)*.14)+.28,p.z);g.rotation.y=Math.atan2(-v.z,v.x)
  })
- // Lantern alley and tea stalls on the approach.
- for(const [x,label,c] of [[-49,'焼鳥',0xae3227],[-40,'おでん',0x2a5262],[-27,'たこ焼き',0xac4323],[-17,'たい焼き',0xbc762f],[-7,'団子',0x4c7159],[33,'お茶',0x3c6757],[43,'天ぷら',0x283b53],[52,'そば',0x992f25]]){
-  solid(x,85,7,4)
-  tile(x,.97,85,7,1.94,4,wood)
-  tile(x,2,85,7.55,.21,4.5,ink)
-  for(let k of sides){tile(x+k*3.21,3,85,.26,3.66,.26,ink);lantern(x+2.91*k,3.19,86.98)}
-  for(let j=-3;j<=3;j++)tile(x+j,4.43,85,1,.39,5.1,j%2?c:cream)
-  for(let j=-2;j<=2;j++)tile(x+j,2.22,86.28,.81,.25,.74,j%2?gold:cream)
-  neon(staticPark,x,4.14,87.7,4.64,1.53,[label],'#462b27','#ffdf9e')
- }
- for(let x of [-14,19])solid(x,x<0?65:71,x<0?21:6.5,x<0?9:4.4)
- const dz=22.5
- function town(tile,solid,neon,rod,lantern,plant){
- tile(0,-.6,98,116,1.18,46,stone)
- tile(0,.01,96,115,.1,43,stone)
- for(let j=0;j<57;j++)tile(-56+j*2,.06,96,1.94,.06,39,0xd9cfc1,0)
- tile(0,.093,104,115,.085,6.2,slate)
- for(let x=-56;x<57;x+=4)if(Math.abs(x)>4)tile(x,.15,104,2,.03,.13,porcelain,0)
- for(let k of sides){
-  tile(0,.17,104+k*3.12,115,.18,.22,porcelain)
-  tile(k*57,.045,96,.7,.25,40,slate)
-  for(let j=-3;j<=3;j++)tile(j*.72,.16,104+k*1.46,.43,.04,2.67,porcelain,0)
- }
- function sakura(x,z,h){
-  solid(x,z,1.1,1.1)
-  tile(x,.27,z,2.2,.47,2.2,0x82604c)
-  tile(x,.53,z,2,.13,2,green)
-  tile(x,h*.49,z,.48,h,.48,0x633f37)
-  for(let j=0;j<7;j++){
-   let a=j*2.4,r=j===6?0:1.41,u=x+r*Math.cos(a),v=z+r*Math.sin(a),y=h+(j===6?1.48:.49*Math.sin(j*4))
-   rod([x,h*.52,z],[u,y,v],.21,0x714936)
-   tile(u,y,v,2.17,1.56,2.04,[0xffb2be,0xef839d,0xffd3ce][j%3],.42)
-   tile(x+2.1*Math.cos(a),.158,z+2*Math.sin(a),.22,.045,.15,0xffbcca)
+ const petals=[]
+ for(let i=0;i<100;i++)petals.push(box(japanScene,0,0,0,.32,.14,.22,i%2?0xff87b5:0xffdfef))
+ jpAnim.push(t=>{
+  const storm=nowLive()<jpStorm
+  petals.forEach((p,i)=>{
+   p.visible=i<(storm?(quality==='Low'?40:100):14)
+   if(!p.visible)return
+   const f=(i*.341+t*.24)%1
+   p.position.set(-12+(i*7.24+f*(storm?16:5))%24,9*(1-f),104+i%10);p.rotation.z=7*f+i
+  })
+  matLight.color.setHex(jpNight?0xffb13b:0xffdf9e)
+ })
+
+ // Shop signs, eaves and approach lanterns
+ for(let [x,z] of [[-35,86],[-35,106],[-35,126],[0,85],[35,104]]){
+  for(let j=-4;j<=4;j++)if(Math.abs(j)>2){
+   let u=x+j*2.09
+   B(u,4.42,z+3.9,.84,1.59,.85,scarlet,.28)
+   B(u,4.42,z+4.36,.19,1.1,.07,rice)
+   for(let k of [-1,1])B(u,4.42+k*.77,z+3.9,.72,.15,.74,ink)
   }
+  for(let i=-9;i<=9;i++)B(x+i,6.26,z+3.25,.16,.23,.6,0x52617b)
  }
- for(let k of sides){
-  for(let z of [80,90,99,111,117])sakura(56*k,z,3.9)
-  for(let z of [84,96,113])sakura(8.5*k,z,3.3)
-  for(let z of [66,70])sakura(13.5+k*10,z,3.2)
+ B(-35,8.72,106,7.2,1.85,3.4,rice,.65)
+ B(-35,9.93,106,8.7,.92,3.9,0xed6648,.38)
+ for(let j=-3;j<=3;j++)B(-35+j,10.43,106,.25,.08,3.89,0xffbc8a).rotation.y=.21
+ B(-35,9.45,106,1.51,2.3,4.03,0x1e3932)
+ for(let j=-1;j<=1;j++){
+  D(-35+3*j,8.94,126,1.52,1.7,toppings[j+2],12,1.65)
+  D(-35+3*j,10.13,126,1.64,1,rice,12,.92)
+  D(-35+3*j,9.69,126,1.72,.2,navy)
  }
- // Open lattice with tapering legs, two observation decks and a striped mast.
- const Z=92
- tile(0,.21,Z,13,.23,12,0x9e9489)
- tile(0,.36,Z,11.8,.17,11.3,0xe8dbc4)
- const levels=[[.4,5.1],[3.3,3.54],[6.3,2.37],[9.7,1.8],[11.4,1.53],[14.3,1.15],[17,.83],[19.6,.57],[21.8,.42]]
- for(let i=1;i<levels.length;i++){
-  const [y,r]=levels[i-1],[v,q]=levels[i],c=i===5||i===7?porcelain:vermilion
-  for(let k of sides)for(let l of sides){
-   rod([k*r,y,Z+l*r],[k*q,v,Z+l*q],i<4?.47:.28,c)
-   for(let axis of [0,1]){
-    const pt=(a,b,d)=>axis?[k*b,d,Z+a*b]:[a*b,d,Z+k*b]
-    rod(pt(l,r,y),pt(0,q,v),.15,c)
-    if(i>1)rod(pt(0,r,y),pt(l,q,v),.13,c)
-    if(l===1)rod(pt(-1,q,v),pt(1,q,v),.2,c)
+ for(let k of [-1,1]){
+  B(35+k*6,3.5,123,.16,7,.16,cedar);B(35+k*6,6,123,3.32,2.2,.12,rice)
+  D(35+k*6,6,123.12,.77,.18,scarlet).rotation.x=Math.PI/2
+  for(let j=0;j<5;j++)B(35+k*10,2.15,125+j*2,1.1,.3,1.35,j%2?scarlet:rice)
+  for(let j=0;j<3;j++){
+   const x=35+k*(4+j*1.1)
+   B(x,1.26,83,.81,2.5+Math.sin(j*5),.88,green)
+  }
+  for(let z of [93,113,133]){
+   for(let x of [13,22,48]){
+    B(x*k,.44,z,2,.8,1.61,0x558655,.3)
+    for(let j=-1;j<=1;j++)B(x*k+j*.61,1,z+.3*Math.sin(j),.58,.52,.61,j?0xffbcac:rice,.18)
    }
   }
  }
- for(let k of sides)for(let l of sides)solid(k*5,Z+l*5,1,1)
- for(let [y,r] of [[10,5.65],[20,2.61]]){
-  tile(0,y,Z,r,1.21,r,slate)
-  for(let k of sides)tile(0,y+k*.69,Z,r+.35,.29,r+.35,k<0?vermilion:porcelain)
-  for(let j=-3;j<=3;j++)for(let k of sides){
-   tile(j*r/7,y,Z+k*r*.505,r*.117,.77,.09,0xffcf6a)
-   tile(k*r*.505,y,Z+j*r/7,.09,.77,r*.117,0xffcf6a)
-  }
+ for(let i=0;i<4;i++){
+  const ring=new T.Mesh(geo.jpRipple??=new T.TorusGeometry(1,.046,4,24),mats[rice])
+  japanScene.add(ring);ring.rotation.x=Math.PI/2;ring.position.set(30+i*3,.61,87+i%2*4)
+  jpAnim.push(t=>ring.scale.setScalar(.45+1.28*((t*.46+i*.34)%1)))
  }
- for(let j=0;j<8;j++)tile(0,22+j*.79,Z,.73-.065*j,.81,.73-.065*j,j%2?vermilion:porcelain)
- tile(0,28.16,Z,.42,.48,.42,0xffb32c)
- neon(staticPark,0,2.37,97.8,6.9,1.08,['東京  TOKYO'],'#ad271b','#fff4cd')
- for(let k of sides)tile(k*3.31,1.25,97.8,.19,2.5,.21,ink)
- function storefront(x,z,i){
-  const [jp,en,bg,fg,h]=[
-   ['らーめん','RAMEN','#a52e1f','#ffe4a9',8],['喫茶 花','KISSA','#28564e','#ffdf94',6],
-   ['鮨 銀座','SUSHI','#16273c','#ffefd7',7],['本屋','BOOKS','#ae4930','#fff2d7',9],
-   ['抹茶','MATCHA','#53623c','#ffefc8',5],['和菓子','WAGASHI','#9e435e','#fff3cb',5.5],
-   ['居酒屋','IZAKAYA','#7d261c','#ffdfa6',6],['レコード','RECORDS','#2c365c','#ffdb6b',5],
-   ['豚骨','RAMEN','#932321','#fff6cd',8],['古着','VINTAGE','#31515d','#ffdea0',6],
-   ['花屋','FLOWERS','#a44961','#ffeee4',7],['銭湯','SENTO','#285479','#fff3d7',8],
-   ['カレー','CURRY','#a35825','#fff6c4',5],['餃子','GYOZA','#752332','#fff5da',5],
-   ['パン','BAKERY','#865137','#fff1bd',5],['玩具','TOYS','#2e6566','#fff0b7',5]
-  ][i],paint=parseInt(bg.slice(1),16),wall=[0xbb8261,0xebe1c5,0x5f6873,0xe1ae81][i%4]
-  solid(x,z,10,6)
-  tile(x,h/2,z,10,h,6,wall)
-  tile(x,2,z+3.07,9.55,3.75,.14,0x47332d)
-  for(let j=-4;j<=4;j++){
-   tile(x+j,1.76,z+3.18,.83,2.95,.1,j===0?0x43332a:j%3?0xffcd80:0xffe6a6)
-   tile(x+j,1.04,z+3.3,.9,.11,.14,wood)
-   if(h>=7)tile(x+j,5.95,z+3.05,.7,1.01,.1,j%3?slate:0xffcd70)
-   tile(x+j,3.58,z+3.76,.995,.2,1.41,j%2&&i%2?porcelain:paint).rotation.x=.22
-   tile(x+j,3.11,z+4.39,.95,.58,.13,j%2&&i%2?porcelain:paint)
+
+ // Two reusable bursts; no allocation in the animation loop.
+ for(const x of [30,40]){
+  const burst=group(japanScene,x,8,110)
+  for(let j=0;j<18;j++){
+   const a=j*tau/18
+   box(burst,Math.sin(a)*3,Math.cos(a)*3,0,.2,.62,.22,[gold,rice,0xff6079][j%3]).rotation.z=-a
   }
-  for(let k of sides){
-   tile(x+k*4.81,2,z+3.17,.28,4,.27,0x52332a)
-   if(i%2===0)lantern(x+k*3.92,2.23,z+3.91)
-   else plant(staticPark,x+k*4,z+3.9)
-  }
-  for(let j=0;j<3;j++)tile(x,h+.21+j*.33,z,10.65-j*.42,.38,7-j*1.29,slate)
-  neon(staticPark,x,4.51,z+3.29,7.7,1.48,[jp+'  '+en],bg,fg)
-  if(h>=7)neon(staticPark,x+4,6.47,z+3.59,1.25,4.11,[...jp],bg,fg)
+  jpAnim.push(t=>{
+   const end=classic.taiko.room?.seats.find(p=>p.beats>=8)?.until
+   burst.visible=!!end&&nowLive()<end
+   if(burst.visible){burst.scale.setScalar(reduced?1:.14+(t+x*.015)%1);burst.rotation.z=t*.3}
+  })
  }
- for(let j=0;j<4;j++){let x=[-51,-41,41,51][j];storefront(x,89,8+j);storefront(x,112,12+j)}
- for(let k of sides){
-  for(let x of [40,46,52]){
-   const u=k*x
-   tile(u,.63,97,2.73,.15,1.48,wood)
-   tile(u,.33,97,.31,.68,.31,ink)
-   tile(u,2,97,.12,4,.12,ink)
-   for(let j=0;j<3;j++)tile(u,3.42+j*.23,97,3.6-j*.93,.25,2.8-j*.68,k<0?0xbd3c31:0x25695e)
-   solid(u,97,2.8,1.6)
-  }
- }
- for(let j=0;j<4;j++){let x=[-27,-15,15,27][j];storefront(x,89,j);storefront(x,112,j+4)}
- for(let k of sides){
-  for(let x of [12,22,31]){
-   tile(k*x,2,100,.16,4,.16,ink)
-   tile(k*x,4,100,.85,1.04,.85,0xffdc8e)
-   tile(k*x,4.65,100,1.1,.26,1.1,slate)
-   solid(k*x,100,.2,.2)
-  }
-  for(let x of [15,26]){
-   tile(k*x,.69,97,3.76,.27,1.02,wood)
-   tile(k*x,1.11,96.52,3.76,.65,.19,wood)
-   for(let l of sides)tile(k*x+l*1.48,.36,97,.21,.61,.88,ink)
-   solid(k*x,97,3.76,1)
-  }
- }
- }
- town((x,y,z,...a)=>tile(x,y,z+dz,...a),(x,z,...a)=>solid(x,z+dz,...a),
-  (g,x,y,z,...a)=>neon(g,x,y,z+dz,...a),
-  (a,b,w,c)=>rod([a[0],a[1],a[2]+dz],[b[0],b[1],b[2]+dz],w,c),
-  (x,y,z)=>lantern(x,y,z+dz),(g,x,z)=>plant(g,x,z+dz))
+ consolidate(stone)
 }

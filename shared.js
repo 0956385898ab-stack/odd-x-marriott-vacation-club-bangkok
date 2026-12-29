@@ -19,6 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
+ window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
@@ -161,8 +162,9 @@ function groundTap(e){
  }else tapPoint=point
 }
 function updateExit(){
- const id=mineActor()?.liveRoom;quit.hidden=!id;refreshSigns()
+ const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id];refreshSigns()
  if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
+ else if(jpSites[id]){bar.hidden=true;activeGame=null;lens=null}
  else if(activeGame&&activeGame.id!==id){
  if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
  }
@@ -172,6 +174,7 @@ async function directRide(id,slot){
  const a=mineActor(),s=games[id]||classic[id]
  if(!a){if(games[id])showGame(id,true);else{activeGame=s;bar.hidden=false;drawBar()}return club.toast('Open your personal link to play')}
  if(rideBusy)return
+ if(a.liveRoom&&a.liveRoom!==id&&!confirm('Leave your current activity?'))return
  rideBusy=true
  try{
  clearPick();stopCamera()
@@ -220,6 +223,11 @@ window.positionRide=s=>{
  if(s.on!==on){
  s.on=on;row.classList.toggle('inRide',on);s.more.hidden=!on;s.startBtn.hidden=on
  if(on){row.insertBefore(quit,s.more);quit.hidden=false}
+ }
+ const site=classic[id]||games[id]
+ if(site){
+  const count=site.players.length+'/'+site.cap
+  if(s.count!==count){s.count=count;s.node.title=site.title+' · '+count;s.node.dataset.seats=count}
  }
  place(row,s.x,s.y,s.z)
  if(on){

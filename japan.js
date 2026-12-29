@@ -1,0 +1,271 @@
+// Shared activities use the existing authenticated world channel.
+const jpUI={},jpRewards=['Maneki-neko','Sakura crown','Kitsune mask','Indigo yukata','Samurai crest','Matsuri coat','Fuji cap','Daruma','Paper lantern','Petal wings','Firefly halo','Sushi buddy','Ramen hat']
+const jpFortunes=[['大吉','Great Blessing','Your kindness will come back to you twice over.'],['中吉','Middle Blessing','A small detour brings a welcome surprise.'],['小吉','Small Blessing','A shared snack will brighten your afternoon.'],['吉','Blessing','Someone will remember your thoughtful words.'],['末吉','Future Blessing','Give a good idea one more day to bloom.']]
+let jpData={},jpLast='',jpSound=false,jpMode='Auto',jpBusy=false
+const jpTitle=add(view,'div','','jpTitle')
+add(jpTitle,'strong','LITTLE JAPAN')
+add(jpTitle,'span','The Land of Surprises')
+const jpSwitch=actionButton(jpTitle,'Auto',()=>{jpMode=({Auto:'Day',Day:'Night',Night:'Auto'})[jpMode];jpSwitch.textContent=jpMode;render(0)})
+const jpTimer=add(view,'div','','jpTimer')
+function jpCollection(){
+ openPanel();add(content,'small','LITTLE JAPAN • GACHAPON');add(content,'h2','Japan Collection')
+ const owned=club.all('japan').filter(q=>q.author===myUid())
+ add(content,'p',owned.length+' / 13 · Collect all thirteen keepsakes.')
+ const list=add(content,'div','','jpList')
+ jpRewards.forEach((n,i)=>add(list,'div',(owned.some(q=>q.data.pick===i)?'🎁  ':'○  ')+n))
+}
+window.japanShelf=jpCollection
+function jpResult(type,pick){
+ openPanel();add(content,'small',type==='fortune'?'今日の運勢  /  BANGKOK TIME':'LITTLE JAPAN • GACHAPON')
+ if(type==='fortune'){
+  const [kanji,label,msg]=jpFortunes[pick]
+  add(content,'div',kanji,'jpPaper');add(content,'h2',label);add(content,'p',msg)
+ }else{
+  add(content,'div',['🐈','🌸','🦊','👘','⚔️','🏮','🗻','🎎','🏮','🪽','✨','🍣','🍜'][pick],'jpPaper')
+  add(content,'h2',jpRewards[pick]);actionButton(content,'Japan Collection',jpCollection).className='chip'
+ }
+ actionButton(content,'Back to Japan',()=>dialog.close()).className='chip'
+}
+window.jpSync=data=>{
+ jpData=data;jpStorm=(data.storm||0)+12000
+ for(let k of ['fortune','japanWin']){
+  let result=data[k]
+  if(result&&result.at>data.now-7000&&jpLast!==result.at&&!dialog.open){
+   jpLast=result.at;jpResult(k,result.pick);if(k==='japanWin')club.sync()
+  }
+ }
+}
+function jpMenu(){
+ openPanel();add(content,'small','魔法らーめん • 30 SECOND TRANSFORMATIONS');add(content,'h2','Magical Ramen Shop')
+ const names=['Tonkotsu','Spicy Miso','Shoyu']
+ names.forEach((name,i)=>{
+  let b=actionButton(content,'',()=>{dialog.close();enterJapan('ramen',i)});b.className='jpDish'
+  let image=add(b,'canvas');image.width=160;image.height=128
+  const c=image.getContext('2d')
+  function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
+  oval(80,78,62,43,['#294564','#8b3132','#463327'][i]);oval(80,59,69,46,'#f9ebd7');oval(80,58,63,40,['#eaba7b','#cb4c21','#9e542c'][i])
+  for(let j=0;j<8;j++){c.strokeStyle='#ffdc86';c.lineWidth=3;c.beginPath();c.moveTo(32,44+j*4);c.bezierCurveTo(52,12+j*6,81,90+j*2,127,38+j*5);c.stroke()}
+  for(let j=0;j<=i;j++){oval(46+24*j,44,17,14,'#f6b3a0');oval(46+24*j,44,11,9,'#ab5847')}
+  oval(106,68,21,16,'#fff6d9');oval(107,68,11,10,'#ffa229')
+  for(let j=0;j<9;j++)oval(42+j*4,70+Math.sin(j)*6,4,3,i===1?'#a71914':'#54813d')
+  let txt=add(b,'span');add(txt,'strong',name+' Ramen');add(txt,'small',['Creamy broth · Bouncy mochi','Chilli and miso · Fiery cheeks','Soy broth · Sumo swagger'][i])
+ })
+}
+async function enterJapan(id,item){
+ const a=mineActor()
+ if(!a)return club.toast('Use your personal link to play.')
+ if(jpBusy)return
+ if(id==='fortune'&&jpData.fortune?.day===new Date(nowLive()+25200000).toISOString().slice(0,10))return jpResult(id,jpData.fortune.pick)
+ if(id==='ramen'&&item==null)return jpMenu()
+ if(a.liveRoom===id)return
+ jpBusy=true
+ try{
+  if(a.liveRoom&&(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom)))return
+  if(await command('play',id,{item})){
+   const [,,x,z]=jpSites[id];activeGame=null;bar.hidden=true
+   travel(x,1.6-z*.6,Math.max(30,aspect*20),true)
+  }
+ }finally{jpBusy=false}
+}
+const foods=['Salmon','Tuna','Tamago','Shrimp','Cucumber','Wasabi','Matcha']
+function jpHit(id,item){
+ if(mineActor()?.liveRoom!==id)return
+ if(id==='taiko'&&jpSound){
+  audioCtx??=new AudioContext();audioCtx.resume()
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime
+  osc.frequency.setValueAtTime(176,t);osc.frequency.exponentialRampToValueAtTime(48,t+.21)
+  gain.gain.setValueAtTime(volume*.52,t);gain.gain.exponentialRampToValueAtTime(.001,t+.32)
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(t+.33)
+ }
+ command('interact',id,{item})
+}
+window.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!dialog.open&&!e.target.closest('input,textarea,button,select,[contenteditable]')&&['taiko','dohyo'].includes(mineActor()?.liveRoom)){
+ e.preventDefault();jpHit(mineActor().liveRoom)}
+})
+for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
+ classic[id]={id,title,classic:true,players:[],cap}
+ fronts[id]=[x,z+5]
+ for(let i=0;i<cap;i++)stations.push({kind:id,ride:{g:group(japanScene,x,0,z),h:0},gate:{x,z},x,z,height:.1})
+ const row=add(world,'div','','jpRow');row.dataset.jp=id
+ const caption=add(row,'span'),start=actionButton(row,label,()=>enterJapan(id)),tools=add(row,'div','','jpTools')
+ start.className='jpStart'
+ const exit=actionButton(row,'EXIT',()=>command('leave',id));exit.className='jpExit'
+ const act=(txt,fn)=>actionButton(tools,txt,fn)
+ if(id==='picnic')act('SAKURA STORM!',()=>jpHit(id))
+ if(id==='taiko'){
+  act('BEAT • Space',()=>jpHit(id))
+  const mute=act('Sound off',()=>{jpSound=!jpSound;mute.textContent=jpSound?'Sound on':'Sound off'})
+ }
+ if(id==='dohyo')act('PUSH!',()=>jpHit(id))
+ if(id==='sushi')foods.forEach((v,i)=>act(v,()=>jpHit(id,i)))
+ if(id==='capsule')actionButton(row,'Collection',jpCollection).className='jpShelf'
+ jpUI[id]={row,caption,start,tools,exit,x,z}
+}
+function jpFrame(dt){
+ const show=camera.bottom< -35&&camera.left<60&&camera.right> -60
+ if(show||Object.keys(jpSites).includes(mineActor()?.liveRoom))buildJapan()
+ japanScene.visible=show
+ jpTitle.hidden=!show||cy> -42||!!jpSites[mineActor()?.liveRoom]
+ jpNight=jpMode==='Night'||jpMode==='Auto'&&((new Date(nowLive()).getUTCHours()+7)%24>=18||(new Date(nowLive()).getUTCHours()+7)%24<6)
+ view.classList.toggle('jpNight',jpNight&&show&&cy< -42)
+ const now=nowLive(),my=mineActor(),form=jpData.forms?.[myUid()]
+ jpTimer.hidden=!(form?.end>now)
+ if(!jpTimer.hidden)jpTimer.textContent=['Mochi','Spicy','Sumo'][form.flavour]+' · '+Math.ceil((form.end-now)/1000)+'s'
+ if(!jpBuilt)return
+ if(show){if(!reduced)jpClock+=dt;for(const fn of jpAnim)fn(jpClock)}
+ const train=classic.bullet.room
+ if(show||train)jpTrain(train?Math.max(0,Math.min(1,(now-train.depart)/38000)):0)
+ for(const [id,ui] of Object.entries(jpUI)){
+  const {row,start,tools,caption,exit,x,z}=ui,s=classic[id],r=s.room
+  const mine=r?.seats.find(p=>p.uid===myUid()),active=!!mine
+  let u=x,v=z+1
+  if(id==='bullet'&&active&&now>r.depart){const g=jpRail[Math.floor(mine.slot/2)];u=g.position.x;v=g.position.z+5}
+  let [px,py]=project(u,0,v)
+  const away=!show||px<0||px>100||py<0||py>105
+  row.hidden=!active&&(away||68/zoom>158)
+  if(active&&away){px=100;py=18}
+  if(!row.hidden){
+   const compact=view.clientHeight<430&&!active
+   if(compact&&cy< -58&&cy> -66&&68/zoom>=98)py=30+(z-91)*1.21
+   row.style.left='clamp(103px,'+px+'%,calc(100% - 103px))'
+   row.style.top='clamp(4px,'+py+'%,calc(100% - '+(active&&id==='sushi'?225:active?160:compact?66:view.clientWidth<700?156:105)+'px))'
+   start.hidden=active;exit.hidden=!active;tools.hidden=!active||away;row.classList.toggle('jpActive',active)
+   let status=s.players.length+'/'+s.cap
+   if(active){
+    if(now<mine.at)status='Arriving'
+    else if(id==='dohyo')status=!r.bell?'Waiting for a rival':r.winner?r.winner===mine.uid?'Winner!':'Good match':now<r.bell?Math.ceil((r.bell-now)/1000):'Push! '+r.score
+    else if(id==='taiko')status=(mine.beats||0)+'/8 '+(Math.floor(now/420)%2?'●':'○')
+    else if(id==='bullet')status=now<r.depart?'Leaving in '+Math.ceil((r.depart-now)/1000)+'s':'On board'
+   }
+   const msg=s.title+' · '+status
+   if(caption.textContent!==msg)caption.textContent=msg
+  }
+  if(!r)continue
+  for(let p of r.seats){
+   const g=stations.find(st=>st.kind===id&&st.owner&&club.uid(st.owner)===p.uid)?.ride.g
+   if(!g)continue
+   let i=p.slot,dx=(i-(s.cap-1)*.5)*3.6,dz=0,y=.18
+   if(id==='ramen'){dz=-1;y=.91}
+   if(id==='sushi'){dz=-1;y=.74}
+   if(id==='onsen'||id==='picnic'){dx=(i%3-1)*4;dz=Math.floor(i/3)*3-2;y=id==='onsen'?-.24:.35}
+   if(id==='taiko'){dx=(i-1.5)*4;dz=-2;y=1;jpDrums[i].rotation.z=now-p.beat<200?.13:0}
+   if(id==='dohyo'){dx=(i?1:-1)*2+(r.score||0)*1.58;dz=-2;y=.88}
+   if(id==='bullet'){
+    const car=jpRail[Math.floor(i/2)]
+    const pt=car.localToWorld(V(i%2?1.5:-1.5,.84,0))
+    dx=pt.x-x;dz=pt.z-z;y=pt.y
+    if(myUid()===p.uid&&now>=r.depart&&my.jpDepart!==r.depart){my.jpDepart=r.depart;tracking=my}
+   }
+   let k=Math.max(0,Math.min(1,1+(now-p.at)/1800))
+   g.position.set(x+dx*k,.1+(y-.1)*k,z+5+(dz-5)*k)
+  }
+ }
+}
+window.japanTick=jpFrame
+// Temporary props never modify the wardrobe or the source portrait.
+const jpSphere=new T.SphereGeometry(1,16,12)
+function roundJP(g,x,y,z,w,h,d,c){
+ const obj=new T.Mesh(jpSphere,mats[c]??=new T.MeshStandardMaterial({color:c}))
+ obj.position.set(x,y,z);obj.scale.set(w,h,d);g.add(obj);return obj
+}
+function jpSuit(a,kind){
+ const g=group(a.root,0,0,0),o=(...p)=>roundJP(g,...p),c=[0xfff5e6,0xef4535,0xf3b78b,0x347c94][kind]
+ const gut=o(0,.82,0,kind===3?.55:.85,.75,.66,c)
+ if(kind===3)gut.scale.z=.44
+ for(let k of [-1,1]){
+  o(k*.27,.18,.05,.225,.19,.27,kind===3?0x225075:c)
+  o(k*(kind===3?.51:.78),.95,.04,.2,.32,.22,c).rotation.z=k*.55
+  if(kind===3)box(g,k*.15,1.16,.36,.1,.62,.09,cream).rotation.z=-k*.54
+ }
+ const head=group(g,0,.02,.07)
+ for(const m of a.body.children.slice(4))if(m.visible&&m.name!=='garment'&&m.name!=='expression'&&m.position.y>1.33)head.add(m.clone())
+ for(let k of [-1,1]){
+  o(k*.17,1.61,.49,.055,kind===3?.018:.065,.026,ink)
+  o(k*.294,1.5,.47,.096,.046,.023,0xff8883)
+ }
+ o(0,1.465,.501,.096,kind===1?.088:.039,.022,0x933448)
+ if(kind===0){o(0,2.13,0,.25,.17,.24,0xff9725);o(.12,2.3,0,.13,.052,.082,green)}
+ if(kind===1)for(let k of [-1,1])box(g,k*.18,1.74,.49,.2,.043,.06,ink).rotation.z=k*.36
+ if(kind===2){o(0,2.18,0,.27,.21,.26,ink);o(0,.52,0,.85,.18,.681,0x2d395b);box(g,0,.43,.652,.41,.53,.081,0x2d395b)}
+ if(kind===3){box(g,0,2.18,0,.68,.18,.53,cream,.08);o(0,.79,0,.592,.14,.49,0x172e4c)}
+ return g
+}
+function jpProps(a,id){
+ const g=group(a.root,0,0,0)
+ if(id==='ramen'){
+  roundJP(g,0,0,0,.66,.36,.63,cream);roundJP(g,0,.18,0,.63,.14,.6,0xd49145)
+  for(let k of [-1,1])box(g,.3+k*.092,.64,0,.05,1.26,.05,wood).rotation.z=-.39
+ }
+ if(id==='taiko')for(let k of [-1,1])box(g,k*.54,1.27,.64,.12,.12,1.34,wood)
+ if(id==='fortune'){box(g,0,1.1,.74,.52,.74,.52,wood);box(g,0,1.64,.74,.12,.76,.13,cream)}
+ if(id==='capsule')for(let k of [-1,1])roundJP(g,0,0,0,.63,.36,.63,k<0?cream:0xf24f67)
+ if(id==='sushi'){box(g,0,0,0,.94,.36,.52,cream);box(g,0,.26,0,1.14,.23,.65,0xff6f57);for(let k of [-1,1]){roundJP(g,k*.31,0,0,.112,.084,.04,0xf44232);roundJP(g,k*.19,-.11,.05,.047,.13,.05,0x61dafa)}}
+ return g
+}
+window.jpPose=a=>{
+ const now=nowLive(),uid=club.uid(a),id=jpSites[a.liveRoom]?a.liveRoom:'',room=classic[id]?.room,p=room?.seats.find(q=>q.uid===uid)
+ const form=jpData.forms?.[uid],t=p?(now-p.at)/1000:0
+ const kind=id==='onsen'?3:id==='dohyo'?2:id==='ramen'&&t>4?p.flavour:!id&&form?.end>now&&!a.play&&!a.seat?form.flavour:-1
+ if(kind!==a.jpKind){
+  if(a.jpSuit){a.jpSuit.removeFromParent();a.jpSuit=null;a.body.visible=true}
+  a.jpKind=kind
+  if(kind>=0){a.jpSuit=jpSuit(a,kind);a.body.visible=false}
+ }
+ if(a.jpID!==id){
+  a.jpProp?.removeFromParent();a.jpID=id;a.jpProp=id?jpProps(a,id):null
+  if(!id&&a.jpMarked){a.icon.textContent='';a.jpMarked=false}
+ }
+ let icon=''
+ const t0=reduced?0:elapsed
+ if(a.jpSuit){
+  const g=a.jpSuit,walk=a.next?1:.24,freq=[5,11,6,2][kind],k=Math.sin(t0*freq)
+  g.scale.setScalar((a.profile.manager?1.64:1.43)*(id==='ramen'?Math.min(1,.65+(t-4)*.25):1))
+  g.rotation.y=id==='dohyo'?(p.slot?-1:1)*1.2:id?0:a.body.rotation.y
+  g.rotation.z=k*.14*walk;g.position.y=Math.abs(k)*.19*walk
+  if(kind===1)icon=Math.sin(t0*4)>.47?'🔥':'💨'
+  if(kind===2&&a.next){icon='💥';g.position.x=.052*Math.sin(t0*18)}
+  if(kind===3){g.position.y+=.19*Math.sin(t0*2);icon='♨'}
+ }
+ if(p){
+  const g=a.jpProp
+  g.visible=t>=0
+  if(t<0){a.legs[0].rotation.x=Math.sin(t*11)*.61;a.legs[1].rotation.x=-a.legs[0].rotation.x}
+  else if(id==='ramen'){
+   g.position.set(0,1.43+.36*Math.sin(t*6),.83);g.rotation.x=.42*Math.sin(t*6)
+   if(t<4)a.body.scale.x*=1+Math.max(0,t-1)*.14;a.arms[0].rotation.x=a.arms[1].rotation.x=-1.3-.38*Math.sin(t*6);icon=t>4?'✨':'♨'
+  }else if(id==='fortune'){a.body.rotation.x=.55*Math.abs(Math.sin(t*2));g.rotation.z=.36*Math.sin(t*14);icon='🎋'}
+  else if(id==='capsule'){g.position.set(0,1.14+Math.max(0,2-t*2),.9);g.rotation.y=t*5;g.children.forEach((m,i)=>m.position.y=(i?1:-1)*(.16+Math.max(0,t-2)*.62));icon=t>2?'🎁':''}
+  else if(id==='sushi'){
+   const age=(now-p.bite)/1000;g.visible=age<1
+   if(g.visible){g.position.set(0,1.34+.47*age,.86);a.arms[0].rotation.x=-1.45}
+   if(age<3&&p.food===5){g.visible=true;g.children.forEach((m,j)=>m.visible=j>1);g.position.set(0,1.59,.56)}
+   else for(const [j,m] of g.children.entries())m.visible=j<2
+   if(age<3){icon=p.food===5?'🥵💨':p.food===6?'🎵':'💕';a.body.rotation.z=Math.sin(t*11)*.19;if(p.food===6)a.body.position.y+=.45*Math.abs(Math.sin(t*8))}
+  }else if(id==='taiko'){
+   const f=Math.max(0,1-(now-(p.beat||0))/320)
+   for(let j=0;j<2;j++){g.children[j].rotation.x=f*1.44-1;a.arms[j].rotation.x=-1.65+f}
+   icon=p.beats>=8?'🎆✨':f?'♫':''
+  }else if(id==='dohyo'&&a.jpSuit){
+   a.jpSuit.rotation.z=room.winner&&room.winner!==uid?1.32:now-p.push<240?.3:0
+   icon=room.winner===uid?'🏆':room.bell>now?String(Math.ceil((room.bell-now)/1000)):''
+  }else if(id==='picnic'){a.body.rotation.z=.08*Math.sin(t*1.6+p.slot);icon=Math.sin(t*1.3+p.slot)>.68?'💬':''}
+ }
+ if(uid===myUid()&&jpData.fortune?.pick===0&&now-jpData.fortune.at<3600)icon='🌟✨'
+ if(icon||a.jpMarked){a.icon.textContent=icon;a.jpMarked=!!icon;if(icon)place(a.icon,a.root.position.x+1.45,a.root.position.y+3.2,a.root.position.z)}
+}
+window.pickSushi=e=>{
+ if(mineActor()?.liveRoom!=='sushi')return false
+ const b=world.getBoundingClientRect(),ray=new T.Raycaster()
+ ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
+ const hit=ray.intersectObjects(jpPlates,true)[0]
+ if(!hit)return false
+ jpHit('sushi',jpPlates.indexOf(hit.object.parent)%7);return true
+}
+
+ // A paused canvas still needs to retire server-timed forms and let riders exit.
+ setInterval(()=>{
+  if(paused&&!document.hidden&&visible&&(Object.keys(jpData.forms||{}).length||people.some(a=>a.jpSuit||a.jpID)))render(0)
+ },700)
+
+window.reframeJapan=()=>{const id=mineActor()?.liveRoom,site=jpSites[id];if(!site||id==="bullet"&&tracking)return;stopCamera();cx=site[2];cy=1.6-site[3]*.6;zoom=68/Math.max(30,aspect*20)}

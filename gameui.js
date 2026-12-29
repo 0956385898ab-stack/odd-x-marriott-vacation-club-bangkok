@@ -52,7 +52,9 @@ function ownCharacter(follow){
 function destinations(){
  openPanel();add(content,'h2','Explore');actionButton(content,'Reset to Office',()=>{dialog.close();$('reset').click();$('office').scrollIntoView()}).className='chip'
  for(let b of stage.querySelectorAll('.districts button'))actionButton(content,b.textContent,()=>{dialog.close();b.click();if(b.dataset.zone!=null){$('office').scrollIntoView();}}).className='chip'
- for(let [name,x,z] of stops.slice(-5))actionButton(content,name,()=>{dialog.close();let a=mineActor();if(a)sendTo(a,{dest:{x,z}});else travel(x,-z*.6,52)}).className='chip'
+ add(content,'h3','Little Japan')
+ for(const [id,[title,,x,z]] of Object.entries(jpSites))actionButton(content,title,()=>{dialog.close();$('office').scrollIntoView();travel(x,1-z*.6,27,true)}).className='chip'
+ for(let [name,x,z] of stops.filter(([,x])=>typeof x==="number").slice(-9))actionButton(content,name,()=>{dialog.close();let a=mineActor();if(a)sendTo(a,{dest:{x,z}});else travel(x,-z*.6,52)}).className='chip'
  actionButton(content,'Shops',shopMenu).className='chip';add(content,'h3','Play together')
  for(let id of Object.keys(rideLabels))actionButton(content,rideLabels[id],()=>{dialog.close();pickRide(id)}).className='chip'
  for(let s of Object.values(games))actionButton(content,s.title,()=>{dialog.close();$('office').scrollIntoView();directRide(s.id)}).className='chip'

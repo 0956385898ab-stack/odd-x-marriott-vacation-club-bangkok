@@ -835,7 +835,7 @@ function profile(a){
  add(p,'small','Reactions are local animations only.')
 }
 function myTools(p){
- for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['Backpack',backpack],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['Backpack',backpack],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Japan Collection',()=>window.japanShelf()],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
  add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
 }
 function editMe(){
@@ -867,12 +867,12 @@ function backpack(){
  section('Wearing',owned.filter(worn),true)
  section('Stored',owned.filter(i=>!worn(i)),false)
  btn(p,'My Wardrobe',()=>storeView(-1))
- btn(p,'Mystery Collection',()=>window.mysteryShelf(human(me)))
+ btn(p,'Japan Collection',()=>window.japanShelf());btn(p,'Mystery Collection',()=>window.mysteryShelf(human(me)))
 }
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
  if(member())btn(p,'Backpack',backpack)
- let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
+ btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
  let assortment=items().filter(i=>k>=0?i.shop===k:one('claim',id+'_'+i.id)&&(k===-1||i.elite))
  function preview(i){
