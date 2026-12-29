@@ -332,7 +332,7 @@ window.hubData.profiles=[
     "hair": "short"
   },
   {
-    "name": "Yang, David",
+    "name": "David Yang",
     "department": "Member Services",
     "scale": 1,
     "look": 20,
