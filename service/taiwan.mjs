@@ -15,16 +15,25 @@ export const tcaps=Object.fromEntries(Object.entries(sites).map(([k,v])=>[k,v[4]
 const roll=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n
 export function prepareTW(w){
  w.tw??={effects:{},news:{},gear:{},bag:{}}
+ w.tw.lanterns??=[]
 }
-export function validateTW(id,d){
+export function validateTW(id,d,w,uid,now){
+ if(id==='wish'){
+  if(w.tw.lanterns.length>=250)throw Error('The sky is full. Please try later.')
+  if(w.tw.lanterns.some(v=>v.owner===uid&&now-v.at<11000))throw Error('Your lantern is still rising.')
+ }
  const n={pearl:3,scoot:6,wish:4}[id]
  if(n&&(!Number.isInteger(d.item)||d.item<0||d.item>=n))throw Error('Choose an option')
- if(id==='wish'&&(!Number.isInteger(d.message)||d.message<0||d.message>4))throw Error('Choose a wish')
+ if(id==='wish'&&(d.publish!==true||typeof d.message!=='string'||!d.message.trim()||d.message.length>120))throw Error('Enter a public wish (1–120 characters). Refresh to use the latest version.')
 }
 export function beginTW(w,r,p,d,now){
  const id=r.id
  p.at=now;p.item=d.item||0
- if(id==='wish')p.message=d.message
+ if(id==='wish'){
+  const list=w.tw.lanterns
+  p.message=d.message.trim()
+  list.push({owner:p.uid,text:p.message,color:p.item,at:now,end:now+86400000})
+ }
  if(id==='scoot')p.item=roll(6)
  if(id==='ali'||id==='lion')r.end||=now+(id==='ali'?48000:18000)
  if(sites[id][5])p.until=now+sites[id][5]
@@ -50,7 +59,8 @@ export function finishTW(w,r,p){
  }
  if(id==='temple')w.tw.news[uid]={id,at,pick:roll(4)}
 }
+export const publicSky=w=>w.tw.lanterns.map(({text,color,at,end})=>({text,color,at,end}))
 export function twView(w,me,now){
  const {effects,gear,bag,news}=w.tw
- return {sites,gear,bag:bag[me]||[],news:news[me],effects:Object.fromEntries(Object.entries(effects).filter(([,v])=>v.end>now))}
+ return {sites,lanterns:publicSky(w),gear,bag:bag[me]||[],news:news[me],effects:Object.fromEntries(Object.entries(effects).filter(([,v])=>v.end>now))}
 }

@@ -203,3 +203,8 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 .twWish{position:absolute;transform:translate(-50%,-100%);max-width:165px;pointer-events:none;color:#562b25;background:#fff1ce;border-radius:6px;padding:6px;font:600 12px system-ui;text-align:center}
 
 #world .tag.giantBadge{background:#522036;color:#fff4d5;border:1px solid #e3ba6f;white-space:nowrap;max-width:none}#world .tag.giantBadge:after{content:" · 管理員";color:#ffdb83;font-weight:700}#stage #world .hit.giantHit{width:calc(4.1 * var(--unit));height:calc(8.9 * var(--unit));scale:1}
+
+.twSite .skyRead{order:5;min-height:44px;background:#55231d;color:#fff1cd;border:1px solid #ffd391;border-radius:6px;padding:5px;font:600 12px system-ui}
+.twWish{transform:translateX(-50%);box-sizing:border-box;width:168px;max-width:168px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:16px;max-height:112px;overflow:hidden;background:var(--glow);border:2px solid #ffc676;border-radius:20px;padding:6px 10px;color:#fff8db;box-shadow:inset 0 0 14px #ffaa4544,0 3px 10px #64291242;z-index:2}
+.twWish:before{content:'🏮 ';color:#ffeab3}
+.skyLine{overflow-wrap:anywhere;white-space:pre-wrap;border-bottom:1px solid #ad937e;padding:12px 0}.skyLine small{display:block;margin-top:8px}

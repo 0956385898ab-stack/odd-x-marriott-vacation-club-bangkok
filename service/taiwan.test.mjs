@@ -32,7 +32,7 @@ test('Taiwan private gate, consent, shared rides, scenic tour, equipment and pri
  assert.ok((await req('','scoot')).error)
  assert.ok(!(await req(other,'','jump',{x:120,z:175})).error)
  for(let id of Object.keys(sites)){
-  const d={item:0,message:0,text:'private text'}
+  const d={item:0,publish:true,message:'平安 🏮',text:'private text'}
   const one=await req(alex,id,'play',d)
   assert.equal(one.rooms[0].seats.length,1)
   const two=await req(other,id,'play',d)
@@ -40,6 +40,7 @@ test('Taiwan private gate, consent, shared rides, scenic tour, equipment and pri
   assert.equal(new Set(two.rooms[0].seats.map(p=>p.slot)).size,2)
   assert.ok(!JSON.stringify(two).includes('private text'))
   assert.deepEqual(two.tw.bag,[])
+  if(id==='wish'){assert.equal(two.tw.lanterns.length,2);assert.equal(two.tw.lanterns[0].text,'平安 🏮')}
   await req(alex,id,'leave')
   assert.equal((await snap(other)).rooms[0].seats[0].uid,other)
   await req(other,id,'leave')
@@ -50,4 +51,14 @@ test('Taiwan private gate, consent, shared rides, scenic tour, equipment and pri
   assert.equal((await snap(other)).tw.effects[alex].item,item)
   await tick(time);assert.equal((await snap(alex)).tw.effects[alex],undefined)
  }
+
+ const sky=(await snap('')).tw.lanterns
+ assert.equal(sky.length,2)
+ assert.equal(sky[0].owner,undefined)
+ await tick(sky[0].at+86400000-now-1)
+ assert.equal((await snap('')).tw.lanterns.length,2)
+ await tick(1)
+ assert.equal((await snap(other)).tw.lanterns.length,0)
+ assert.ok((await req(other,'wish','play',{item:1,message:'not approved'})).error)
+ assert.equal((await snap('')).tw.lanterns.length,0)
 })

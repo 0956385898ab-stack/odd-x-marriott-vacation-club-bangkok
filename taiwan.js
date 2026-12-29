@@ -5,9 +5,9 @@ entry.className='jpRow twGate'
 const messages=Array.from({length:6},()=>{const m=add(world,'div','','twWish');m.hidden=true;return m})
 const root=group(scene,0,0,0),anim=[],draw={},rows={},mint=0x59b9a9,red=0xd62e39,blue=0x26435c,ivory=0xffebc4,amber=0xffba44,pink=0xf5849b,jade=0x377864,soil=0x975039
 const tones=[red,amber,mint,pink],prizes=['Bubble Tea Pet','Formosan Black Bear Pet','Pineapple Cake Hat','Giant Fried Chicken Backpack','Taiwanese Floral Outfit','Blue & White Slippers','Retro Scooter Helmet','Mini Taipei 101 Hat','Sky Lantern Halo','Night Market Neon Aura','Golden Dragon Wings','Mini Forest Train Pet']
-const wishes=['Private wish','May we all be happy and healthy.','Good luck to our team!','More adventures together.','May our dreams take flight.']
+const wishes=['Write my own wish','May we all be happy and healthy.','Good luck to our team!','More adventures together.','May our dreams take flight.']
 const prayers=['Good things are coming your way.','May your day be filled with happiness.','New opportunities are waiting for you.','Wishing you peace, friendship, and good fortune.']
-let state,ready=false,built=false,lastNews=0,busy=false,clock=0,privateWish='',music=true,overviewTW=false
+let state,ready=false,built=false,lastNews=0,busy=false,clock=0,music=true,overviewTW=false
 const B=(g,...a)=>box(g,...a),O=(g,x,y,z,w,h,d,c)=>roundJP(g,x,y,z,w,h,d,c)
 const label=(g,x,y,z,w,h,str,bg='#87263a')=>neon(g,x,y,z,w,h,[str],bg,'#fff2cb')
 const feature=id=>state?.sites?.[id],here=()=>mineActor()?.liveRoom
@@ -20,6 +20,7 @@ function welcome(){
  if(!state){add(banner,'strong','Connecting…');add(banner,'p','Please reopen Little Taiwan once the world is connected.');return}
  actionButton(banner,state.private?'PRIVATE PREVIEW — ENTER TAIWAN':'ENTER TAIWAN',enter).className='chip'
  for(let [name,x,z,w] of [['Night Market',91,102,44],['Taipei City',141,94,48],['Jiufen & Pingxi',139,117,49],['Alishan',138,155,74]])actionButton(content,name,()=>{enter();focusTW(x,z,view.clientWidth<760||view.clientHeight<425?Math.min(40,w):w)}).className='chip'
+ actionButton(content,'Pingxi • All wishes',allWishes).className='chip'
  add(content,'h3','Explore Taiwan')
  for(const [title,,x,z] of Object.values(state.sites))actionButton(content,title,()=>{enter();focusTW(x,z-2,Math.max(26,aspect*20))}).className='chip'
 }
@@ -56,10 +57,10 @@ async function start(id,item,message=0){
   if(id==='wish'){
    openPanel();add(content,'h2','Pingxi • Make a wish')
    const select=add(content,'select');wishes.forEach((v,i)=>select.add(new Option(v,i)))
-   const field=add(content,'textarea');field.maxLength=120;field.placeholder='Your private wish • stays on this device'
-   select.onchange=()=>field.hidden=!!select.selectedIndex
-   add(content,'p','Only the preset blessings are public. Choose a lantern to release it.')
-   ;['Vermilion','Golden','Jade','Rose'].forEach((n,i)=>actionButton(content,n,()=>{privateWish=select.selectedIndex?'':field.value;dialog.close();start(id,i,select.selectedIndex)}).className='chip')
+   const field=add(content,'textarea');field.maxLength=120;field.placeholder='Write your wish…  寫下你的願望';field.rows=3
+   select.onchange=()=>{field.value=wishes[select.selectedIndex]&&select.selectedIndex?wishes[select.selectedIndex]:''}
+   add(content,'p','Anyone, including visitors, can read your wish for 24 hours. Choose a colour to publish. 選色即公開 24 小時，請勿填寫私人資料。')
+   ;['Vermilion','Golden','Jade','Rose'].forEach((n,i)=>actionButton(content,n,()=>{if(!field.value.trim()){field.focus();return}dialog.close();start(id,i,field.value.trim())}).className='chip')
    return
   }
  }
@@ -67,7 +68,7 @@ async function start(id,item,message=0){
  try{
   if(a.liveRoom&&(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom)))return
   if(id==='lion'&&music)enableBeat()
-  if(!await command('play',id,{item:item||0,message}))return
+  if(!await command('play',id,{item:item||0,message,publish:id==='wish'}))return
   overviewTW=false;stopCamera();tracking=a;following=true;zoom=68/Math.max(26,aspect*21);trackCamera(1);move()
  }finally{busy=false}
 }
@@ -82,6 +83,7 @@ function buildControls(){
   fronts[id]=[x,z+3]
   for(let j=0;j<cap;j++)stations.push({kind:id,ride:{g:group(root,x,0,z),h:0},gate:{x,z},x,z,height:.1})
   const row=add(world,'div','','jpRow twSite'),name=add(row,'span'),go=actionButton(row,txt,()=>start(id)),tools=add(row,'div','','twTools')
+  if(id==='wish')actionButton(row,'All wishes',allWishes).className='skyRead'
   row.dataset.tw=id;go.className='jpStart'
   const exit=actionButton(row,'EXIT',()=>command('leave',id));exit.className='jpExit'
   const button=(t,fn)=>actionButton(tools,t,fn)
@@ -105,7 +107,40 @@ window.twSync=data=>{
 }
 const trains=[],fish=[],scooters=[],floats=[],dragon=[],skylights=[],bursts=[]
 let rail,circuit,sun,dawn,lift
+let sing
+function streetSinger(){
+ const g=group(root,0,0,0),body=group(g,0,0,0),legs=[],notes=[],suit=0x23325c,skin=0xfff7ed,ink=0x191726
+ g.scale.setScalar(2.25)
+ B(body,0,.89,0,.7,.68,.48,suit,.07)
+ B(body,0,1.07,.25,.23,.29,.04,skin)
+ B(body,0,1.07,.29,.09,.23,.04,red)
+ B(body,0,1.57,0,.91,.78,.77,skin,.15)
+ B(body,0,1.93,-.03,1,.35,.87,0x683927,.14)
+ B(body,.22,1.8,.35,.51,.19,.19,0x683927,.06).rotation.z=-.22
+ const mouth=B(body,0,1.37,.4,.14,.1,.05,0x87263a,.02)
+ for(const d of [-1,1]){
+  const leg=group(body,d*.17,.6,0);legs.push(leg)
+  B(leg,0,-.23,0,.3,.48,.36,suit);B(leg,0,-.49,.04,.32,.2,.46,ink)
+  B(body,d*.18,1.55,.39,.08,.12,.04,ink)
+  B(body,d*.16,1.05,.27,.09,.33,.04,blue).rotation.z=-d*.42
+  B(body,d*.44,.99,d>0?.22:0,.23,.47,.32,suit,.08).rotation.x=d>0?-1.45:0
+  B(body,d*.43,d>0?1.06:.7,d>0?.49:0,.23,.23,.25,skin,.08)
+  const n=group(g,d*.72,2,0);notes.push(n)
+  B(n,0,0,0,.21,.16,.1,amber,.04);B(n,.075,.15,0,.06,.34,.08,amber);B(n,.14,.3,0,.17,.08,.08,amber)
+ }
+ B(body,.32,1.17,.54,.085,.5,.09,ink).rotation.z=.65
+ O(body,.17,1.35,.54,.12,.12,.12,amber)
+ sing=t=>{
+  const beat=Math.sin(t*7),pos=Math.sin(t*.13)
+  g.position.set(105+29*pos,.56+Math.abs(beat)*.12,99.5)
+  g.rotation.y=.85*Math.tanh(5*Math.cos(t*.13))
+  legs[0].rotation.x=beat*.5;legs[1].rotation.x=-beat*.5
+  mouth.scale.y=1+.65*Math.sin(t*12)
+  notes.forEach((n,i)=>{n.position.y=1.8+(t+i*.7)%1.4;n.rotation.z=.23*Math.sin(t*4+i)})
+ }
+}
 function makeWorld(){
+ streetSinger()
  built=true
  const town=group(root,0,0,0),b=(...a)=>B(town,...a),o=(...a)=>O(town,...a)
  const rod=(a,d,c,w=.14)=>beam(town,V(...a),V(...d),w,c)
@@ -292,6 +327,34 @@ const sunriseStrip=add(view,'div','','twDawn')
 sunriseStrip.hidden=true
 sunriseStrip.innerHTML='<i></i><b></b><em></em><small>阿 里 山　 •　 FIRST LIGHT</small>'
 const banner=actionButton(view,'TAIWAN • EXPLORE',welcome);banner.className='jpTitle twExplore';banner.hidden=true
+function allWishes(){
+ openPanel();add(content,'h2','Pingxi • 天燈心願')
+ const live=(state?.lanterns||[]).filter(v=>v.end>nowLive()).reverse()
+ if(!live.length)add(content,'p','The sky is waiting for its first wish.')
+ for(const v of live){
+  const line=add(content,'p',v.text,'skyLine')
+  line.dataset.until=v.end
+  add(line,'small',new Date(v.at).toLocaleString('en-GB',{timeZone:'Asia/Bangkok'})+' · Bangkok')
+ }
+}
+setInterval(()=>{if(dialog.open)for(const n of content.querySelectorAll('.skyLine'))if(+n.dataset.until<=nowLive())n.remove()},1000)
+function sky(now){
+ const list=state.lanterns
+ if(!list?.length)return
+ const [x,y]=project(129,0,121),width=view.clientWidth,h=view.clientHeight
+ if(x<0||x>100||y<0||y>110)return
+ const count=Math.min(list.length,width<680?1:width<1100?2:3)
+ const start=Math.floor(now/8500)*count
+ for(let i=0;i<count;i++){
+  const v=list[(start+i)%list.length],m=messages[i]
+  if(v.end<=now)continue
+  m.hidden=false
+  if(m.textContent!==v.text)m.textContent=v.text
+  m.style.setProperty('--glow',['#a83329','#905000','#11645e','#983758'][v.color])
+  m.style.left=Math.max(92*count/2,Math.min(width-92*count/2,x*width/100))+(i-(count-1)/2)*184+'px'
+  m.style.top=Math.max(43,Math.min(h-145,y*h/100-157))+(reduced?0:Math.sin(clock+i)*6)+'px'
+ }
+}
 window.twTick=dt=>{
  const now=nowLive(),id=here(),inTW=feature(id),show=!!state&&camera.right>51&&camera.left<171&&camera.bottom< -42
  let [xx,yy]=project(60,5,106.5)
@@ -304,7 +367,9 @@ window.twTick=dt=>{
  root.visible=show
  if(!show&&!inTW){for(let u of Object.values(rows))u.row.hidden=true;return}
  if(!built)makeWorld()
+ if(show)sky(now)
  if(!reduced)clock+=dt
+ sing(clock)
  const train=classic.ali.room,route=train?(now-train.start)/48000:now%48000/48000
  trains.forEach((g,i)=>followPath(g,rail,route+(1.5-i)*6.61/rail.getLength()))
  const sunrise=clamp((route-.74)*4)
@@ -335,7 +400,7 @@ window.twTick=dt=>{
     g.position.copy(bike.position);g.position.y+=bike.scale.x*1.19;g.rotation.y=bike.rotation.y
    }
    if(k==='lion'){let [u,v]=parade(i*1.45);g.position.set(u,.48,v)}
-   if(k==='wish'){const l=floats[i];l.visible=true;l.children[0].material=mats[tones[p.item]];l.position.set(g.position.x+Math.sin(t),3.6+t*1.32,z-t*.43);if(p.message&&show){let m=messages[i];m.hidden=false;if(m.textContent!==wishes[p.message])m.textContent=wishes[p.message];place(m,l.position.x,l.position.y+1.66,l.position.z)}}
+   if(k==='wish'){const l=floats[i];l.visible=true;l.children[0].material=mats[tones[p.item]];l.position.set(g.position.x+Math.sin(t),3.6+t*1.32,z-t*.43)}
    if(k==='sky101'){
     const u=p.glide?clamp((now-p.glide)/9200):0
     let y=28*clamp(t/3)*(1-u)
@@ -357,7 +422,7 @@ window.twTick=dt=>{
   if(on){
    let t=(now-mine.at)/1000
    if(k==='sky101'){tools.hidden=t<3||!!mine.glide;info=mine.glide?'Gliding':t<3?'Ascending':'Observation deck'}
-   else if(k==='wish')info=wishes[mine.message]&&mine.message?wishes[mine.message]:privateWish||'Private wish'
+   else if(k==='wish')info='Wish released • 24h'
    else if(k==='ali')info=route>.74?'Sunrise':route>.48?'Tea terraces':'Forest line'
    else if(k==='lion')info=r.seats.length===1?'Lion dance':'Dragon dance'
    else if(k==='scoot')info='Island tour · '+Math.max(0,Math.ceil((mine.until-now)/1000))+'s'
