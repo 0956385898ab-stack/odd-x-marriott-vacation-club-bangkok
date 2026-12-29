@@ -4,27 +4,29 @@ export function japanAction(w,r,p,d,now){
  const id=r.id
  if(now<p.at)throw Error('Arriving…')
  if(id==='sushi'&&Number.isInteger(d.item)&&d.item>=0&&d.item<7){p.food=d.item;p.bite=now}
+ else if(id==='picnic'&&d.item===1){p.feed=now}
+ else if(id==='picnic'&&d.item===2){p.tea=now}
  else if(id==='picnic'){
-  if(w.storm+26000>now)throw Error('Let the petals settle first.')
+
   w.storm=now
  }else if(id==='taiko'){
   if(now-p.beat<160||p.beats>=8)return
   p.beat=now;p.beats=(p.beats||0)+1
-  if(p.beats===8)p.until=now+3200
+  if(p.beats===8)p.until=now+1200
  }else if(id==='dohyo'){
   if(!r.bell||now<r.bell||r.winner||now-p.push<300)throw Error('Wait for the bell')
   p.push=now;r.score=(r.score||0)+(p.slot?-1:1)
-  if(Math.abs(r.score)>=4){r.winner=p.uid;r.end=now+2600}
+  if(Math.abs(r.score)>=4){r.winner=p.uid;r.end=now+1200}
  }else throw Error('Invalid activity')
 }
 export function arriveJapan(w,r,p,d,now){
  const id=r.id
- p.at=now+1800
- if(id==='ramen'){p.flavour=d.item;p.until=p.at+6000}
- if(id==='capsule'){p.until=p.at+3500;w.pendingCapsules??={};w.pendingCapsules[p.uid]=roll(13)}
+ p.at=now
+ if(id==='ramen'){delete w.forms[p.uid];p.flavour=d.item;p.until=p.at+6000}
+ if(id==='capsule'){if(d.turn){w.recentTurns??={};w.recentTurns[p.uid]=[d.turn,...(w.recentTurns[p.uid]||[]).slice(0,31)]}p.until=p.at+3500;w.pendingCapsules??={};w.pendingCapsules[p.uid]=roll(13)}
  if(id==='fortune')p.until=p.at+3400
- if(id==='dohyo'&&r.seats.length===2){r.bell=p.at+3000;r.end=r.bell+45000;r.score=0}
- if(id==='bullet'&&!r.depart){r.depart=p.at+5000;r.end=r.depart+38000}
+ if(id==='dohyo'&&r.seats.length===2){r.bell=p.at;r.end=r.bell+45000;r.score=0}
+ if(id==='bullet'&&!r.depart){r.depart=p.at;r.end=r.depart+38000}
 }
 export async function completeJapan(self,w,r,p,now){
  const uid=p.uid,t=p.until

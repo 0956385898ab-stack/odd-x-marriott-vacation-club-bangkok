@@ -51,7 +51,7 @@ function buildAdventure(s,g,f){
 function motionRide(s){
  let t=s.t
  if(s.cars){
- let u=t<11?.24*ease((t-1)/10):.24+.76*ease((t-12)/21)
+ let u=t<11?.24*ease(t/11):.24+.76*ease((t-12)/21)
  s.cars.forEach((car,i)=>{let q=(1+u+(13-i*3.65)/s.track.getLength())%1,d=s.track.getTangentAt(q)
  car.position.copy(s.track.getPointAt(q))
  let up=V(0,1,0),side=V().crossVectors(up,d).normalize()
@@ -66,7 +66,7 @@ function motionRide(s){
  s.ship.children[0].visible=!s.inside&&(!s.players.length||ab>.94);s.ship.children[1].visible=!s.inside
  s.lift=ab
  }
- if(s.id==='raft'){let u=ease((t-3)/6),p=s.paths[0].getPointAt(u);s.float.position.copy(p);s.float.position.y+=3.56-2.5*ease((u-.86)/.14)}
+ if(s.id==='raft'){let u=ease(t/6),p=s.paths[0].getPointAt(u);s.float.position.copy(p);s.float.position.y+=3.56-2.5*ease((u-.86)/.14)}
 }
 function ridePosition(s,a,j){
  let t=s.t,p=a.play,slot=p.slot,x=(slot%4-1.5)*3,z=14+Math.floor(slot/4)*2,y=.6,rx=0,ry=0,rz=0,hands=.25,legs=0
@@ -80,14 +80,14 @@ function ridePosition(s,a,j){
  if(!p.alien){p.alien=group(p.props,0,3.65,0);for(let k of [-1,1]){box(p.alien,.34*k,.33,0,.1,.72,.1,green);orb(p.alien,.34*k,.75,0,.22,0x92ff30)}}
  p.alien.visible=!!p.alienMode
  }else{
- let race=s.id==='racer',raft=s.id==='raft',q=slot*tau/6,u=ease((t-3-(race?slot*.12:raft?0:slot*.6))/6)
+ let race=s.id==='racer',raft=s.id==='raft',q=slot*tau/6,u=ease(t/(6+(race?slot*.12:raft?0:slot*.6)))
  let v=s.paths[race?slot:0].getPointAt(u),offset=raft?3.64:race?1.44:.72
- let w=ease((t-10.9)/1.9)
+ let w=ease((t-(race||raft?6.5:8))/1)
  x=v.x+(raft?2.08*Math.cos(q):0);z=v.z+(raft?2.08*Math.sin(q):0);y=v.y+offset
  if(!race&&!raft)x+=(slot-1.5)*2.4*(1-ease(u*6))
  if(!race&&!raft)x+=(slot-1.5)*2.4*ease((u-.8)*5)
  if(raft&&u>.86)y-=2.5*ease((u-.86)/.14)
- y=.55+(y-.55)*(1-w)*ease(p.transition/1.1+t);z-=w*25;if(w>.8)y+=offset*ease((w-.8)*5)+10.95*ease((w-.8)*5);legs=1.3*(1-w);hands=u>0&&u<1?2.4:.5
+ y=.55+(y-.55)*(1-w)*1;z-=w*25;legs=1.3*(1-w);hands=u>0&&u<1?2.4:.5
  if(u===1&&!p.splashed){burst(s,x,1,z,32,0xc2faff);p.splashed=true}
  }
  return [x,y,z,rx,ry,rz,hands,legs]

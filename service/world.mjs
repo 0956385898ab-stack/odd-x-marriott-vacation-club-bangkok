@@ -1,12 +1,12 @@
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
 const caps={...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
-const durations={dino:90000,mystery:6100,mega:35000,spiral:13000,racer:13000,raft:13000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
+const durations={dino:90000,mystery:6100,mega:35000,spiral:9000,racer:7500,raft:7500,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
 function add(w,user,id,preferred){
  requireOK(!find(w,user),'Leave your current ride first.')
  const r=w.rooms[id]??={id,seats:[],start:0,end:0,round:crypto.randomUUID()}
- requireOK(!r.start||r.start>Date.now()||!['mega','racer','spiral','raft','ufo'].includes(id),'Next departure only')
+
  requireOK(r.seats.length<caps[id],'Ride is full')
  let slot=preferred??0;while(r.seats.some(p=>p.slot===slot))slot++
  let order=r.count||0
@@ -70,9 +70,9 @@ export async function world(self,input){
  if(Object.hasOwn(japan,id)){
   if(action==='play'){
    requireOK(!r,'Leave your current ride first.')
-   if(id==='ramen')requireOK([0,1,2].includes(d.item)&&!w.forms[me],'Finish the current transformation first.')
-   if(id==='capsule')requireOK(!(w.japanWins[me]?.at+8000>now),'Please wait a few seconds before another turn.')
-   if(id==='bullet')requireOK(!(w.rooms[id]?.depart<=now+1800),'Train departing. Please wait for the next trip.')
+   if(id==='ramen')requireOK([0,1,2].includes(d.item),'Choose a ramen flavour.')
+   if(id==='capsule')requireOK(d.turn?typeof d.turn==='string'&&d.turn.length<=48&&!w.recentTurns?.[me]?.includes(d.turn):!(w.japanWins[me]?.at+8000>now),'Turn already processed.')
+
    add(w,me,id)
    const room=w.rooms[id];room.start||=now
    arriveJapan(w,room,room.seats.find(s=>s.uid===me),d,now)
@@ -88,7 +88,7 @@ export async function world(self,input){
  if(r?.id!==id){
  const dest=w.rooms[id]
  requireOK(!dest||dest.seats.length<caps[id],'Ride is full')
- requireOK(!dest?.start||dest.start>now||!['mega','racer','spiral','raft','ufo'].includes(id),'Next departure only')
+
  if(r)remove(w,me)
  add(w,me,id,preferred)
  }
@@ -97,7 +97,7 @@ export async function world(self,input){
  game.seats.forEach((p,i)=>p.order=i);game.count=game.seats.length;game.owner=game.seats[0].uid
  if(id==='mystery'){game.pick=crypto.getRandomValues(new Uint32Array(1))[0]%19;game.awarded=false;game.col=game.row=0}
  if(id==='claw')game.hook=-3
- game.start=now+(['mega','racer','spiral','raft','ufo'].includes(id)?2200:0)
+ game.start=now
  let duration=id==='run'?game.count*8000+4500:id==='cannon'?game.count*5000+1000:durations[id]??10000
  game.end=duration?game.start+duration:0
  }

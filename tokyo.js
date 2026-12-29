@@ -187,6 +187,47 @@ function buildJapan(){
   const u=(1+f+(1.5-i)*6.68/track.getLength())%1,p=track.getPointAt(u),v=track.getTangentAt(u)
   g.position.set(p.x,Math.max(.47,4.8-Math.max(0,p.z-83)*.14)+.28,p.z);g.rotation.y=Math.atan2(-v.z,v.x)
  })
+
+ // A through service runs outside the boarding loop, even with no riders.
+ const local=jpRail.slice(0,3).map(g=>{
+  const car=g.clone();japanScene.add(car)
+  box(car,0,1.43,0,6.42,.21,3.21,0x267a96)
+  for(let i=-2;i<=2;i++)box(car,i*1.17,1.55,0,.84,.12,1.95,0x294762)
+  return car
+ })
+ const outer=new T.CatmullRomCurve3([[0,140],[41,140],[53,138],[58,127],[58,88],[54,77],[42,75],[0,75],[-42,75],[-54,77],[-58,88],[-58,127],[-53,138],[-41,140]].map(([x,z])=>V(x,0,z)),true)
+ const elevation=z=>Math.max(.47,4.8-Math.max(0,z-83)*.14)
+ const len=outer.getLength()
+ for(let j=0;j<216;j++){
+  const p=outer.getPointAt(j/216),v=outer.getTangentAt(j/216),y=elevation(p.z)
+  B(p.x,y,p.z,len/216+.12,.29,3.15,0x384456,0).rotation.y=Math.atan2(-v.z,v.x)
+  for(let k of [-1,1])B(p.x+k*v.z,y+.18,p.z-k*v.x,len/216+.12,.11,.11,0xb8c8c8,0).rotation.y=Math.atan2(-v.z,v.x)
+  if(j%6===0&&y>1&&Math.abs(p.x-13.5)>3)B(p.x,y/2,p.z,.52,y,.7,navy)
+ }
+ jpAnim.push(()=>local.forEach((g,i)=>{
+  const u=(1-(nowLive()%46000)/46000+i*6.68/len)%1,p=outer.getPointAt(u),v=outer.getTangentAt(u)
+  g.position.set(p.x,elevation(p.z)+.28,p.z);g.rotation.y=Math.atan2(v.z,-v.x)
+ }))
+ // Two koi pools flanking the garden bridge.
+ for(let side of [-1,1]){
+  const x=side*7.8
+  D(x,.17,107.5,3.25,.34,0x398a95,24)
+  for(let i=0;i<9;i++)B(x+3.17*Math.sin(i*tau/9),.37,107.5+3.1*Math.cos(i*tau/9),1.24,.51,1.25,0x879787,.22)
+  for(let j=0;j<3;j++){
+   const fish=group(japanScene,0,0,0)
+   box(fish,0,0,0,1.06,.24,.48,rice,.1);box(fish,.18,.12,0,.43,.13,.41,j===2?gold:scarlet)
+   box(fish,-.61,0,0,.36,.14,.63,scarlet,.06)
+   const crumb=box(japanScene,0,0,0,.18,.14,.18,gold)
+   jpAnim.push(t=>{
+    const age=(nowLive()-Math.max(0,...(classic.picnic.room?.seats||[]).map(p=>p.feed||0)))/1000
+    const a=t*.8+j*2.1,rad=age<5?1.9-1.3*Math.sin(age*Math.PI/5):1.9
+    fish.position.set(x+Math.sin(a)*rad,.48,107.5+Math.cos(a)*rad);fish.rotation.y=a
+    crumb.visible=age<4;crumb.position.set(x+j*.42-.45,.64+Math.max(0,2-age*3),107.4)
+   })
+  }
+  B(side*5,.47,111,2.3,.62,1.57,wood)
+  for(let j=-1;j<=1;j++)D(side*5+j*.62,.92,111,.3,.37,[0x829764,rice,0xe88398][j+1])
+ }
  const petals=[]
  for(let i=0;i<100;i++)petals.push(box(japanScene,0,0,0,.32,.14,.22,i%2?0xff87b5:0xffdfef))
  jpAnim.push(t=>{

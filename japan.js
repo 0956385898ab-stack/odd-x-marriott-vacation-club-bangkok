@@ -1,7 +1,7 @@
 // Shared activities use the existing authenticated world channel.
 const jpUI={},jpRewards=['Maneki-neko','Sakura crown','Kitsune mask','Indigo yukata','Samurai crest','Matsuri coat','Fuji cap','Daruma','Paper lantern','Petal wings','Firefly halo','Sushi buddy','Ramen hat']
 const jpFortunes=[['大吉','Great Blessing','Your kindness will come back to you twice over.'],['中吉','Middle Blessing','A small detour brings a welcome surprise.'],['小吉','Small Blessing','A shared snack will brighten your afternoon.'],['吉','Blessing','Someone will remember your thoughtful words.'],['末吉','Future Blessing','Give a good idea one more day to bloom.']]
-let jpData={},jpLast='',jpSound=false,jpMode='Auto',jpBusy=false
+let jpData={},jpLast='',jpSound=true,jpMode='Auto',jpBusy=false
 const jpTitle=add(view,'div','','jpTitle')
 add(jpTitle,'strong','LITTLE JAPAN')
 add(jpTitle,'span','The Land of Surprises')
@@ -55,27 +55,57 @@ async function enterJapan(id,item){
  const a=mineActor()
  if(!a)return club.toast('Use your personal link to play.')
  if(jpBusy)return
+ if(id==='taiko')unlockFestival()
  if(id==='fortune'&&jpData.fortune?.day===new Date(nowLive()+25200000).toISOString().slice(0,10))return jpResult(id,jpData.fortune.pick)
  if(id==='ramen'&&item==null)return jpMenu()
  if(a.liveRoom===id)return
  jpBusy=true
  try{
   if(a.liveRoom&&(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom)))return
-  if(await command('play',id,{item})){
+  if(await command('play',id,{item,turn:id==='capsule'?crypto.randomUUID():undefined})){
    const [,,x,z]=jpSites[id];activeGame=null;bar.hidden=true
-   travel(x,1.6-z*.6,Math.max(30,aspect*20),true)
+   if(id==='bullet'){stopCamera();tracking=a;following=true;zoom=68/Math.max(30,aspect*20);trackCamera(1);move()}else travel(x,1.6-z*.6,Math.max(30,aspect*20),true)
   }
  }finally{jpBusy=false}
 }
 const foods=['Salmon','Tuna','Tamago','Shrimp','Cucumber','Wasabi','Matcha']
+let jpMusic,jpNext=0,jpStep=0,jpMix
+function unlockFestival(){
+ if(!jpSound||!window.AudioContext)return
+ jpMusic??=new AudioContext()
+ if(!jpMix){jpMix=jpMusic.createGain();jpMix.connect(jpMusic.destination)}
+ jpMusic.resume().catch(()=>{})
+}
+function festivalVoice(hz,len,amp,drum=false,time=jpMusic.currentTime){
+ const osc=jpMusic.createOscillator(),gain=jpMusic.createGain()
+ osc.type=drum?'sine':'triangle'
+ osc.frequency.setValueAtTime(hz,time)
+ if(drum)osc.frequency.exponentialRampToValueAtTime(52,time+.16)
+ gain.gain.setValueAtTime(.0001,time)
+ gain.gain.linearRampToValueAtTime(amp,time+.008)
+ gain.gain.exponentialRampToValueAtTime(.0001,time+len)
+ osc.connect(gain);gain.connect(jpMix);osc.start(time);osc.stop(time+len+.01)
+}
+function festivalMix(){
+ if(!jpMusic)return
+ const play=jpSound&&!paused&&!document.hidden&&visible&&mineActor()?.liveRoom==='taiko'&&camera.left<46&&camera.right>24&&camera.bottom< -53&&camera.top> -74
+ const t=jpMusic.currentTime
+ jpMix.gain.setTargetAtTime(play?volume:0,t,.018)
+ if(!play){jpNext=0;jpStep=0;return}
+ if(jpNext<t-.1)jpNext=t+.02
+ const melody=[392,440,523,659,587,523,440,0,392,523,587,784,659,587,523,440]
+ while(jpNext<t+.12){
+  const i=jpStep++%16,h=melody[i]
+  if(h)festivalVoice(h,.29,.12,false,jpNext)
+  if(i%2===0){festivalVoice(i%4?138:196,.24,.17,true,jpNext);festivalVoice(i<8?196:261.63,.4,.07,false,jpNext)}
+  jpNext+=.21
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&jpMix)jpMix.gain.value=0})
 function jpHit(id,item){
  if(mineActor()?.liveRoom!==id)return
  if(id==='taiko'&&jpSound){
-  audioCtx??=new AudioContext();audioCtx.resume()
-  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime
-  osc.frequency.setValueAtTime(176,t);osc.frequency.exponentialRampToValueAtTime(48,t+.21)
-  gain.gain.setValueAtTime(volume*.52,t);gain.gain.exponentialRampToValueAtTime(.001,t+.32)
-  osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(t+.33)
+  unlockFestival();if(jpMusic)festivalVoice(217,.38,.62,true)
  }
  command('interact',id,{item})
 }
@@ -92,10 +122,10 @@ for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
  start.className='jpStart'
  const exit=actionButton(row,'EXIT',()=>command('leave',id));exit.className='jpExit'
  const act=(txt,fn)=>actionButton(tools,txt,fn)
- if(id==='picnic')act('SAKURA STORM!',()=>jpHit(id))
+ if(id==='picnic'){act('Feed koi',()=>jpHit(id,1));act('Tea break',()=>jpHit(id,2));act('SAKURA STORM!',()=>jpHit(id))}
  if(id==='taiko'){
   act('BEAT • Space',()=>jpHit(id))
-  const mute=act('Sound off',()=>{jpSound=!jpSound;mute.textContent=jpSound?'Sound on':'Sound off'})
+  const mute=act('♫ Music on',()=>{jpSound=!jpSound;unlockFestival();festivalMix();mute.textContent=jpSound?'♫ Music on':'Music off'})
  }
  if(id==='dohyo')act('PUSH!',()=>jpHit(id))
  if(id==='sushi')foods.forEach((v,i)=>act(v,()=>jpHit(id,i)))
@@ -103,6 +133,7 @@ for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
  jpUI[id]={row,caption,start,tools,exit,x,z}
 }
 function jpFrame(dt){
+ festivalMix()
  const show=camera.bottom< -35&&camera.left<60&&camera.right> -60
  if(show||Object.keys(jpSites).includes(mineActor()?.liveRoom))buildJapan()
  japanScene.visible=show
@@ -129,14 +160,16 @@ function jpFrame(dt){
    const compact=view.clientHeight<430&&!active
    if(compact&&cy< -58&&cy> -66&&68/zoom>=98)py=30+(z-91)*1.21
    row.style.left='clamp(103px,'+px+'%,calc(100% - 103px))'
-   row.style.top='clamp(4px,'+py+'%,calc(100% - '+(active&&id==='sushi'?225:active?160:compact?66:view.clientWidth<700?156:105)+'px))'
+   row.style.top='clamp(4px,'+py+'%,calc(100% - '+(active&&id==='sushi'?225:active&&id==='picnic'?202:active?160:compact?66:view.clientWidth<700?156:105)+'px))'
    start.hidden=active;exit.hidden=!active;tools.hidden=!active||away;row.classList.toggle('jpActive',active)
    let status=s.players.length+'/'+s.cap
    if(active){
+
     if(now<mine.at)status='Arriving'
     else if(id==='dohyo')status=!r.bell?'Waiting for a rival':r.winner?r.winner===mine.uid?'Winner!':'Good match':now<r.bell?Math.ceil((r.bell-now)/1000):'Push! '+r.score
     else if(id==='taiko')status=(mine.beats||0)+'/8 '+(Math.floor(now/420)%2?'●':'○')
-    else if(id==='bullet')status=now<r.depart?'Leaving in '+Math.ceil((r.depart-now)/1000)+'s':'On board'
+    else if(id==='picnic')status=jpStorm-12000>Math.max(mine.feed||0,mine.tea||0)&&now<jpStorm?'Petal shower':now-mine.tea<5000&&mine.tea>(mine.feed||0)?'Matcha time':now-mine.feed<5000?'Koi feeding':'Picnic by the pond'
+    else if(id==='bullet')status=now<r.depart?'Leaving in '+Math.ceil((r.depart-now)/1000)+'s':['Festival','Hot springs','Shrine','Mt Fuji','Food Street','Station'][Math.min(5,Math.floor((now-r.depart)/6500))]+' · '+Math.max(0,Math.ceil((r.end-now)/1000))+'s'
    }
    const msg=s.title+' · '+status
    if(caption.textContent!==msg)caption.textContent=msg
@@ -197,6 +230,7 @@ function jpProps(a,id){
   roundJP(g,0,0,0,.66,.36,.63,cream);roundJP(g,0,.18,0,.63,.14,.6,0xd49145)
   for(let k of [-1,1])box(g,.3+k*.092,.64,0,.05,1.26,.05,wood).rotation.z=-.39
  }
+ if(id==='picnic'){roundJP(g,0,0,0,.32,.28,.32,cream);roundJP(g,0,.21,0,.28,.05,.28,0x619447)}
  if(id==='taiko')for(let k of [-1,1])box(g,k*.54,1.27,.64,.12,.12,1.34,wood)
  if(id==='fortune'){box(g,0,1.1,.74,.52,.74,.52,wood);box(g,0,1.64,.74,.12,.76,.13,cream)}
  if(id==='capsule')for(let k of [-1,1])roundJP(g,0,0,0,.63,.36,.63,k<0?cream:0xf24f67)
@@ -249,7 +283,7 @@ window.jpPose=a=>{
   }else if(id==='dohyo'&&a.jpSuit){
    a.jpSuit.rotation.z=room.winner&&room.winner!==uid?1.32:now-p.push<240?.3:0
    icon=room.winner===uid?'🏆':room.bell>now?String(Math.ceil((room.bell-now)/1000)):''
-  }else if(id==='picnic'){a.body.rotation.z=.08*Math.sin(t*1.6+p.slot);icon=Math.sin(t*1.3+p.slot)>.68?'💬':''}
+  }else if(id==='picnic'){a.body.rotation.z=.08*Math.sin(t*1.6+p.slot);g.visible=now-p.tea<4900&&p.tea>(p.feed||0);g.position.set(.4,1.23+.25*Math.sin(t*4),.71);if(g.visible||now-p.feed<5000)a.arms[0].rotation.x=-1.41+.31*Math.sin(t*4);icon=g.visible?'🍵':now-p.feed<5000?'🐟':Math.sin(t*1.3+p.slot)>.68?'💬':''}
  }
  if(uid===myUid()&&jpData.fortune?.pick===0&&now-jpData.fortune.at<3600)icon='🌟✨'
  if(icon||a.jpMarked){a.icon.textContent=icon;a.jpMarked=!!icon;if(icon)place(a.icon,a.root.position.x+1.45,a.root.position.y+3.2,a.root.position.z)}
