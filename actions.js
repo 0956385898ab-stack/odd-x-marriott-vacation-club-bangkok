@@ -60,6 +60,7 @@ function pose(a,dt){
  if(icon)place(a.icon,p.x+1.15,p.y+(sleep?1:1.96)+.22*Math.sin(t),p.z);
 }
 function advance(a,dt){
+ if(a.manual&&a.cell.witch)dt*=2.3
  let p=a.root.position;if(chosen===a){if(a.seat?.ride)pose(a,dt);return};a.wait-=dt;
  if(a.leaving){if(a.seat?.ride)p.set(a.cell.x,.09,a.cell.z);p.lerp(new T.Vector3(a.cell.x,.09,a.cell.z),Math.min(1,dt*4));if(dist(p,a.cell)<.05){a.leaving=false;release(a);a.wait=a.manual?0:4+Math.random()*14}}
  else if(a.wait<=0){

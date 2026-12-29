@@ -113,7 +113,7 @@ for(let s of signs){
 refreshSigns();
 
 let targetPerson=null;
-const quickCountries=[['Little Japan',0,118.5],['Little Taiwan',91.5,103.5]]
+const quickCountries=[['Little Japan',0,118.5],['Little Taiwan',91.5,103.5],['The Witching World',-97.5,118.5]]
 function visitCountry([name,x,z]){
  const a=mineActor()
  if(!a)return travel(x,1-z*.6,46)

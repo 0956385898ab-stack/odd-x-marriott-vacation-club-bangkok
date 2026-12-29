@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
- window.twSync?.(data);window.jpSync?.(data)
+ window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
@@ -162,9 +162,9 @@ function groundTap(e){
  }else tapPoint=point
 }
 function updateExit(){
- const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id]||!!window.twSite?.(id);refreshSigns()
+ const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id]||!!(window.twSite?.(id)||window.witchSite?.(id));refreshSigns()
  if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
- else if(jpSites[id]||window.twSite?.(id)){bar.hidden=true;activeGame=null;lens=null}
+ else if(jpSites[id]||(window.twSite?.(id)||window.witchSite?.(id))){bar.hidden=true;activeGame=null;lens=null}
  else if(activeGame&&activeGame.id!==id){
  if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
  }

@@ -210,3 +210,11 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 .skyLine{overflow-wrap:anywhere;white-space:pre-wrap;border-bottom:1px solid #ad937e;padding:12px 0}.skyLine small{display:block;margin-top:8px}
 
 .twSingerName{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:700 14px/1.35 system-ui;letter-spacing:1px;color:#ffdf87;background:#39211ced;border:1px solid #e7b653;padding:3px 9px;border-radius:9px;z-index:4}
+#world .witchRow{background:#281b49f5;color:#fff2c2;border:1px solid #c99c62;max-width:206px;z-index:8;text-align:center}
+#world .witchRow .jpStart{background:#ffe19c;color:#2f174a;min-height:44px;font-weight:800}
+#world .witchRow.jpActive{max-width:94%;z-index:32;transform:translateX(-50%);white-space:normal}
+#world .witchRow button{min-height:44px;min-width:44px}
+#view .witchAtlas,#view .witchHour{position:absolute;left:8px;top:44px;background:#382051;color:#ffdf91;border:1px solid #bd9850;min-height:44px;padding:8px;z-index:20}
+#view .witchHour{top:92px}
+
+#world .witchPin{font:600 11px system-ui;max-width:120px;background:#271840ed;color:#ffe9a9;border:1px solid #ffcd7e;padding:6px 8px;cursor:pointer;min-height:34px} @media(pointer:coarse){#world .witchPin{min-height:44px}}

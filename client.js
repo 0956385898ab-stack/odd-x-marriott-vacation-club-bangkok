@@ -76,7 +76,7 @@ function expressionPanel(p,id,own){
 }
 function profile(a){
  let id=uid(a),info=one('profile',id)||{},p=panel(a.name+(a.profile.giantBadge?' · 管理員':''),a.profile.department),own=id===me
- expressionPanel(p,id,own)
+ expressionPanel(p,id,own);window.petInfo?.(p,id,own)
  if(info.status)add(p,'blockquote',info.status)
  if(info.bio)add(p,'p',info.bio)
  if(info.birthday)add(p,'p','Birthday · '+info.birthday+(born(id)?'  🎂 Happy birthday!':''))
@@ -101,7 +101,7 @@ function editMe(){
  btn(p,'Save profile',async()=>{await save('profile',{data:{bio:bio.value,status:status.value,birthday:birthday.value,display:checks.filter(j=>j[1].checked).map(j=>j[0])}});profile(human(me))},'primary')
 }
 function backpack(){
- const p=panel('Backpack','MY WARDROBE');if(member())window.taiwanBag?.(p)
+ const p=panel('Backpack','MY WARDROBE');if(member()){window.witchBag?.(p);window.taiwanBag?.(p)}
  if(!member())return locked(p)
  const current=wardrobe(me),owned=items().filter(i=>one('claim',me+'_'+i.id))
  const worn=i=>current[i.slot]?.id===i.id

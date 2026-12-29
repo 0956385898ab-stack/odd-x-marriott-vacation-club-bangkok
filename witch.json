@@ -1,0 +1,174 @@
+{
+  "sites": {
+    "wc": [
+      "Grand Magic Castle",
+      "ENTER THE CASTLE",
+      -147,
+      105,
+      45
+    ],
+    "wk": [
+      "Witch’s Kitchen",
+      "BREW A POTION",
+      -185,
+      106,
+      6
+    ],
+    "wd": [
+      "Dragon Rider",
+      "RIDE A DRAGON",
+      -103,
+      104,
+      36
+    ],
+    "wm": [
+      "Hungry Monster",
+      "FEED ME!",
+      -225,
+      106,
+      18
+    ],
+    "wr": [
+      "Broomstick Madness",
+      "LET’S FLY!",
+      -224,
+      139,
+      30
+    ],
+    "wb": [
+      "Magic Battle",
+      "JOIN MAGIC BATTLE",
+      -184,
+      139,
+      90
+    ],
+    "wf": [
+      "Mushroom Madness",
+      "ENTER THE MAGIC FOREST",
+      -143,
+      139,
+      30
+    ],
+    "wh": [
+      "Haunted Mansion",
+      "BECOME A GHOST",
+      -226,
+      174,
+      60
+    ],
+    "we": [
+      "Creature Hatchery",
+      "HATCH MY MAGICAL PET",
+      -98,
+      139,
+      7
+    ],
+    "wp": [
+      "Mystery Portal",
+      "ENTER THE UNKNOWN",
+      -190,
+      174,
+      26
+    ],
+    "ws": [
+      "Forbidden Spellbook",
+      "CAST A MYSTERY SPELL",
+      -264,
+      139,
+      25
+    ],
+    "w0": [
+      "Broomstick Boutique",
+      "FLYING TOOLS",
+      -151,
+      174,
+      0
+    ],
+    "w1": [
+      "Witch & Wizard Fashion",
+      "TRY ON",
+      -120,
+      174,
+      0
+    ],
+    "w2": [
+      "Magic Wand Shop",
+      "CHOOSE WAND",
+      -90,
+      174,
+      0
+    ],
+    "w3": [
+      "Mystical Accessories",
+      "ACCESSORIES & PETS",
+      -263,
+      174,
+      0
+    ]
+  },
+  "pets": [
+    "Baby Fire Dragon",
+    "Baby Ice Dragon",
+    "Rainbow Dragon",
+    "Phoenix",
+    "Unicorn",
+    "Flying Cat",
+    "Three-Eyed Monster",
+    "Mini Ghost",
+    "Crystal Fox",
+    "Magical Owl",
+    "Tiny Witch",
+    "Flying Mushroom",
+    "Golden Griffin",
+    "Celestial Rabbit",
+    "Shadow Wolf",
+    "Star Spirit"
+  ],
+  "goods": [
+    [
+      "Golden Broomstick",
+      "Crystal Broomstick",
+      "Rainbow Broomstick",
+      "Flaming Broomstick",
+      "Ice Broomstick",
+      "Flying Vacuum Cleaner",
+      "Flying Sofa",
+      "Flying Carpet",
+      "Flying Bathtub",
+      "Giant Flying Banana"
+    ],
+    [
+      "Witch Hat",
+      "Wizard Robe",
+      "Magical Cape",
+      "Galaxy Dress",
+      "Dark Wizard Costume",
+      "Golden Sorcerer Outfit",
+      "Crystal Crown",
+      "Moonlight Fashion",
+      "Fantasy Boots"
+    ],
+    [
+      "Crystal Wand",
+      "Fire Wand",
+      "Rainbow Wand",
+      "Golden Wand",
+      "Giant Lollipop Wand",
+      "Moon Wand",
+      "Dragon Wand",
+      "Star Wand"
+    ],
+    [
+      "Magical Wings",
+      "Floating Crown",
+      "Crystal Halo",
+      "Galaxy Aura",
+      "Mini Ghost",
+      "Flying Cat",
+      "Magical Butterflies",
+      "Floating Stars",
+      "Mansion Jewel",
+      "Witching Hour Halo"
+    ]
+  ]
+}
