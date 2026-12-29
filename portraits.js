@@ -43,7 +43,9 @@ window.greet=(a,label)=>{focus(a);a.tag.textContent=a.name+' · '+label;setTimeo
 $('reset').onclick=()=>{clearPick();switchTo(0)}
 window.dressTick=a=>{
  if(a.hero){const pony=a.body.getObjectByName('moonPony');if(pony)pony.rotation.z=.014*Math.sin(elapsed*3)}
- const riding=a.action!=='idle'&&!!a.seat,scale=riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
+ const giant=a.profile.giantBadge&&!a.play&&!a.seat&&!a.jpSuit&&!a.twHide
+ if(a.profile.giantBadge)a.hit.classList.toggle('giantHit',!!giant)
+ const riding=a.action!=='idle'&&!!a.seat,scale=giant?4.15:riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
  window.magicTick?.(a);if(a.play)a.body.position.y=(a.body.userData.lift||0)*scale*(a.play.size??1)*(a.magicScale||1);a.body.scale.setScalar(scale*(a.play?.size??1)*(a.magicScale||1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*a.body.scale.x);a.fx?.forEach(f=>f(elapsed))
  if(a.envelope){a.envelope.hidden=a.hit.hidden;place(a.envelope,a.root.position.x+1.4,a.root.position.y+scale*2.74,a.root.position.z)}
  if(a.bubble){a.bubble.hidden=a.hit.hidden||!(a.tag.classList.contains('active')||a===chosen);place(a.bubble,a.root.position.x,a.root.position.y+scale*2.75+.94,a.root.position.z)}
@@ -52,7 +54,7 @@ window.updateCast=()=>{
  for(let r of club.all('person').reverse()){
  let a=people.find(a=>club.uid(a)===r.id)
  if(!a){let p={...r.data,id:r.id,look:details.length,scale:1};details.push(p);spawn(details.length-1,p);a=people.at(-1)}
- Object.assign(a.profile,r.data);a.name=a.tag.title=a.tag.textContent=r.data.name;a.tag.classList.toggle('manager',r.data.manager);a.hit.setAttribute('aria-label',a.name)
+ Object.assign(a.profile,r.data);a.name=a.tag.title=a.tag.textContent=r.data.name;a.tag.classList.toggle('manager',r.data.manager);a.tag.classList.toggle('giantBadge',!!r.data.giantBadge);a.hit.setAttribute('aria-label',a.name)
  if(![...dept.options].some(o=>o.value===r.data.department))dept.add(new Option(r.data.department,r.data.department))
  }
  for(let a of people){

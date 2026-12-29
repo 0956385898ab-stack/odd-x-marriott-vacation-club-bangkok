@@ -74,7 +74,11 @@ export default {async fetch(req,env,ctx){
  if(op==='manage'){
  check(admin&&['event','person','item'].includes(kind))
  let key=id||'u-'+crypto.randomUUID();check(/^[a-zA-Z0-9-]{1,80}$/.test(key))
- if(kind==='person')await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager})
+ if(kind==='person'){
+  const prev=(await get(kind,key))?.data
+  const gender=['F','M'].includes(d.gender)?d.gender:prev?.gender
+  await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
+ }
  if(kind==='item'){
  const base=catalog.find(i=>i.id===d.base);check(base&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}

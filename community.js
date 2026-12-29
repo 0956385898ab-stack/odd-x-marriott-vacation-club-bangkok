@@ -819,7 +819,7 @@ function expressionPanel(p,id,own){
  window.refreshPanel=()=>{if(wrap.isConnected&&(!own||me===id))draw()}
 }
 function profile(a){
- let id=uid(a),info=one('profile',id)||{},p=panel(a.name,a.profile.department),own=id===me
+ let id=uid(a),info=one('profile',id)||{},p=panel(a.name+(a.profile.giantBadge?' · 管理員':''),a.profile.department),own=id===me
  expressionPanel(p,id,own)
  if(info.status)add(p,'blockquote',info.status)
  if(info.bio)add(p,'p',info.bio)
