@@ -31,13 +31,13 @@ export default {async fetch(req,env,ctx){
  const action=d.action
  check(typeof action==='string'&&(action==='snapshot'||me&& !admin))
  check(!['uid','actor','author','target','player','character','userId'].some(k=>Object.hasOwn(JSON.parse(raw),k)))
- check(!d.uid&&!d.author&&!d.actor&&!d.target&&!d.player&&(!to||action==='invite'))
- if(action==='invite')check(await valid(to))
+ check(!d.uid&&!d.author&&!d.actor&&!d.target&&!d.player&&(!to||['invite','carry'].includes(action)))
+ if(['carry','invite'].includes(action))check(typeof to==='string'&&await valid(to))
  let res=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action,id,to,d})})
  let data=await res.json();return reply(data,data.error?403:200)
  }
  if(op==='state'){
- let {results}=await sql("SELECT * FROM records WHERE kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',+admin,+!!me).all()
+ let {results}=await sql("SELECT * FROM records WHERE (kind='shortcut' AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
  return reply({me:me||'',rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
@@ -107,6 +107,10 @@ if(op==='expression'){
  let birthday=text(d.birthday||'',5);check(!birthday||/^\d\d-\d\d$/.test(birthday)&&!isNaN(Date.parse('2000-'+birthday))&&new Date('2000-'+birthday).toISOString().slice(5,10)===birthday,'Use MM-DD')
  let display=[];for(let i of d.display||[])if(await get('claim',me+'_'+i))display.push(i)
  await put('profile',me,{bio:text(d.bio,500),status:text(d.status,70),birthday,display})
+ }else if(op==='shortcut'){
+ check(!admin&&Number.isInteger(d.index)&&d.index>=0&&d.index<5&&typeof id==='string'&&id.length<100)
+ check(!id||/^magic:[0-4]:[0-9]{1,2}$/.test(id)||await get('claim',me+'_'+id))
+ await put('shortcut',me+'_'+d.index,{item:id},me)
  }else if(op==='wear'){
  const it=await item(id);check(it)
  let key=me+'_'+id
@@ -128,7 +132,7 @@ if(op==='expression'){
  await put(op,id||crypto.randomUUID(),body,to)
  }else check(false)
  }
- notify(['msg','read'].includes(op)?[me,to]:op==='grant'?[to,'admin']:[]);return reply({ok:true})
+ notify(op==='shortcut'?[me]:['msg','read'].includes(op)?[me,to]:op==='grant'?[to,'admin']:[]);return reply({ok:true})
  }catch(e){return reply({error:e.message.startsWith('D1')?'Storage unavailable':e.message.slice(0,90)},400)}
 }}
 

@@ -1,0 +1,70 @@
+header .brand{justify-content:flex-start;gap:12px;white-space:nowrap}
+header .brand span{font:500 clamp(21px,2.1vw,34px)/1 Georgia,serif;letter-spacing:-.04em}
+header .brand small{display:block;font:600 9px/1.3 Arial;letter-spacing:.35em;text-transform:uppercase;color:#d7c1a2;margin-top:5px}
+header .brand b{font-size:29px}
+@media(max-width:760px){header .brand{gap:6px;max-width:none}header .brand span{font-size:clamp(16px,4.9vw,24px)}header .brand b{font-size:22px}header .brand small{font-size:8px}}
+@media(min-width:981px) and (max-width:1300px){header{height:auto;flex-wrap:wrap;padding-block:10px}header nav{gap:14px}}
+.expRail,.expRail>div,.expNav{display:flex;align-items:center;gap:4px}
+.expRail{grid-column:1/-1;flex-wrap:wrap;justify-content:space-between;background:#211c19;color:#fff6e8;padding:6px;gap:5px;border-top:1px solid #644d3e}
+.expRail>div{overflow:auto;max-width:100%;scrollbar-width:thin}
+.expRail button,#view .xpToggle,#view .xpDrop{color:#fff5e5;background:#392d27;border:1px solid #655044;border-radius:6px;font:600 12px/1.1 system-ui;padding:8px 11px;min-height:36px;white-space:nowrap;touch-action:manipulation;cursor:pointer}
+#stage .expRail button:hover,#stage .expRail [aria-pressed=true],#stage #exploreWorld,#view .xpDrop{color:#271c12;background:#ffdc91}
+#stage .expRail [hidden],#view .xpDrop[hidden],#view .xpMini[hidden],#view .xpStick[hidden]{display:none}
+.expSlots{flex:1 1 340px}.expSlots button:not(:last-child){flex:1;min-width:36px;overflow:hidden;text-overflow:ellipsis}
+#view .xpToggle,#view .xpMini,#view .xpDrop,#view .xpStick{position:absolute;z-index:64;right:12px;top:10px;touch-action:none}
+#view .xpMini{top:53px;width:min(236px,30%);height:auto;border:1px solid #f6dca8a8;border-radius:9px;background:#211b29ee;cursor:crosshair}
+#view .xpDrop{left:12px;right:auto;bottom:66px;top:auto;min-height:44px}
+#view .xpStick{top:auto;bottom:22px;right:16px;width:94px;height:94px;display:grid;place-items:center;border:2px solid #fff9;border-radius:50%;background:#20152880;user-select:none}
+.xpNub{width:37px;height:37px;border:2px solid white;background:#ffda83;border-radius:50%;pointer-events:none}
+#world .tag.myName:not([hidden]){visibility:visible;background:#ffda82;color:#301d13;z-index:7}
+#world:not(.labels) .tag:not(.myName){visibility:hidden}
+.expNav{flex-wrap:wrap;margin:12px 0}
+#panel .expNav button,#panel .expTile button{cursor:pointer;min-height:44px;border:0;background:#ebe2d7;color:#372821;padding:9px 12px;border-radius:5px;margin:0;font:600 13px system-ui}
+#panel .expNav button[aria-pressed=true]{background:#812b3d;color:white}
+.expGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.expTile{display:flex;background:#f1e8dc;align-items:stretch;border-radius:8px;overflow:hidden}
+#panel .expTile button{background:transparent;text-align:left;min-width:44px}
+#panel .expTile button:hover{background:#e5d3bf}
+#panel .expTile button:first-child{flex:1}
+#panel .expTile span{font-size:23px;display:block;margin-bottom:5px}
+#panel .expTile small{display:block;font:12px/1.45 system-ui;letter-spacing:0;text-transform:none;color:#725643}
+#panel .expTile button+button{color:#945321;font-size:19px}
+.packLayout{display:grid;grid-template-columns: minmax(145px,27%) minmax(0,1fr);gap:20px}
+.packLook{text-align:center}.packLook b{display:block;margin:6px}
+.packLook canvas{max-width:100%}.packRack{max-height:42vh;overflow:auto}
+.mobileWorld .expRail>div{width:100%;justify-content:space-between;scrollbar-width:none}
+.mobileWorld .expRail button{font-size:11px;padding:5px;min-height:44px;flex:auto}
+.mobileWorld #view .xpMini{width:min(85%,310px);top:60px}
+.mobileWorld #view .xpToggle{min-height:44px}
+.mobileWorld #view .xpDrop{bottom:105px}
+.mobileWorld #view .xpStick{bottom:65px}
+@media(max-width:640px){.packLayout{display:block}.packLook canvas{width:75px;height:auto}.packLook button{min-height:44px}.packRack{max-height:none}#panel input[type=search]{font-size:16px}}
+@media(max-height:500px){.mobileWorld #view .xpStick{bottom:8px;width:80px;height:80px}.mobileWorld #view .xpMini{width:220px}}
+
+body:not(.mobileWorld) #stage :is(.districts,.tools){flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:#866f58 transparent;gap:12px}
+body:not(.mobileWorld) #stage :is(.districts,.tools)>*{flex-shrink:0;white-space:nowrap}
+#stage .tools #exploreWorld{padding:8px 13px;border-radius:4px;font-weight:bold}
+body.mobileWorld #stage #view{height:clamp(290px,calc(100dvh - 312px),69dvh)!important}
+body.mobileWorld #stage #view #findMeNow{bottom:10px}
+body.mobileWorld #stage #view .xpStick{bottom:12px}
+body.mobileWorld #stage #view .xpDrop{bottom:65px}
+.mobileWorld #stage .worldQuick button{min-width:44px}
+.mobileWorld #stage .expRail button{min-width:44px}
+.mobileWorld #stage .expSlots button:not(:last-child){min-width:44px}
+.mobileWorld #stage .expRail{padding:3px;gap:2px}
+@media(max-height:550px) and (orientation:landscape){body.mobileWorld #stage #view{height:calc(100dvh - 52px)!important;min-height:210px}}
+body:not(.mobileWorld) #stage .expRail .expSlots{min-width:310px}
+#stage .expRail button{font-family:Arial,sans-serif}
+#stage .expRail .expCams,#stage .expRail .expShort{flex-shrink:0}
+#stage .expRail .expSlots:not([hidden]){display:flex}
+#stage .expRail .expSlots[hidden]{display:none}
+#stage .expRail button:hover{cursor:pointer}
+
+#stage #view .xpMini{box-shadow:0 4px 14px #19161330}
+#stage #view .xpDrop{z-index:72}
+#stage .expRail .expSlots button[aria-pressed=true]{border-color:#deba7d}
+body:not(.mobileWorld) #stage .tools{gap:9px}
+body:not(.mobileWorld) #stage .tools button:not(#exploreWorld){font-size:12px}
+#stage .expRail button:focus-visible,#stage #view .xpToggle:focus-visible{outline:2px solid white}
+@media(min-width:781px){.brand span{font-size:clamp(25px,2.35vw,36px)}}
+@media(max-width:370px){.mobileWorld #stage .worldQuick button{font-size:10px}}

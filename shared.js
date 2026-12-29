@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
- window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
+ window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
@@ -64,7 +64,7 @@ function hydrate(data){
  actionButton(line,'JOIN',async()=>{if(await command('accept',i.id))openLive(i.game)})
  actionButton(line,'DECLINE',()=>command('decline',i.id))
  }
- const sig=JSON.stringify([myUid(),data.rooms])
+ const sig=JSON.stringify([myUid(),data.rooms,data.pairs])
  if(sig!==signature||data.moves[myUid()]?.stamp===data.now){signature=sig;drawBar();render(0)}
 }
 function openLive(id){if(games[id])showGame(id,true);else pickRide(id)}

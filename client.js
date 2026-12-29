@@ -76,6 +76,7 @@ function expressionPanel(p,id,own){
 }
 function profile(a){
  let id=uid(a),info=one('profile',id)||{},p=panel(a.name+(a.profile.giantBadge?' · 管理員':''),a.profile.department),own=id===me
+ if(!own&&member())window.offerCarry?.(p,id)
  expressionPanel(p,id,own);window.petInfo?.(p,id,own)
  if(info.status)add(p,'blockquote',info.status)
  if(info.bio)add(p,'p',info.bio)
@@ -100,30 +101,59 @@ function editMe(){
  let checks=all('claim').filter(r=>product(r.data.item)?.elite).map(r=>{let i=r.data.item,b=field(p,product(i).name,'','checkbox');b.checked=v.display?.includes(i);return [i,b]})
  btn(p,'Save profile',async()=>{await save('profile',{data:{bio:bio.value,status:status.value,birthday:birthday.value,display:checks.filter(j=>j[1].checked).map(j=>j[0])}});profile(human(me))},'primary')
 }
-function backpack(){
- const p=panel('Backpack','MY WARDROBE');if(member()){window.witchBag?.(p);window.taiwanBag?.(p)}
+function inventory(){
+ if(!member())return []
+ const owned=new Set(all('claim').filter(r=>r.recipient===me).map(r=>r.data.item))
+ return [...items().filter(i=>owned.has(i.id)),...(window.magicInventory?.()||[])]
+}
+function pinned(){
+ const owned=new Map(inventory().map(it=>[it.id,it]))
+ return Array.from({length:5},(_,i)=>owned.get(one('shortcut',me+'_'+i)?.item))
+}
+function isOn(i){return i.magic?i.worn:wardrobe(me)[i.slot]?.id===i.id}
+async function togglePin(i){
+ if(!member())return
+ if(i.magic)await window.toggleMagic(i)
+ else await save('wear',{id:i.id,data:{remove:isOn(i)}})
+}
+function editPins(index=0){
+ let p=panel('Quick slots','BACKPACK   /   5 SHORTCUTS')
  if(!member())return locked(p)
- const current=wardrobe(me),owned=items().filter(i=>one('claim',me+'_'+i.id))
- const worn=i=>current[i.slot]?.id===i.id
- function section(title,group,active){
- add(p,'h3',title)
- if(!group.length)add(p,'p',active?'Original outfit':'Items you take off will appear here.')
- for(const i of group){
- let row=add(p,'div','','packRow'),txt=add(row,'div')
- row.style.borderLeftColor=i.color
- add(txt,'b',i.name)
- const prev=current[i.slot]
- add(txt,'small',i.slot+(!active&&prev?' · Replaces '+prev.name:''))
- btn(row,active?'Put away':'Wear',async()=>{
- await save('wear',{id:i.id,data:{remove:active}})
- backpack();toast(active?i.name+' stored':prev?prev.name+' stored · Wearing '+i.name:'Wearing '+i.name)
- })
+ const nav=add(p,'div','','expNav')
+ pinned().forEach((it,i)=>btn(nav,(i+1)+' '+(it?.name||'＋'),()=>editPins(i)).setAttribute('aria-pressed',index===i))
+ const apply=async id=>{await save('shortcut',{id,data:{index}});dialog.close();toast('Slot '+(index+1)+' updated')}
+ btn(p,'Clear slot '+(index+1),()=>apply(''))
+ add(p,'h3','Choose an item for slot '+(index+1))
+ let list=inventory()
+ if(!list.length)add(p,'p','Collect an outfit or a magic item first.')
+ for(let it of list)btn(p,it.name,()=>apply(it.id))
+ btn(p,'Backpack',backpack)
+}
+function faces(){let p=panel('Expressions');if(!member())return locked(p);expressionPanel(p,me,true)}
+function backpack(){
+ const p=panel('Backpack','MY COLLECTIONS','wide')
+ if(!member())return locked(p)
+ const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
+ avatar(preview,me,wardrobe(me),160);add(preview,'b',nameOf(me))
+ btn(preview,'Edit quick slots',()=>editPins(0))
+ for(let [label,fn] of [['My Wardrobe',()=>storeView(-1)],['Japan',()=>window.japanShelf()],['Mystery',()=>window.mysteryShelf(human(me))],['Magic & Pet',()=>window.witchBagPage()],['Taiwan',()=>{const root=panel('Taiwan Collection');window.taiwanBag?.(root)}]])btn(preview,label,fn)
+ const search=add(list,'input');search.placeholder='Search your items';search.type='search'
+ const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
+ let filter='All'
+ const groups={All:()=>true,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
+ for(let name in groups)btn(nav,name,()=>{filter=name;draw()})
+ function draw(){
+  rack.replaceChildren()
+  for(let b of nav.children)b.setAttribute('aria-pressed',b.textContent===filter)
+  const matches=inventory().filter(i=>groups[filter](i)&&i.name.toLowerCase().includes(search.value.toLowerCase()))
+  if(!matches.length)add(rack,'p','No items here yet.')
+  for(let i of matches){
+   const r=add(rack,'div','','packRow'),t=add(r,'div')
+   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',i.slot)
+   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);preview.querySelector('canvas,svg,img')?.remove();draw();const tmp=document.createElement('div');avatar(tmp,me,wardrobe(me),160);if(tmp.firstChild)preview.prepend(tmp.firstChild)})
+  }
  }
- }
- section('Wearing',owned.filter(worn),true)
- section('Stored',owned.filter(i=>!worn(i)),false)
- btn(p,'My Wardrobe',()=>storeView(-1))
- btn(p,'Japan Collection',()=>window.japanShelf());btn(p,'Mystery Collection',()=>window.mysteryShelf(human(me)))
+ search.oninput=draw;draw()
 }
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
@@ -142,7 +172,7 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>{preview(i);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
+window.club={pinned,isOn,togglePin,editPins,faces,backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 

@@ -584,6 +584,10 @@ function shopPanel(slot,bag=false){
  button(content,'LEAVE',()=>dialog.close())
 }
 window.witchBag=p=>{window.petInfo(p,myUid(),true);button(p,'✦ Magic Collection · '+state.bag.length,()=>shopPanel(0,true))}
+window.showPet=()=>{if(!mineActor())return $('mine').click();if(state.pets[myUid()])companion();else focus('we')}
+window.witchBagPage=()=>{panel('Magic & Pet');window.witchBag(content);button(content,'Backpack',()=>club.backpack())}
+window.magicInventory=()=>state.bag.map(key=>{const [k,i]=key.split(':').map(Number);return {magic:true,id:'magic:'+key,name:goods[k]?.[i],slot:'Magic',k,i,worn:state.gear[myUid()]?.[k]===i}}).filter(it=>it.name)
+window.toggleMagic=it=>command('equipMagic','w'+it.k,{slot:it.k,item:it.worn?-1:it.i})
 function companion(){panel('Your Magical Companion');window.petInfo(content,myUid(),true);button(content,'LEAVE HATCHERY',()=>dialog.close())}
 function choose(title,list,fn){panel(title);list.forEach((v,i)=>button(content,v,()=>{dialog.close();fn(i)}));button(content,'Cancel',()=>dialog.close())}
 async function play(id,d){

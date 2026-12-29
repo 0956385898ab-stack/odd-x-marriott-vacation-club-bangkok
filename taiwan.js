@@ -11,7 +11,7 @@ let state,ready=false,built=false,lastNews=0,busy=false,clock=0,music=true,overv
 const B=(g,...a)=>box(g,...a),O=(g,x,y,z,w,h,d,c)=>roundJP(g,x,y,z,w,h,d,c)
 const label=(g,x,y,z,w,h,str,bg='#87263a')=>neon(g,x,y,z,w,h,[str],bg,'#fff2cb')
 const feature=id=>state?.sites?.[id],here=()=>mineActor()?.liveRoom
-window.twSite=feature
+window.exploreTW=()=>state?.sites;window.twSite=feature
 function focusTW(x=117,z=97,w=126){travel(x,1-z*.6,w,true)}
 function enter(){dialog.close();$('office').scrollIntoView();if(!state)return;focusTW(...(view.clientWidth<760?[91,102,39]:[117,106,126]))}
 function welcome(){

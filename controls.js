@@ -33,8 +33,8 @@ function travel(x,y,width,exact=false){
 }
 function fit(){stopCamera();zoom=minimumZoom();move()}
 function layout(){
- let available=innerHeight-(document.body.classList.contains('mobileWorld')?55:0)-$('arcade').offsetHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
- let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):w/2;
+ let available=innerHeight-(stage.querySelector('.expRail')?.offsetHeight||0)-(document.body.classList.contains('mobileWorld')?55:0)-$('arcade').offsetHeight-['.districts','.tools','.caption'].reduce((h,k)=>h+stage.querySelector(k).offsetHeight,4);
+ let w=view.clientWidth,h=document.fullscreenElement||stage.classList.contains('expanded')?available:w<760?Math.min(available,innerHeight*.58):Math.max(330,Math.min(w/2,innerHeight-295));
  view.style.height=Math.max(170,h)+'px';h=view.clientHeight;
  const atForestEnd=Math.abs(cx)>=69&&!tracking&&cy-34/(zoom*aspect)<=-113.7
  aspect=w/h;
