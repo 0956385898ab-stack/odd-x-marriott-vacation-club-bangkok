@@ -50,7 +50,10 @@ function ownCharacter(follow){
  stopCamera();targetPerson=a;travel(p.x,-.6*p.z+.8*p.y+1.4,18);if(follow){flight++;tracking=a;zoom=68/18;trackCamera(1);render(0)}
 }
 function destinations(){
- openPanel();add(content,'h2','Explore');actionButton(content,'Reset to Office',()=>{dialog.close();$('reset').click();$('office').scrollIntoView()}).className='chip'
+ openPanel();add(content,'h2','Explore')
+ for(const stop of quickCountries)actionButton(content,stop[0],()=>{dialog.close();$('office').scrollIntoView();visitCountry(stop)}).className='chip'
+ add(content,'h3','Map views')
+ actionButton(content,'Reset to Office',()=>{dialog.close();$('reset').click();$('office').scrollIntoView()}).className='chip'
  for(let b of stage.querySelectorAll('.districts button'))actionButton(content,b.textContent,()=>{dialog.close();b.click();if(b.dataset.zone!=null){$('office').scrollIntoView();}}).className='chip'
  add(content,'h3','Little Japan')
  for(const [id,[title,,x,z]] of Object.entries(jpSites))actionButton(content,title,()=>{dialog.close();$('office').scrollIntoView();travel(x,1-z*.6,27,true)}).className='chip'
