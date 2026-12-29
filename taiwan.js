@@ -107,6 +107,8 @@ window.twSync=data=>{
 }
 const trains=[],fish=[],scooters=[],floats=[],dragon=[],skylights=[],bursts=[]
 let rail,circuit,sun,dawn,lift
+const singerTag=add(world,'div','七里香','twSingerName')
+singerTag.hidden=true
 let sing
 function streetSinger(){
  const g=group(root,0,0,0),body=group(g,0,0,0),legs=[],notes=[],suit=0x23325c,skin=0xfff7ed,ink=0x191726
@@ -133,6 +135,7 @@ function streetSinger(){
  sing=t=>{
   const beat=Math.sin(t*7),pos=Math.sin(t*.13)
   g.position.set(105+29*pos,.56+Math.abs(beat)*.12,99.5)
+  place(singerTag,g.position.x,g.position.y+5.45,g.position.z)
   g.rotation.y=.85*Math.tanh(5*Math.cos(t*.13))
   legs[0].rotation.x=beat*.5;legs[1].rotation.x=-beat*.5
   mouth.scale.y=1+.65*Math.sin(t*12)
@@ -362,6 +365,7 @@ window.twTick=dt=>{
  if(!entry.hidden){entry.style.left=xx+'%';entry.style.top=yy+'%'}
  banner.hidden=!show||cx<59||cy> -41||!!inTW
  sunriseStrip.hidden=!(show&&id==='ali'&&classic.ali.room&&(now-classic.ali.room.start)>34700)
+ singerTag.hidden=!show
  for(const m of messages)m.hidden=true
  if(!state)return
  root.visible=show
