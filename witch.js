@@ -247,7 +247,7 @@ function petPark(){
 
 
 // Separate rigs for transfiguration, mutation and collectible silhouettes.
-const genes=['Mega Head','Stilts','Gorilla Arms','Paper Cutout','Muscle Mania','Rolling Head','Spider Legs','Slinky']
+const genes=['Mega Head','Stilts','Gorilla Arms','Paper Cutout','Muscle Mania','Rolling Head','Spider Legs','Slinky','Wandering Beggar','Grandpa','Giant Baby','King Cobra','Disco Octopus','Mega Crab','Turbo Snail','Boxing Robot','Dancing Cactus','Alien Saucer']
 function morph(g,i){
  const part=(...args)=>B(g,...args),oval=(...args)=>O(g,...args)
  const colors=[0x7987a2,0xab572b,0xeb9947,0x292439,pink,0x41394c,white,0x99613d,0xffbb45,jade,white,0xc2845f,blue,0xce7333,gold,red,0x8a6bca,0xcf8847,indigo,pink,white,gold,0x44384c,white,indigo,blue,white,violet]
@@ -302,7 +302,78 @@ function morph(g,i){
  if(i===18){part(0,1.31,0,2.1,.5,1.8,blue);part(0,2.37,-.7,2.1,2.42,.41,blue);for(let d of ds)part(1.08*d,1.64,0,.28,.71,1.78,dark);eyes(0,2.73,-.48,.38)}
  if(i===19){part(0,2,0,2.44,2.6,1.12,pink,.27);for(let d of ds){part(.82*d,2,.57,.21,2.52,.12,gold);part(.48*d,3.8,0,.13,1.4,.18,white)}part(0,4.5,0,1.21,.23,.36,dark);eyes(0,2.29,.62,.42)}
 }
+function wildGene(g,i){
+ const skin=0xffc896,steel=0x91aac8,leaf=0x39bf79,orange=0xff823d,D=[-1,1],bits=[]
+ const block=(...args)=>B(g,...args),ball=(...args)=>O(g,...args)
+ function eyes(y,z,w=.4){
+  for(let s of D){ball(s*w,y,z,.24,.29,.14,white);ball(s*w,y,z+.11,.12,.17,.07,dark);ball(s*w-.04,y+.07,z+.17,.04,.05,.03,white)}
+ }
+ function pair(y,w,fn){for(let s of D){let h=G(g,w*s,y,0);bits.push(h);fn(h,s)}}
+ let tick=()=>{}
+ if(i<=10){
+  const baby=i===10,elder=i===9,c=baby?blue:elder?0x60579e:0x906142,y=baby?1.98:2.8
+  pair(.64,.37,(h,s)=>{B(h,0,-.19,0,.51,.59,.62,baby?skin:indigo);B(h,0,-.49,.12,.63,.29,.93,baby?pink:wood)})
+  block(0,baby?.92:1.42,0,1.54,baby?.84:1.64,1.18,c,.18)
+  ball(0,y,0,baby?1.4:1.12,baby?1.21:1.08,1.01,skin);eyes(y,1)
+  for(let s of D)ball(s*.72,y-.28,.77,.22,.13,.13,0xff947d)
+  if(baby){
+   ball(0,.66,.23,.91,.46,.73,white);ring(g,0,y+1.34,0,.24,gold)
+   ball(0,y-.48,1.04,.43,.32,.15,pink);ring(g,0,y-.62,1.24,.22,blue)
+   pair(.98,1,(h,s)=>{O(h,0,0,.6,.31,.33,.49,skin);if(s>0){B(h,.38,.3,.6,.14,1,.14,gold);O(h,.38,.93,.6,.43,.43,.43,red)}})
+  }else{
+   for(let s of D)block(.94*s,1.42,0,.42,1.14,.67,c)
+   if(elder){
+    for(let j=-3;j<=3;j++)ball(.31*j,y+.93-.06*j*j,0,.44,.55,.79,white)
+    for(let s of D){ring(g,s*.42,y,1.18,.4,dark);ball(s*.27,y-.43,1,.36,.14,.2,white)}
+    block(0,y,1.2,.23,.07,.1,dark);block(1.32,1,.53,.17,2,.17,wood);ball(1.25,2,.53,.35,.19,.19,gold)
+   }else{
+    block(0,y+.73,0,2.77,.21,2.35,wood);block(0,y+1,0,1.89,.64,1.59,leaf,.16)
+    block(.36,1.34,.62,.49,.58,.1,orange).rotation.z=.22
+    block(-1.34,2,-.45,.17,4.26,.17,wood).rotation.z=.14;ball(-1.85,3.51,-.5,.81,.85,.75,red)
+    ball(.83,1.24,1.04,.78,.38,.62,steel);ball(.83,1.52,1.04,.65,.07,.55,dark);gem(g,.83,1.69,1.05,.2,.27,gold)
+   }
+  }
+  tick=t=>bits.forEach((h,j)=>h.rotation.x=.44*si(t*(elder?3:7)+j*pi))
+ }else if(i===11){
+  for(let j=0;j<14;j++){let r=.69-j*.035;bits.push(ball(0,r,-j*.38,r,r,r,j%3?leaf:gold))}
+  ball(0,1.65,0,.67,1.48,.64,leaf);ball(0,2.2,-.31,1.25,1.33,.43,jade)
+  ball(0,2.93,.42,1.07,.81,.87,leaf);eyes(3,1.2)
+  for(let s of D)block(s*.14,2.51,1.65,.09,.09,1,pink).rotation.y=s*.23
+  tick=t=>bits.forEach((o,j)=>o.position.x=.85*si(t*4-j*.63)*j/13)
+ }else if(i===12){
+  ball(0,2,0,1.51,1.61,1.35,violet);eyes(2.26,1.28,.54);ring(g,0,1.63,1.35,.3,pink)
+  for(let j=0;j<8;j++){let h=G(g,0,.9,0);h.rotation.y=j*pi/4;let a=G(h,.83,0,0);bits.push(a);O(a,.66,0,0,1,.44,.4,pink);O(a,1.53,.25,0,.38,.54,.34,violet)}
+  tick=t=>bits.forEach((a,j)=>a.rotation.z=.43*si(t*5+j))
+ }else if(i===13){
+  ball(0,1.15,0,1.68,.88,1,red);eyes(2.04,.48,.64)
+  pair(1.55,1.86,(h,s)=>{O(h,0,0,0,.63,.68,.53,orange);for(let d of D)cone(h,d*.34,.68,0,.34,1,red).rotation.z=-d*.32
+   for(let j=0;j<3;j++)B(g,s*(1.12+j*.41),.53,.68-j*.6,.23,1.37,.28,red).rotation.z=.62*s})
+  tick=t=>bits.forEach((o,j)=>o.rotation.z=.55*si(t*6+j*pi))
+ }else if(i===14){
+  ball(0,.51,0,1,.51,1.95,jade);ball(0,1.75,-.43,1.47,1.48,1.32,orange)
+  for(let s of D){for(let j=0;j<15;j++)ball(s*1.39,1.78+j*.057*si(j*.58),-.43+j*.057*co(j*.58),.15,.16,.16,gold)
+   block(s*.44,1.68,1.45,.12,1.55,.15,leaf)}
+  ball(0,1.13,1.42,.88,.76,.61,jade);eyes(2.51,1.53,.44);tick=t=>g.scale.z=1+.13*si(t*4)
+ }else if(i===15){
+  block(0,1.56,0,1.98,1.84,1.2,steel,.16);block(0,3,0,2.35,1.43,1.6,dark,.18);block(0,3,.83,1.97,.41,.12,blue)
+  block(0,3.99,0,.14,.65,.14,white);ball(0,4.4,0,.29,.29,.29,red)
+  pair(2.04,1.52,h=>{B(h,0,-.44,0,.74,1.4,.9,indigo);B(h,0,-1.17,0,.99,.71,1.12,orange)})
+  for(let s of D)block(s*.59,.39,0,.96,.76,1.53,dark)
+  tick=t=>bits.forEach((h,j)=>h.rotation.x=-1.1+si(t*4+j*pi))
+ }else if(i===16){
+  block(0,.52,0,1.86,1,1.53,orange,.15);ball(0,2.3,0,.91,2,.85,leaf);eyes(2.85,.78)
+  pair(1.71,.54,(h,s)=>{B(h,.54*s,0,0,1.3,.51,.54,leaf);O(h,s*1.13,.56,0,.36,.98,.39,leaf)})
+  for(let j=0;j<6;j++)ball(.35*si(j*pi/3),4.2+.35*co(j*pi/3),0,.27,.26,.25,pink)
+  tick=t=>bits.forEach((h,j)=>h.rotation.z=.47*si(t*5+j))
+ }else{
+  ball(0,2.3,0,1.23,1.38,1.22,jade);eyes(2.64,1.13,.51);ball(0,1.63,0,2.46,.61,2.46,steel)
+  let h=G(g,0,1.62,0);for(let j=0;j<12;j++)O(h,2.36*si(j*pi/6),0,2.36*co(j*pi/6),.22,.22,.22,pal[j%6])
+  cone(g,0,.69,0,.87,1.56,blue);tick=t=>h.rotation.y=t*3
+ }
+ g.animate=t=>{g.position.y=(i===17?.43:.13)*Math.abs(si(t*3));g.rotation.z=.055*si(t*4);tick(t)}
+}
 function mutation(g,a,i){
+ if(i>=8)return wildGene(g,i)
  const body=a.body.clone();body.visible=true;body.position.set(0,0,0);body.rotation.set(0,0,0);body.scale.setScalar(1.55);g.add(body)
  if(i===0||i===5){
   body.children.slice().forEach((o,j)=>{if(j<6)o.visible=i!==5;else{o.scale.multiplyScalar(2.46);o.position.y=(o.position.y-1.55)*2.46+(i===5?1.32:2.62)}})
@@ -695,7 +766,7 @@ window.witchPose=(a,dt)=>{
   m.form.flap?.forEach((o,i)=>o.rotation.z=(i<m.form.flap.length/2?-1:1)*(.5+.26*si(sec*5)-.53*(i%(m.form.flap.length/2))))
   m.form.feet?.forEach((o,i)=>o.rotation.x=.55*si(sec*7+i*pi))
   m.form.tails?.forEach((o,i)=>o.rotation.y=.23*si(sec*3+i))
-  m.form.position.y=.53*Math.abs(si(sec*(2+shape*.25)));m.form.rotation.z=.17*si(sec*4)}
+  m.form.position.y=.53*Math.abs(si(sec*(2+shape*.25)));m.form.rotation.z=.17*si(sec*4);m.form.animate?.(sec)}
  if(m.broom){m.broom.position.y=.52+.12*si(sec*(2+(gear?.[0]||0)*.33));m.broom.rotation.z=.09*si(sec*3);m.broom.rotation.y=b.rotation.y;if(id==="wr")m.broom.scale.setScalar(1+Math.max(0,si(t*2))*.42)}
  m.group.set?.tick?.(t)
  if(m.group.mount)m.group.mount.flap.forEach((o,j)=>o.rotation.z=o.userData.side*(.51+si(t*(3+n*.35))*.48))

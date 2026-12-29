@@ -55,7 +55,7 @@ export function magic(w,me,action,id,d,now,r,add,remove){
     w.moves[me]={x,z,jump:true,stamp:now};delete m.fx[me];m.portal[me]=name;return
    }
    if(pet?.act?.i===5)delete pet.act
-   const type=id==='wk'?(pick(100)<13?20+pick(8):pick(20)):id==='wg'?pick(8):5+pick(6)
+   const type=id==='wk'?(pick(100)<13?20+pick(8):pick(20)):id==='wg'?pick(18):5+pick(6)
    m.fx[me]={kind:id,type,at:now,end:now+(id==='wk'?180000:120000),mode:0}
    w.moves[me]={x:sites[id][2],z:sites[id][3]+4,jump:true,stamp:now};return
   }
