@@ -38,7 +38,7 @@ export default {async fetch(req,env,ctx){
  let data=await res.json();return reply(data,data.error?403:200)
  }
  if(op==='state'){
- let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
+ let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery','declined') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
  return reply({me:me||'',serverTime:Date.now(),rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
@@ -140,7 +140,13 @@ if(op==='expression'){
  await put('outfit',me+'_'+it.slot,{slot:it.slot,item:d.remove?'':id},me)
  }else if(op==='rsvp'){
  let ev=await event(id);check(ev&&!ev.closed&&Date.now()<Date.parse(ev.start)+86400000,'Registration closed')
- if(d.cancel)await sql("DELETE FROM records WHERE kind='rsvp' AND id=?",id+'_'+me).run()
+ if(id==='china-2027'){
+ const yes=!d.cancel,ref=id+'_'+me
+ await env.DB.batch([
+ sql('DELETE FROM records WHERE kind=? AND id=?',yes?'declined':'rsvp',ref),
+ sql('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',yes?'rsvp':'declined',ref,me,id,yes?'{"arrival":3}':'{}',Date.now())
+ ])
+ }else if(d.cancel)await sql("DELETE FROM records WHERE kind='rsvp' AND id=?",id+'_'+me).run()
  else{check(Number.isInteger(d.arrival)&&d.arrival>=0&&d.arrival<4);await put('rsvp',id+'_'+me,{arrival:d.arrival},id)}
  }else if(op==='read')await sql("UPDATE records SET body=json_set(body,'$.read',1) WHERE kind='msg' AND recipient=? AND author=?",me,to).run()
  else if(op==='like'){check(await get('post',id));if(d.remove)await sql("DELETE FROM records WHERE kind='like' AND id=?",id+'_'+me).run();else await put('like',id+'_'+me,{},id)}

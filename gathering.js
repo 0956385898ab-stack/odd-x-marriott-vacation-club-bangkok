@@ -7,6 +7,16 @@ function countdown(e){
  let d=Math.ceil((Date.parse(e.start)-Date.now())/60000)
  return ended(e)?'Gathering recap':d<=0?'Today · Join when your shift ends':Math.floor(d/1440)+'d   '+Math.floor(d%1440/60)+'h   '+d%60+'m'
 }
+let bbqPending=false
+window.bbqInvite=()=>member()&&online&&!ended(one('event',firstEvent.id)||firstEvent)&&!one('rsvp',firstEvent.id+'_'+me)&&!one('declined',firstEvent.id+'_'+me)
+window.bbqRespond=async yes=>{
+ if(bbqPending||!member())return
+ bbqPending=true
+ try{
+ await save('rsvp',{id:firstEvent.id,data:yes?{arrival:3}:{cancel:true}})
+ toast(yes?'You’re on the list · 321 BBQ':'Not attending · You can change this in My Events')
+ }finally{bbqPending=false}
+}
 function nextActivity(){
  let p=get('next'),cal=get('calendar'),e=events().find(e=>!ended(e))||events().at(-1)
  p.replaceChildren();cal.replaceChildren();let copy=add(p,'div','','invitation')
@@ -32,11 +42,16 @@ function gather(id){
  if(!online||!me){if(!controls.childElementCount&&!ended(e)){btn(controls,'Count Me In!',()=>toast('Open your personal access link to register.'),'primary');locked(controls)}}
  else {
  if(member()&&!ended(e)&&!controls.childElementCount){
+ if(id===firstEvent.id){
+ add(controls,'p',mine?'You’re on the list':one('declined',id+'_'+me)?'Not attending':'Join us at 321 BBQ?')
+ btn(controls,mine?'Not attending':'Join',async()=>{await window.bbqRespond(!mine);gather(id)},'primary')
+ }else{
  if(mine)add(controls,'p','You’re on the list · '+arrival[mine.data.arrival])
  let pick=options(controls,'Estimated arrival',arrival.map((v,i)=>[i,v]),mine?.data.arrival??3)
  add(controls,'small','Your name and avatar will be visible to colleagues. Arrival time is shared with the organiser.')
  btn(controls,mine?'Update arrival':'Count Me In!',async()=>{await save('rsvp',{id,data:{arrival:+pick.value}});gather(id);toast('Confirmed · '+pick.value.replace(/^\d$/,()=>arrival[+pick.value]))},'primary')
  if(mine)btn(controls,'Cancel RSVP',async()=>{await save('rsvp',{id,data:{cancel:true}});gather(id);toast('Registration cancelled')})
+ }
  }
  add(list,'h3',people.length+' attending')
  if(people.length){let room=add(list,'div','','tables');window.partyRoom(room,people.map(r=>human(r.author)).filter(Boolean),e)}
@@ -47,7 +62,7 @@ function gather(id){
  add(p,'h3',ended(e)?'Our memories':'Flexible arrival');add(p,'p',e.recap||e.description,'prose')
  if(e.schedule)add(p,'p',e.schedule,'schedule')
 }
-function myEvents(){let p=panel('My Events');for(let e of events()){let r=attendees(e.id).find(r=>r.author===me);btn(p,e.title+' · '+(r?arrival[r.data.arrival]:'View event'),()=>gather(e.id))}}
+function myEvents(){let p=panel('My Events');for(let e of events()){let r=attendees(e.id).find(r=>r.author===me);btn(p,e.title+' · '+(r?e.id===firstEvent.id?'Attending':arrival[r.data.arrival]:'View event'),()=>gather(e.id))}}
 get('room').onclick=myEvents
 nextActivity()
 setInterval(()=>{if(!document.hidden&&access&&!liveConnected)sync().then(connect)},18000);setInterval(()=>{if(!document.hidden)sync()},180000)

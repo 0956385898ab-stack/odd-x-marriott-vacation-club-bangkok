@@ -16,6 +16,17 @@ const districts=[
  ['Riverside',0,35,'⛵','River boat · bridges'],
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
+const goMenu=$('go')
+for(const [name] of districts)goMenu.add(new Option(name==='Little Hong Kong'?'Hong Kong':name,name))
+goMenu.onchange=()=>{
+ const region=districts.find(([name])=>name===goMenu.value)
+ goMenu.selectedIndex=0
+ if(region)visitCountry(region)
+}
+const quickMenu=goMenu.cloneNode(true)
+quickMenu.id='quickRegions'
+quickMenu.onchange=()=>{goMenu.value=quickMenu.value;quickMenu.selectedIndex=0;goMenu.onchange()}
+quick.prepend(quickMenu)
 function places(){
  const list=[...districts,['Death River',213,118.5,'🐊','Forbidden Zone'],['Prison',222,171,'⛓','Forbidden Zone'],['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])

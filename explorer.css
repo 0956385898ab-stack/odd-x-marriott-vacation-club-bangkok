@@ -72,3 +72,10 @@ body:not(.mobileWorld) #stage .tools button:not(#exploreWorld){font-size:12px}
 #world .tag.myName{pointer-events:none!important}
 
 #stage .expRail .hkBag{background:#ffda82;color:#241812;padding-inline:14px;min-height:44px}.mobileWorld #stage .expRail .expCams{width:auto;min-width:0;flex:1;flex-shrink:1}.mobileWorld #stage .expRail .hkBag{flex:none;padding:5px}
+#quickRegions{flex:0 0 85px;width:85px;min-height:40px;background:#30251f;color:#ffe2ab;font-size:14px}
+#world .bbqBubble{position:absolute;transform:translate(-50%,-100%);z-index:31;width:162px;display:grid;grid-template-columns:2fr 3fr;gap:4px;background:#481922;color:#ffdfa9;padding:5px;border:1px solid #dfb675;border-radius:10px;pointer-events:auto;text-align:center;font:700 12px/18px system-ui}
+#world .bbqBubble[hidden]{display:none}
+#world .bbqBubble strong{grid-column:1/-1}
+#world .bbqBubble button{min-height:36px;background:#ffe4af;color:#47151b;border-radius:6px;border:none;cursor:pointer;font:700 12px system-ui;touch-action:manipulation;padding:2px}
+#world .bbqBubble button:last-child{color:white;background:#723a43}
+@media(pointer:coarse){#world .bbqBubble button{min-height:44px}}

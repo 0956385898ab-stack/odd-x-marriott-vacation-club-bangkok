@@ -74,13 +74,6 @@ function hitGame(x,z){
 window.dropPlay=(a,x,z,e)=>{if(e.dest)return false;let s=hitGame(x,z);if(s){window.joinPlay(a,s.id);return true}return false}
 window.inspectPlay=e=>{let b=world.getBoundingClientRect(),x=camera.left+(e.clientX-b.left)/b.width*(camera.right-camera.left),z=(-.8-camera.top+(e.clientY-b.top)/b.height*(camera.top-camera.bottom))/.6
  let s=hitGame(x,z);if(s)directRide(s.id)}
-const oldDestination=$('go').onchange
-for(let s of Object.values(games))$('go').add(new Option(s.title,'play-'+s.id))
-$('go').onchange=e=>{
- if(!e.target.value.startsWith('play-'))return oldDestination(e)
- let id=e.target.value.slice(5);e.target.selectedIndex=0
- directRide(id)
-}
 const localBirthdayKey=()=>people.filter(a=>club.born(club.uid(a))).map(a=>a.name).join(' & ')
 const sparks=[]
 function burst(s,x,y,z,n,color){

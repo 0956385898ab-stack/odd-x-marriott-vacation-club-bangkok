@@ -161,13 +161,6 @@ function visitCountry([name,x,z]){
  sendTo(a,{dest:{x,z}})
 }
 const stops=[...quickCountries,['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5],['Dino Express','dino'],['Japan Bridge',13.5,45],['Food Street',-35,97],['Festival',35,118.5]];
-for(let [i,[label]] of stops.entries())$('go').add(new Option(label,i));
-$('go').onchange=e=>{
- const stop=stops[+e.target.value];if(!stop)return;let [,x,z]=stop;e.target.selectedIndex=0;
- if(quickCountries.includes(stop))return visitCountry(stop)
- chosen=mineActor();if(!chosen)return say('Use your personal link to move')
- if(typeof x==='string')rideRequest(chosen,x);else sendTo(chosen,{dest:{x,z}})
-};
 $('follow').onclick=e=>{
  following=!following;tracking=following?(chosen||targetPerson):null;
  e.target.textContent=following?'Follow ✓':'Follow';e.target.setAttribute('aria-pressed',following);
