@@ -1142,8 +1142,15 @@ window.firstEvent={
   "elite": true,
   "slot": "suit",
   "color": "#944778"
- }
-];
+ },
+{"id":"dusk-mask","slot":"mask","name":"Dusk · Bat Visor","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-top","slot":"top","name":"Dusk · Obsidian Armour","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-belt","slot":"belt","name":"Dusk · Gold Utility Belt","shop":99,"dusk":true,"color":"#e8bb52"},
+{"id":"dusk-bottom","slot":"bottom","name":"Dusk · Tactical Trousers","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-shoes","slot":"shoes","name":"Dusk · Flight Boots","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-back","slot":"back","name":"Dusk · Midnight Cape","shop":99,"dusk":true,"color":"#34354c"}
+]
+;
 const endpoint=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8796':'https://odd-bangkok-community.odd-bangkok-hub.workers.dev'
 let access=new URLSearchParams(location.hash.slice(1)).get('access')
 if(access){history.replaceState(null,'',location.pathname+location.search)}
@@ -1286,7 +1293,17 @@ function backpack(initial='All'){
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
  let filter=initial==='Delivery'?'Delivery':'All'
- const groups={All:()=>true,Delivery:i=>i.delivery,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
+ const groups={All:()=>true,Delivery:i=>i.delivery,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','belt','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
+ const dusk=inventory().filter(i=>i.dusk)
+ if(dusk.length===6){
+ groups.Dusk=i=>i.dusk
+ const full=dusk.every(isOn)
+ const outfit=btn(preview,full?'Put away Dusk set':'Wear Dusk set',async()=>{
+ outfit.disabled=true
+ try{await save('duskSet',{data:{remove:full}});backpack('Dusk')}finally{outfit.disabled=false}
+ },'primary')
+ if(Object.hasOwn(groups,initial))filter=initial
+ }
  for(let name in groups)btn(nav,name,()=>{filter=name;draw()})
  function draw(){
   rack.replaceChildren()
@@ -1296,7 +1313,7 @@ function backpack(initial='All'){
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
    r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',i.slot)
-   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
+   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);if(dusk.length===6)return backpack(filter);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
  search.oninput=draw;draw()

@@ -32,6 +32,51 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.dusk){
+ const black=0x141628,steel=0x343b58,trim=0x8574c4,brass=0xffbf49
+ if(it.slot==='mask'){
+ part(0,1.91,-.02,1.12,.56,.99,black,.16)
+ part(0,1.65,.42,1.05,.32,.17,black,.08)
+ part(0,1.51,.49,.17,.2,.09,steel).rotation.z=.78
+ for(const s of [-1,1]){
+ part(.46*s,1.64,0,.17,.61,.87,black)
+ for(let j=0;j<4;j++)part(s*(.39+j*.03),2.17+j*.1,.02,.29-j*.061,.16,.4-j*.08,black)
+ part(.237*s,1.645,.519,.27,.07,.04,0x8ee4ff).rotation.z=s*.24
+ }
+ }
+ if(it.slot==='top'){
+ part(0,.94,0,.78,.73,.59,black,.1)
+ for(let s of [-1,1]){
+ const arm=rig(limbs[s<0?1:3])
+ box(arm,0,-.13,0,.306,.64,.44,black,.09)
+ box(arm,0,.01,0,.37,.26,.54,steel,.08)
+ box(arm,0,-.42,0,.31,.33,.4,steel)
+ part(.18*s,1.09,.31,.38,.3,.12,steel).rotation.z=s*.17
+ for(let j=0;j<3;j++)part(s*(.08+.087*j),1.05+.038*j,.39,.093,.12-j*.021,.04,trim).rotation.z=.44*s
+ }
+ part(0,1.05,.41,.112,.112,.05,0x80e7ff).rotation.z=.78
+ }
+ if(it.slot==='belt'){
+ part(0,.676,0,.85,.16,.71,brass)
+ for(let j=-2;j<=2;j++)part(j*.166,.68,.366,.14,.185,.088,j===0?brass:0xb77c28)
+ part(0,.68,.427,.09,.09,.03,black).rotation.z=.785
+ }
+ if(it.slot==='bottom'||it.slot==='shoes')for(const n of [0,2]){
+ const leg=rig(limbs[n])
+ if(it.slot==='bottom'){box(leg,0,-.2,0,.338,.46,.41,black);box(leg,0,-.236,.19,.275,.18,.09,steel)}
+ else{box(leg,0,-.475,.078,.353,.245,.57,black);box(leg,0,-.35,0,.36,.13,.45,steel);box(leg,0,-.56,.08,.357,.06,.58,trim)}
+ }
+ if(it.slot==='back'){
+ for(let s of [-1,1])for(let j=0;j<7;j++){
+ let rib=group(layer,s*(.058+j*.072),1.31,-.38),h=1.26-.22*Math.sin(j%3*Math.PI/3)
+ box(rib,0,-h/2,0,.21,h,.11,j%3===0?steel:black)
+ box(rib,0,-h,.01,.18,.07,.115,trim)
+ rib.rotation.z=s*j*.099;rib.rotation.x=.35
+ fx.push(t=>rib.rotation.x=.38+.16*Math.sin(t*4-j*.55))
+ }
+ }
+ continue
+ }
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a
  if(shop===0||shop===7){
