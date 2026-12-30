@@ -80,6 +80,28 @@ function dress(body,look,birthday){
  }
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a
+ if(shop===2&&i===130){
+  for(const leg of [limbs[0],limbs[2]]){
+   leg.children[1].visible=false
+   const shoe=rig(leg)
+   box(shoe,0,-.55,.1,.37,.09,.68,c)
+   box(shoe,0,-.445,.105,.31,.14,.56,0xfff7ed)
+   for(const side of [-1,1])box(shoe,side*.08,-.373,.213,.055,.05,.32,0x242037).rotation.y=-side*.56
+   box(shoe,0,-.43,.355,.055,.13,.053,0x242037)
+  }
+  continue
+ }
+ if(shop===4&&i===130){
+  for(const side of [-1,1]){
+   for(const d of [-1,1]){
+    part(side*.219,1.59+d*.128,.464,.394,.045,.059,c)
+    part(side*.219+d*.18,1.59,.464,.045,.263,.059,c)
+   }
+   part(side*.418,1.66,.25,.05,.047,.45,c)
+  }
+  part(0,1.61,.465,.105,.05,.061,c)
+  continue
+ }
  if(shop===6&&i>=110&&i<=121){salonHair(layer,i-110,c,fx);continue}
  if(shop<8&&i>=100&&i<110){cuteWear(body,layer,rig,limbs,shop,i-100,c,fx);continue}
  if(shop===0||shop===7){
