@@ -25,10 +25,16 @@ function release(a){a.boarded=false;if(a.seat){a.seat.owner=null;a.seat=null}}
 function arrive(a){
  if(a.manual&&!chosen)say(a.name+" · Arrived");
  a.action=a.seat?.kind||(a.cell.x>11&&a.cell.x<27&&a.cell.z>=21&&a.cell.z<28?rand(["dance","sing"]):"idle");a.wait=a.manual?300:(a.action==="sit"?90:30)+Math.random()*65;a.manual=null;
- a.angle=a.seat?.angle??(Math.random()-.5);a.goal=null;
+ if(a.district&&!a.manual)a.wait=4+Math.random()*19; a.angle=a.seat?.angle??(Math.random()-.5);a.goal=null;
 }
 const moving=()=>people.filter(a=>a.next||a.path.length).length;
 function plan(a){
+ if(a.district){
+ const local=a.district.filter(c=>!c.owner&&!c.station&&dist(c,a.cell)<13)
+ a.goal=rand(local);a.path=route(a.cell,a.goal)
+ if(!a.path.length||a.path.length>14){a.path=[];a.wait=2+Math.random()*5}
+ return
+ }
  if(moving()>=7){a.wait=2+Math.random()*6;return}
  const open=stations.filter(s=>!s.ride?.g&&!s.owner&&!s.gate.owner),special=open.filter(s=>s.kind!=='sit');
  const s=rand(Math.random()<.6&&special.length?special:open);
@@ -41,7 +47,7 @@ function plan(a){
 function pose(a,dt){
  let p=a.root.position,t=a.phase+elapsed*(a.i%3*.34+2.9),s=a.seat,act=a.action;
  const swim=act==="pool",sleep=act==='sleep',dance=act==='dance',sing=act==='sing',sit=act==='sit'||(act!=='idle'&&!!s?.ride);
- if((act==='tuk'||act==='dino')&&s?.ride?.g)a.angle=Math.PI/2+(act==='dino'?rex:s.ride.g.parent).rotation.y
+ if(act==='skyrail'&&s)a.angle=s.angle; if((act==='tuk'||act==='dino')&&s?.ride?.g)a.angle=Math.PI/2+(act==='dino'?rex:s.ride.g.parent).rotation.y
  let b=a.body,lerp=s?.ride?1:Math.min(1,dt*4),step=a.next?(b.userData.shoe===19?.19:.49)*Math.sin(a.phase):0;
  if(act==='idle'&&!a.leaving)p.y=deckY(p.x,p.z);
  if(s&&act!=='idle'&&!a.next&&!a.path.length)p.lerp(new T.Vector3(s.x,s.height,s.z),lerp);

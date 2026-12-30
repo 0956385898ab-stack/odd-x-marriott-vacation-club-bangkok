@@ -5,8 +5,10 @@ import {hkStart,hkInput} from './hk.mjs'
 import {wCaps,magic} from './witch.mjs'
 import {taiwanAccess,sites,tcaps,prepareTW,validateTW,beginTW,doTW,finishTW,publicSky,twView} from './taiwan.mjs'
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
-const caps={...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
-const durations={dino:90000,mystery:6100,mega:35000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
+const stops=[[0,0],[60,0],[136,9],[211.5,3],[219,111],[96,105],[0,118.5],[-135,118.5],[-306,12],[-240,25.5],[-135,0],[-69,0],[0,31.5]]
+function railExit(index,twOK,stamp){const [x,z]=Number.isInteger(index)&&(index!==5||twOK)&&stops[index]||stops[0];return {jump:true,x,z,stamp}}
+const caps={skyrail:8,...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+const durations={skyrail:0,dino:90000,mystery:6100,mega:35000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
 function add(w,user,id,preferred){
@@ -216,7 +218,7 @@ export async function world(self,input){
  else{
  requireOK(r?.id===id,'Join this ride first')
  let p=r.seats.find(p=>p.uid===me)
- if(action==='leave'){remove(w,me);w.invites=w.invites.filter(i=>i.from!==me);w.moves[me]={exit:true,ride:id,stamp:now}}
+ if(action==='leave'){remove(w,me);w.invites=w.invites.filter(i=>i.from!==me);w.moves[me]=id==='skyrail'?railExit(d.stop,twOK,now):{exit:true,ride:id,stamp:now}}
  else if(action==='invite'){
  requireOK(to&&to!==me&&!find(w,to),'Colleague already playing')
  requireOK(!w.invites.some(i=>i.from===me&&i.to===to),'Invitation already sent')

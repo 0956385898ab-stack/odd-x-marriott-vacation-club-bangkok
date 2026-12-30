@@ -19,7 +19,9 @@ const districts=[
  ['The Playground',-241.5,25.5,'🎢','Coaster · zero gravity']]
 const goMenu=$('go')
 for(const [name] of districts)goMenu.add(new Option(name==='Little Hong Kong'?'Hong Kong':name,name))
+goMenu.add(new Option('🐉 Dragon Express','skyrail'))
 goMenu.onchange=()=>{
+ if(goMenu.value==='skyrail'){goMenu.selectedIndex=0;window.boardDragon?.();return}
  const region=districts.find(([name])=>name===goMenu.value)
  goMenu.selectedIndex=0
  if(region)visitCountry(region)

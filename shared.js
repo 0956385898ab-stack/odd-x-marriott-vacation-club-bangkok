@@ -53,7 +53,7 @@ function hydrate(data){
  if(r?.start)Object.assign(s,{col:r.col,row:r.row,hookX:r.hook})
  syncTime(s)
  }
- updateExit()
+ window.population?.(data);updateExit()
  if(data.win&&prizeSeen!==data.win.round){
  prizeSeen=data.win.round
  if(loaded&&data.now-data.win.stamp<15000)club.sync().then(()=>{if(!mineActor())return;club.toast('Mystery Collection · '+prizes[data.win.pick])})
@@ -72,7 +72,7 @@ function openLive(id){if(games[id])showGame(id,true);else pickRide(id)}
 async function command(action,id='',extra={},to=''){
  const user=myUid()
  try{
- let data=await club.rpc('arena',{id,to,data:{action,...extra}})
+ if(action==='leave'&&id==='skyrail')extra.stop=window.nearestRailStop?.();let data=await club.rpc('arena',{id,to,data:{action,...extra}})
  if(user!==myUid())return
  hydrate(data)
  if(action==='invite')club.toast('Invitation sent')
