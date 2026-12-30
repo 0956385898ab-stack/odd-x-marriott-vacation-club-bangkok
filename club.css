@@ -218,3 +218,11 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #view .witchHour{top:92px}
 
 #world .witchPin{font:600 11px system-ui;max-width:120px;background:#271840ed;color:#ffe9a9;border:1px solid #ffcd7e;padding:6px 8px;cursor:pointer;min-height:34px} @media(pointer:coarse){#world .witchPin{min-height:44px}}
+.guestForm label,.guestForm form{display:grid;gap:8px;min-width:0;margin:14px 0}
+.guestForm input:not([hidden]),.guestForm select{box-sizing:border-box;width:100%;min-width:0;font-size:16px;min-height:46px;padding:10px;border:1px solid #bfaea1;background:#fffaf3;color:#31221b}
+.guestForm button,#next .invitation button,.guestLine button{min-height:44px;margin:6px 6px 6px 0;white-space:normal}
+.guestForm [role=alert]{color:#812b3d;margin:0}.guestForm [role=alert]:empty{display:none}
+.guestLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #d7d0c8;padding:9px 0;overflow-wrap:anywhere}
+.guestLine span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#812b3d;color:white;font-size:22px}
+.guestForm strong,.guestForm p{overflow-wrap:anywhere}
+.guestForm input[hidden]{display:none!important}

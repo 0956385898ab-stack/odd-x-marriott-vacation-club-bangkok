@@ -1,3 +1,4 @@
+import {guestRSVP} from './guest.mjs'
 import {openDelivery,prizeById} from './delivery.mjs'
 import {world} from './world.mjs'
 import catalog from '../catalog.json'
@@ -10,7 +11,8 @@ export default {async fetch(req,env,ctx){
  const headers={'Access-Control-Allow-Origin':allowed?origin:live,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'}
  const reply=(data,status=200)=>Response.json(data,{status,headers})
  const room=env.ROOM.get(env.ROOM.idFromName('community'))
- const notify=(audience,revoke=false)=>ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify({audience,revoke})}).catch(()=>{}))
+ let attendanceChanged=false
+ const notify=(audience,revoke=false)=>ctx.waitUntil(room.fetch('https://room/notify',{method:'POST',body:JSON.stringify({audience,revoke,attendance:attendanceChanged})}).catch(()=>{}))
  if(allowed&&req.headers.get('Upgrade')==='websocket')return room.fetch(req)
  if(req.method==='OPTIONS')return new Response(null,{headers})
  if(req.method!=='POST'||origin&&!allowed)return reply({},403)
@@ -27,6 +29,11 @@ export default {async fetch(req,env,ctx){
  const put=async(k,i,body,dest='',owner=me,stamp=Date.now())=>sql('INSERT OR REPLACE INTO records VALUES(?,?,?,?,?,?)',k,i,owner,dest,JSON.stringify(body),stamp).run()
  const item=async i=>catalog.find(a=>a.id===i)||(await get('item',i))?.data
  const event=async i=>(await get('event',i))?.data||(i===bbq.id?bbq:null)
+ attendanceChanged=op==='rsvp'||op.startsWith('guest')||kind==='event'
+ if(['guestCreate','guestRead','guestCancel','guestEdit','guestRemove'].includes(op)){
+  check(raw.length<2048)
+  return reply(await guestRSVP({op,id,d,sql,db:env.DB,admin,event,digest,ip:req.headers.get('CF-Connecting-IP')||'local',notify,check}))
+ }
  if(op==='identity')return reply({me:me||''})
  if(op==='arena'){
  const action=d.action
@@ -39,6 +46,13 @@ export default {async fetch(req,env,ctx){
  }
  if(op==='state'){
  let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery','declined') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
+ if(me){
+ const {results:guests}=await sql("SELECT id,recipient,stamp,body FROM records WHERE kind='guest' AND ?=1",1).all()
+ for(const g of guests){const {name,arrival}=JSON.parse(g.body);results.push({...g,kind:'guest',author:'',body:JSON.stringify({name,arrival:admin?arrival:undefined})})}
+ }else{
+ const {results:counts}=await sql("SELECT recipient,count(*) AS n FROM records WHERE kind IN ('rsvp','guest') AND ?=1 GROUP BY recipient",1).all()
+ for(const row of counts)results.push({kind:'attendance',id:row.recipient,body:JSON.stringify({count:row.n})})
+ }
  return reply({me:me||'',serverTime:Date.now(),rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
@@ -169,14 +183,15 @@ export class Updates {
  async fetch(req){
   if(req.headers.get('Upgrade')==='websocket'){
    const [client,server]=Object.values(new WebSocketPair())
-   this.ctx.acceptWebSocket(server)
+   this.ctx.acceptWebSocket(server,new URL(req.url).pathname==='/attendance'?['attendance']:[])
    return new Response(null,{status:101,webSocket:client})
   }
   if(new URL(req.url).pathname==='/arena'){
    const args=await req.json()
    return Response.json(await this.ctx.blockConcurrencyWhile(()=>world(this,args)))
   }
-  const {audience,revoke,event}=await req.json()
+  const {audience,revoke,event,attendance}=await req.json()
+  if(attendance)for(const socket of this.ctx.getWebSockets('attendance'))try{socket.send('attendance')}catch{}
   for(let socket of this.ctx.getWebSockets()){
    const user=socket.deserializeAttachment()
    if(user&&(!audience.length||audience.includes(user)))try{socket.send(event||'refresh');if(revoke)socket.close(4001,'Access changed')}catch{}

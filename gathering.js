@@ -1,6 +1,6 @@
 const arrival=['4:45 PM – 5:30 PM','5:30 PM – 6:30 PM','After 6:30 PM','Not sure yet']
 const events=()=>[one('event',firstEvent.id)||firstEvent,...all('event').filter(r=>r.id!==firstEvent.id).map(r=>r.data)].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
-const attendees=id=>all('rsvp').filter(r=>r.recipient===id)
+const attendees=id=>all('rsvp').concat(all('guest')).filter(r=>r.recipient===id)
 const when=e=>new Date(e.start).toLocaleString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Bangkok'})+' · Bangkok'
 const ended=e=>e.closed||Date.now()>Date.parse(e.start)+86400000
 function countdown(e){
@@ -22,6 +22,11 @@ function nextActivity(){
  p.replaceChildren();cal.replaceChildren();let copy=add(p,'div','','invitation')
  add(copy,'small',ended(e)?'FROM THE ARCHIVE':'NEXT ACTIVITY   /   '+e.subtitle)
  add(copy,'h2',e.title);add(copy,'p',e.tagline);add(copy,'strong',when(e));add(copy,'p',e.venue)
+ if(!ended(e)){
+ if(guestCount(e.id)!=null)add(copy,'p',guestCount(e.id)+' attending','attendanceTotal')
+ if(member()&&!attendees(e.id).some(r=>r.author===me))btn(copy,'COUNT ME IN',async()=>{await save('rsvp',{id:e.id,data:{arrival:3}});gather(e.id)},'primary')
+ if(!me)btn(copy,'REGISTER AS A GUEST',()=>guestForm(e),'primary')
+ }
  btn(copy,'View gathering ↗',()=>gather(e.id),'primary')
  let cover=btn(p,'',()=>gather(e.id),'cover');cover.setAttribute('aria-label',e.title);picture(cover,e.image,e.title)
  for(let item of events())btn(cal,item.title+' ↗',()=>gather(item.id),'entry')
@@ -39,12 +44,14 @@ function gather(id){
  function update(){
  let people=attendees(id),mine=people.find(v=>v.author===me)
  list.replaceChildren()
- if(!online||!me){if(!controls.childElementCount&&!ended(e)){btn(controls,'Count Me In!',()=>toast('Open your personal access link to register.'),'primary');locked(controls)}}
- else {
+ if(!me){
+ if(!controls.childElementCount&&!ended(e))btn(controls,'REGISTER AS A GUEST',()=>guestForm(e),'primary')
+ if(guestCount(id)!=null)add(list,'h3',guestCount(id)+' attending')
+ }else {
  if(member()&&!ended(e)&&!controls.childElementCount){
  if(id===firstEvent.id){
  add(controls,'p',mine?'You’re on the list':one('declined',id+'_'+me)?'Not attending':'Join us at 321 BBQ?')
- btn(controls,mine?'Not attending':'Join',async()=>{await window.bbqRespond(!mine);gather(id)},'primary')
+ btn(controls,mine?'Not attending':'COUNT ME IN',async()=>{await window.bbqRespond(!mine);gather(id)},'primary')
  }else{
  if(mine)add(controls,'p','You’re on the list · '+arrival[mine.data.arrival])
  let pick=options(controls,'Estimated arrival',arrival.map((v,i)=>[i,v]),mine?.data.arrival??3)
@@ -54,7 +61,8 @@ function gather(id){
  }
  }
  add(list,'h3',people.length+' attending')
- if(people.length){let room=add(list,'div','','tables');window.partyRoom(room,people.map(r=>human(r.author)).filter(Boolean),e)}
+ const players=people.filter(r=>r.kind==='rsvp');guestList(list,e,people)
+ if(players.length){let room=add(list,'div','','tables');window.partyRoom(room,players.map(r=>human(r.author)).filter(Boolean),e)}
  if(me==='admin')report(list,e,people)
  }
  }

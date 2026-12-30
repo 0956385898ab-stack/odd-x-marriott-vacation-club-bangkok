@@ -1330,15 +1330,88 @@ function connect(){
  channel.onmessage=e=>{liveConnected=true;if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
-window.startClub=async()=>{await sync();connect()}
+window.startClub=async()=>{await sync();connect();watchAttendance();await manageGuest()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 
 window.socketReady=()=>liveConnected
 
+const guestKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+const guestUrl=k=>location.origin+location.pathname+'#rsvp='+k
+const guestCount=id=>me?attendees(id).length:online?(one('attendance',id)?.count??0):null
+function guestForm(e,key=guestKey(),previous=null){
+ const p=panel(previous?'Edit my RSVP':'Register as a guest',e.title,'guestForm')
+ add(p,'p',when(e));add(p,'p',e.venue)
+ const f=add(p,'form')
+ const name=field(f,'Your Name',previous?.name||'')
+ name.placeholder='Your name or English work name';name.maxLength=70;name.required=true;name.readOnly=!!previous
+ const pick=options(f,'Expected Arrival Time',arrival.map((v,i)=>[i,v]),previous?.arrival??3)
+ const trap=add(f,'input');trap.name='website';trap.hidden=true;trap.autocomplete='off'
+ add(f,'p','Your name will appear on the colleagues’ attendance list. Only the organiser and you can see your arrival time.')
+ const err=add(f,'p');err.setAttribute('role','alert')
+ const send=add(f,'button',previous?'SAVE CHANGES':'CONFIRM MY ATTENDANCE','primary');send.type='submit'
+ f.onsubmit=async ev=>{
+ ev.preventDefault();if(send.disabled)return
+ send.disabled=true;err.textContent=''
+ const data={key,name:name.value.trim(),arrival:+pick.value,website:trap.value}
+ try{
+ await rpc(previous?'guestEdit':'guestCreate',{id:e.id,data})
+ guestCard(e,key,data,true);sync()
+ }catch(error){err.textContent=error.message;send.disabled=false}
+ }
+}
+function guestCard(e,key,r,success=false){
+ const p=panel(success?'You’re on the list!':'Manage my RSVP',e.title,'guestForm')
+ if(success)add(p,'p',e.id===firstEvent.id?'We look forward to seeing you at 321 BBQ on January 15, 2027!':'We look forward to seeing you at '+e.title+'!')
+ add(p,'strong',r.name+' · '+arrival[r.arrival]);add(p,'p',when(e))
+ add(p,'p','Save this private link before closing. Anyone with it can edit or cancel this RSVP.')
+ const url=field(p,'My private RSVP link',guestUrl(key));url.readOnly=true;url.onclick=()=>url.select()
+ btn(p,'Copy private link',async()=>{try{await navigator.clipboard.writeText(url.value);toast('Private link copied')}catch{url.select();toast('Copy the selected link')}})
+ if(!ended(e)){
+ btn(p,'EDIT MY RSVP',()=>guestForm(e,key,r),'primary')
+ btn(p,'CANCEL MY RSVP',async()=>{
+ if(!confirm('Cancel your attendance at '+e.title+'?'))return
+ await rpc('guestCancel',{id:e.id,data:{key}})
+ const done=panel('Your RSVP has been cancelled',e.title);btn(done,'View gathering',()=>gather(e.id));sync()
+ })
+ }
+}
+async function manageGuest(){
+ const key=new URLSearchParams(location.hash.slice(1)).get('rsvp')
+ if(!key)return
+ history.replaceState(null,'',location.pathname+location.search)
+ try{
+ const r=await rpc('guestRead',{data:{key}})
+ const e=events().find(v=>v.id===r.id)
+ if(!e)throw Error('Event unavailable')
+ guestCard(e,key,r)
+ }catch(error){panel('Could not open RSVP',error.message)}
+}
+window.addEventListener('hashchange',manageGuest)
+let guestSocket,guestReconnect
+function watchAttendance(){
+ if(me||guestSocket&&guestSocket.readyState<2)return
+ guestSocket=new WebSocket(endpoint.replace(/^http/,'ws')+'/attendance')
+ guestSocket.onmessage=()=>{clearTimeout(guestReconnect);guestReconnect=setTimeout(sync,250)}
+ guestSocket.onopen=()=>sync()
+ guestSocket.onclose=()=>{if(!me)setTimeout(watchAttendance,10000)}
+}
+setInterval(()=>{if(!document.hidden&&!me&&guestSocket?.readyState!==1)sync()},15000)
+function guestList(list,e,people){
+ const guests=people.filter(r=>r.kind==='guest')
+ for(const r of guests){
+ const line=add(list,'div','','guestLine')
+ add(line,'span','♟');add(line,'strong',r.data.name);add(line,'small','Guest')
+ if(me==='admin'){
+ add(line,'small',arrival[r.data.arrival])
+ btn(line,'Remove',async()=>{if(confirm('Remove guest '+r.data.name+'?'))await save('guestRemove',{id:e.id,data:{ref:r.id}})})
+ }
+ }
+}
+
 const arrival=['4:45 PM – 5:30 PM','5:30 PM – 6:30 PM','After 6:30 PM','Not sure yet']
 const events=()=>[one('event',firstEvent.id)||firstEvent,...all('event').filter(r=>r.id!==firstEvent.id).map(r=>r.data)].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
-const attendees=id=>all('rsvp').filter(r=>r.recipient===id)
+const attendees=id=>all('rsvp').concat(all('guest')).filter(r=>r.recipient===id)
 const when=e=>new Date(e.start).toLocaleString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Bangkok'})+' · Bangkok'
 const ended=e=>e.closed||Date.now()>Date.parse(e.start)+86400000
 function countdown(e){
@@ -1360,6 +1433,11 @@ function nextActivity(){
  p.replaceChildren();cal.replaceChildren();let copy=add(p,'div','','invitation')
  add(copy,'small',ended(e)?'FROM THE ARCHIVE':'NEXT ACTIVITY   /   '+e.subtitle)
  add(copy,'h2',e.title);add(copy,'p',e.tagline);add(copy,'strong',when(e));add(copy,'p',e.venue)
+ if(!ended(e)){
+ if(guestCount(e.id)!=null)add(copy,'p',guestCount(e.id)+' attending','attendanceTotal')
+ if(member()&&!attendees(e.id).some(r=>r.author===me))btn(copy,'COUNT ME IN',async()=>{await save('rsvp',{id:e.id,data:{arrival:3}});gather(e.id)},'primary')
+ if(!me)btn(copy,'REGISTER AS A GUEST',()=>guestForm(e),'primary')
+ }
  btn(copy,'View gathering ↗',()=>gather(e.id),'primary')
  let cover=btn(p,'',()=>gather(e.id),'cover');cover.setAttribute('aria-label',e.title);picture(cover,e.image,e.title)
  for(let item of events())btn(cal,item.title+' ↗',()=>gather(item.id),'entry')
@@ -1377,12 +1455,14 @@ function gather(id){
  function update(){
  let people=attendees(id),mine=people.find(v=>v.author===me)
  list.replaceChildren()
- if(!online||!me){if(!controls.childElementCount&&!ended(e)){btn(controls,'Count Me In!',()=>toast('Open your personal access link to register.'),'primary');locked(controls)}}
- else {
+ if(!me){
+ if(!controls.childElementCount&&!ended(e))btn(controls,'REGISTER AS A GUEST',()=>guestForm(e),'primary')
+ if(guestCount(id)!=null)add(list,'h3',guestCount(id)+' attending')
+ }else {
  if(member()&&!ended(e)&&!controls.childElementCount){
  if(id===firstEvent.id){
  add(controls,'p',mine?'You’re on the list':one('declined',id+'_'+me)?'Not attending':'Join us at 321 BBQ?')
- btn(controls,mine?'Not attending':'Join',async()=>{await window.bbqRespond(!mine);gather(id)},'primary')
+ btn(controls,mine?'Not attending':'COUNT ME IN',async()=>{await window.bbqRespond(!mine);gather(id)},'primary')
  }else{
  if(mine)add(controls,'p','You’re on the list · '+arrival[mine.data.arrival])
  let pick=options(controls,'Estimated arrival',arrival.map((v,i)=>[i,v]),mine?.data.arrival??3)
@@ -1392,7 +1472,8 @@ function gather(id){
  }
  }
  add(list,'h3',people.length+' attending')
- if(people.length){let room=add(list,'div','','tables');window.partyRoom(room,people.map(r=>human(r.author)).filter(Boolean),e)}
+ const players=people.filter(r=>r.kind==='rsvp');guestList(list,e,people)
+ if(players.length){let room=add(list,'div','','tables');window.partyRoom(room,players.map(r=>human(r.author)).filter(Boolean),e)}
  if(me==='admin')report(list,e,people)
  }
  }
@@ -1483,7 +1564,7 @@ get('bells').onclick=()=>{
 function report(p,e,people){
  add(p,'p',arrival.map((v,i)=>v+' · '+people.filter(r=>r.data.arrival===i).length).join('  /  '))
  btn(p,'Export CSV',()=>{
- let rows=[['Name','Arrival'],...people.map(r=>[nameOf(r.author),arrival[r.data.arrival]])]
+ let rows=[['Name','Arrival'],...people.map(r=>[r.kind==='guest'?r.data.name+' (Guest)':nameOf(r.author),arrival[r.data.arrival]])]
  let csv=rows.map(row=>row.map(s=>'"'+s.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=e.id+'.csv';a.click();URL.revokeObjectURL(a.href)
  })

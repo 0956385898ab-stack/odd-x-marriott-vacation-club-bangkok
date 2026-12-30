@@ -177,7 +177,7 @@ function connect(){
  channel.onmessage=e=>{liveConnected=true;if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
-window.startClub=async()=>{await sync();connect()}
+window.startClub=async()=>{await sync();connect();watchAttendance();await manageGuest()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 

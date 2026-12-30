@@ -1,7 +1,7 @@
 function report(p,e,people){
  add(p,'p',arrival.map((v,i)=>v+' · '+people.filter(r=>r.data.arrival===i).length).join('  /  '))
  btn(p,'Export CSV',()=>{
- let rows=[['Name','Arrival'],...people.map(r=>[nameOf(r.author),arrival[r.data.arrival]])]
+ let rows=[['Name','Arrival'],...people.map(r=>[r.kind==='guest'?r.data.name+' (Guest)':nameOf(r.author),arrival[r.data.arrival]])]
  let csv=rows.map(row=>row.map(s=>'"'+s.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=e.id+'.csv';a.click();URL.revokeObjectURL(a.href)
  })
