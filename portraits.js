@@ -3,16 +3,16 @@ function studio(){
  let room=new T.Scene(),light=new T.DirectionalLight(0xffedd4,2.2)
  light.position.set(-3,6,7);room.add(light,new T.HemisphereLight(0xfff3e3,0xbca296,2.15));return room
 }
-function model(a,look){
+function model(a,look,street=false){
  let b=a.body.clone();b.visible=true;b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
  dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift
  const bali=b.getObjectByName('baliLook')
- if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
+ if(street)bali?.removeFromParent();else if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
  return b
 }
-window.paintAvatar=(p,a,look,size)=>{
- let room=studio(),b=model(a,look);window.niuPortrait?.(b,a);room.add(b);b.rotation.y=-.43
+window.paintAvatar=(p,a,look,size,street=false)=>{
+ let room=studio(),b=model(a,look,street);window.niuPortrait?.(b,a);room.add(b);b.rotation.y=-.43
  let cam=new T.OrthographicCamera(-1.82,1.82,1.72,-1.72,.1,50);cam.position.set(0,2.4,8);cam.lookAt(0,1.32,0)
  if(b.userData.rabbit){cam.zoom=.73;cam.position.y=3;cam.lookAt(0,1.94,0);cam.updateProjectionMatrix()}
  if(size>=150){

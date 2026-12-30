@@ -99,7 +99,23 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  const pairOf=u=>w.pairs.find(p=>p.host===u||p.guest===u)
- if(action==='beauty'){changeLook(w,me,d)}else if(action==='bali'){
+ if(action==='streetWear'){
+ const slot=d.slot,g=w.bali.gear[me],m=w.magic.gear[me]
+ const tw=w.tw.gear[me]
+ if(tw===4&&['suit','top','bottom'].includes(slot)||tw===5&&slot==='shoes'||[2,6,7].includes(tw)&&['hair','head'].includes(slot))delete w.tw.gear[me]
+ const clothes=['top','bottom','suit'].includes(slot)
+ if(g){
+ if(clothes||slot==='shoes')delete g.suit
+ if(slot==='shoes')delete g.feet
+ if(slot==='mask')delete g.eyes
+ if(slot==='head'||slot==='hair')delete g.hat
+ if(slot==='hand')delete g.drink
+ }
+ if(m){
+ if(clothes&&[1,3,4,5,7].includes(m[1])||slot==='shoes'&&m[1]===8||['head','hair'].includes(slot)&&[0,6].includes(m[1]))m[1]=-1
+ if(slot==='hand')m[2]=-1
+ }
+ }else if(action==='beauty'){changeLook(w,me,d)}else if(action==='bali'){
  if(d.key==='niu'||d.key==='reveal')requireOK(!w.bali.play[me]||w.bali.play[me].key==='niu','Leave your beach activity first')
  if(!['equip','claim','leave'].includes(d.key))requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your activity before going to Bali')
  baliAction(w,me,d,now)

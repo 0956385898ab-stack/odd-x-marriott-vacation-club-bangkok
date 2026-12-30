@@ -28,7 +28,7 @@ for(let i=0;i<9;i++){
  let plaque=neon(scene,x,h+.39,z,7.8,2.4,[symbol],'#29221d','#f4dcac');plaque.rotation.x=-Math.PI/2
  }
 
- sign(window.shopNames[i],x,z+4.46,5.65,()=>window.club.storeView(i))
+ sign((i<8?"0"+(i+1)+" · ":"")+window.shopNames[i],x,z+4.46,5.65,()=>window.club.storeView(i))
  signs.at(-1).node.classList.add('boutique')
 }
 for(let x of [-159,-145,-127,-112]){

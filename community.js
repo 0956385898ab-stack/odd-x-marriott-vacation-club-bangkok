@@ -1174,7 +1174,17 @@ async function rpc(op,args={}){
  let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
  let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable');return obj
 }
-async function save(op,args){let r=await rpc(op,args);await sync();return r}
+async function save(op,args){
+ const owner=me,r=await rpc(op,args)
+ await sync()
+ if(op==='wear'&&owner===me){
+ await window.pullWorld?.()
+ const changed=()=>args.data?.remove?!isOn(product(args.id)):isOn(product(args.id))
+ if(!changed())await sync()
+ if(!changed())throw Error('Outfit was not confirmed. Reopen the shop and try again.')
+ }
+ return r
+}
 function locked(p){if(p.querySelector('.notice'))return;add(p,'p',!online?'Member services are not connected. No registration has been submitted.':me==='admin'?'Use a personal link for member actions.':'Open your personal access link to participate. Keep it private.','notice')}
 async function sync(){
  let n=++seq,res
@@ -1314,16 +1324,37 @@ function storeView(k){
  btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
  let assortment=items().filter(i=>k>=0?i.shop===k:one('claim',id+'_'+i.id)&&(k===-1||i.elite))
- function preview(i){
+ const instant=k>=0&&k<8&&member()
+ if(instant)add(right,'small','Tap an item to wear it now.')
+ let saving=false
+ function preview(i,apply=false){
+ if(saving)return
+ for(const el of right.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.item===i.id))
  left.replaceChildren();let look=wardrobe(id),worn=look[i.slot]?.id===i.id
- if(worn)delete look[i.slot];else look[i.slot]=i
- avatar(left,id,look,204);add(left,'h3',i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
+ if(apply||!instant){if(i.slot==='suit'){delete look.top;delete look.bottom}else if(['top','bottom'].includes(i.slot))delete look.suit;look[i.slot]=i}
+ const actor=human(id);if(actor)window.paintAvatar(left,actor,look,204,true);add(left,'h3',instant&&!apply&&!worn?'Current outfit':i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
  if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}
  else if(i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id))add(left,'p','Award eligibility required.')
- else btn(left,worn?'Take off':'Wear Now',async()=>{await save('wear',{id:i.id,data:{remove:worn}});toast(worn?'Stored in Backpack':'Added to your wardrobe');storeView(k)},'primary')
+ else {
+ if(instant&&!apply&&!worn){add(left,'strong','Select an item to wear it.','wearStatus');return}
+ const note=add(left,'strong',worn?'✓ Wearing now':'Preview','wearStatus')
+ const button=btn(left,worn?'Take off':'Wear Now',async()=>{
+ saving=true;right.inert=true;note.textContent='Saving…'
+ try{
+ await save('wear',{id:i.id,data:{remove:worn}})
+ if(!left.isConnected||!dialog.open||me!==id)return
+ saving=false;preview(i)
+ left.querySelector('.wearStatus').textContent=worn?'Removed · In Backpack':'✓ Wearing now'
+ if(worn&&!instant){const c=left.querySelector('canvas');if(c){let tmp=document.createElement('div');window.paintAvatar(tmp,actor,wardrobe(id),204,true);c.replaceWith(tmp.firstChild)}}
+ }catch(e){note.textContent=e.message;throw e}finally{saving=false;right.inert=false}
+ },'primary')
+ left.insertBefore(button,note)
+ if(instant&&apply&&!worn)button.click()
+ if(window.inBali?.(actor?.root.position.x,actor?.root.position.z))add(left,'small','Beachwear stays on in Bali. Your outfit appears when you leave.')
  }
- for(let i of assortment){let b=btn(right,i.name,()=>{preview(i);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});b.style.borderLeft='5px solid '+i.color}
- if(assortment.length)preview(assortment[0]);else add(left,'p','No items collected yet.')
+ }
+ for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
+ if(assortment.length)preview(assortment.find(isOn)||assortment[0]);else add(left,'p','No items collected yet.')
 }
 window.club={isOn,togglePin,faces,backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))

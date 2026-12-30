@@ -111,7 +111,7 @@ function render(dt){
  bbqBubble.hidden=true;
 window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.hkTick?.(dt);window.fzTick?.(dt);window.baliTick?.(dt);
  for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);window.baliPose?.(a);window.livePose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
- if(bbqShow&&a===mineActor()&&!window.inBali?.(x,z)){
+ if(bbqShow&&!(x>=-171&&x<=-101&&z>=-24&&z<=27)&&a===mineActor()&&!window.inBali?.(x,z)){
  const [px,py]=project(x,y+3.2,z)
  bbqBubble.hidden=false;bbqBubble.style.left='clamp(86px,'+px+'%,calc(100% - 86px))';bbqBubble.style.top='max(88px,calc('+py+'% - 24px))'
  }

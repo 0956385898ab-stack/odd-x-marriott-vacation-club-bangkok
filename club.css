@@ -226,3 +226,14 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 .guestLine span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#812b3d;color:white;font-size:22px}
 .guestForm strong,.guestForm p{overflow-wrap:anywhere}
 .guestForm input[hidden]{display:none!important}
+
+#panel .rack button[aria-pressed=true]{background:#70233c;color:white}
+#panel .fitting .wearStatus{display:block;font:600 14px system-ui;margin:8px 0;color:#29604e}
+#panel .fitting .primary,#panel .rack button{min-height:44px;touch-action:manipulation}
+#panel .fitting .primary{width:100%;padding:10px}
+#panel .fitting h3{margin:6px 0;overflow-wrap:anywhere}
+#panel .fitting p{margin:5px 0}
+@media(max-height:560px){#panel .fitting canvas{max-height:26dvh;object-fit:contain}}
+
+#panel .rack>small{padding:6px 0 12px;color:#77334c}
+#panel .rack[inert]{opacity:.68}

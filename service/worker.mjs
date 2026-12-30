@@ -151,7 +151,19 @@ if(op==='expression'){
  let key=me+'_'+id
  check(!it.elite||await get('grant',key)||await get('claim',key),'Award eligibility needed')
  if(!await get('claim',key))await put('claim',key,{item:id},me)
- await put('outfit',me+'_'+it.slot,{slot:it.slot,item:d.remove?'':id},me)
+ const changes=[]
+ if(d.remove)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",keyFor(it.slot),me,id))
+ else{
+ const conflicts=it.slot==='suit'?['top','bottom']:['top','bottom'].includes(it.slot)?['suit']:[]
+ for(const slot of conflicts)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",keyFor(slot),me))
+ changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",keyFor(it.slot),me,me,JSON.stringify({slot:it.slot,item:id}),Date.now()))
+ }
+ function keyFor(slot){return me+'_'+slot}
+ await env.DB.batch(changes)
+ if(!d.remove){
+ const response=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:it.slot}})})
+ check(response.ok,'Please refresh your wardrobe')
+ }
  }else if(op==='rsvp'){
  let ev=await event(id);check(ev&&!ev.closed&&Date.now()<Date.parse(ev.start)+86400000,'Registration closed')
  if(id==='china-2027'){
