@@ -6,10 +6,10 @@ const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['Police Chase','CHOOSE',211.5,4.5
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
 const hkStop=quickCountries.find(([name])=>name==='Little Hong Kong')
-for(const [parent,label] of [[stage.querySelector('.districts'),'🇭🇰 Hong Kong 香港'],[quick,'🇭🇰 香港']]){
+for(const [parent,label] of [[stage.querySelector('.districts'),'🇭🇰 Hong Kong'],[quick,'🇭🇰 Hong Kong']]){
  const link=actionButton(parent,label,()=>visitCountry(hkStop))
  link.className='hkShortcut'
- link.setAttribute('aria-label','Hong Kong 香港')
+ link.setAttribute('aria-label','Hong Kong')
  if(parent===quick)quick.prepend(link)
  else parent.querySelector('[data-zone="0"]').after(link)
 }

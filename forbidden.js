@@ -1,7 +1,7 @@
 import {stopsF,insideF} from './service/forbidden.mjs'
 {
 for(const parent of [stage.querySelector('.districts'),quick]){
- const b=actionButton(parent,'☣ 禁區',()=>visitCountry(quickCountries.find(s=>s[0]==='Forbidden Zone')))
+ const b=actionButton(parent,'☣ Forbidden Zone',()=>visitCountry(quickCountries.find(s=>s[0]==='Forbidden Zone')))
  b.className='hkShortcut fzLink';b.title='Forbidden Zone';parent.querySelector('.hkShortcut').after(b)
 }
 const ruins=[[187.5,91,15,'WARD 13'],[219,89,19,'QUARANTINE'],[249,92,18,'BIO LAB'],[184,147,12,'CRYPT'],[254,149,15,'ASYLUM']]
