@@ -8,6 +8,7 @@ const districts=[
  ['Little Taiwan',91.5,103.5,'🏮','Night market · Alishan'],
  ['The Witching World',-97.5,118.5,'🔮','Dragons · potions · pets'],
  ['Little Hong Kong',211.5,3,'🌃','香港 · Taxi · Dim sum · Rooftops'],
+ ['Forbidden Zone',219,111,'☣','禁區 · Prison · Death River'],
  ['Our Office',0,0,'☕','Lounge · studio · coffee'],
  ['Fun Park',-67,0,'🎡','Pirate ship · pool · cars'],
  ['Zoo',59,0,'🦒','Animals · garden paths'],
@@ -16,7 +17,7 @@ const districts=[
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
 function places(){
- const list=[...districts,['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
+ const list=[...districts,['Death River',213,118.5,'🐊','Forbidden Zone'],['Prison',222,171,'⛓','Forbidden Zone'],['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])
  for(let [title,,x,z] of [...Object.values(jpSites),...Object.values(witchCfg.sites),...Object.values(window.exploreTW?.()||{})])list.push([title,x,z+2,'✦',x< -58?'Magic':x>58?'Taiwan':'Japan'])
  for(let [i,n] of window.shopNames.entries())list.push([n,()=>club.storeView(i),0,'◇','Shopping District'])
@@ -120,7 +121,7 @@ function paint(){
  if(mini.hidden)return
  pen.clearRect(0,0,650,246);pen.save();pen.translate(366,34)
  pen.fillStyle='#9ed1d0';pen.fillRect(-342,73,510,9);pen.fillRect(-69,116,16,5);pen.fillRect(55,116,14,5)
- let zones=[[-342,-25,170,98,'PLAY','#635681'],[-170,-25,70,98,'SHOP','#905361'],[-100,-25,65,55,'PARK','#a76d40'],[-35,-25,70,55,'OFFICE','#745039'],[35,-25,64,55,'ZOO','#437259'],[170,-25,98,58,'HK','#b43469'],[99,-25,69,98,'CHINA','#a44b40'],[-100,30,199,43,'RIVER','#396785'],[-340,81,271,64,'MAGIC','#61459a'],[-55,81,110,64,'JAPAN','#995973'],[69,81,99,106,'TAIWAN','#407b70']]
+ let zones=[[-342,-25,170,98,'PLAY','#635681'],[-170,-25,70,98,'SHOP','#905361'],[-100,-25,65,55,'PARK','#a76d40'],[-35,-25,70,55,'OFFICE','#745039'],[35,-25,64,55,'ZOO','#437259'],[174,78,94,108,'ZONE','#476953'],[170,-25,98,58,'HK','#b43469'],[99,-25,69,98,'CHINA','#a44b40'],[-100,30,199,43,'RIVER','#396785'],[-340,81,271,64,'MAGIC','#61459a'],[-55,81,110,64,'JAPAN','#995973'],[69,81,99,106,'TAIWAN','#407b70']]
  pen.textAlign='center';pen.font='bold 16px Arial'
  for(let [x,z,w,h,label,c] of zones){pen.fillStyle=c;pen.fillRect(x+1,z+1,w-2,h-2);pen.fillStyle='#ffffff16';for(let j=6;j<w-6;j+=12){pen.fillRect(x+j,z+5,7,6);pen.fillRect(x+j,z+h-11,7,6)}
  pen.fillStyle='white';pen.fillText(label,x+w/2,z+h/2+5,w-5)}

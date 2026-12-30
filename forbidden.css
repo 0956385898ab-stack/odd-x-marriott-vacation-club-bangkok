@@ -1,0 +1,8 @@
+#stage :is(.districts,.worldQuick) button.fzLink{color:#deff9a;background:#233c35;border:1px solid #8aa76d}
+#world button.fzBtn,.fzHud button{background:#182b28;color:#ddff94;border:1px solid #adc582;border-radius:6px;padding:7px;font:700 11px system-ui;cursor:pointer;touch-action:manipulation}
+#world button.fzBtn{position:absolute;transform:translate(-50%,-50%);z-index:24;white-space:nowrap;pointer-events:auto}
+#world button.fzBtn[data-f=boat]{background:#792f32;color:white;font-size:13px}
+.fzHud{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:39;background:#142422ed;color:#efffc5;font:700 13px system-ui;padding:7px 12px;border-radius:9px;width:max-content;max-width:90%;pointer-events:none}
+.fzHud button{margin-left:8px;pointer-events:auto}
+.fzHud[hidden],.fzHud button[hidden],#world button.fzBtn[hidden]{display:none}
+@media(pointer:coarse){#world button.fzBtn,.fzHud button{min-height:44px}}
