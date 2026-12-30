@@ -3,20 +3,20 @@ const stops=[[0,0],[60,0],[136,9],[211.5,3],[219,111],[96,105],[0,118.5],[-135,1
 let districts,previous=''
 window.population=data=>{
  const busy=new Set([...data.online,myUid(),...data.rooms.flatMap(r=>r.seats.map(p=>p.uid)),...(data.pairs||[]).flatMap(p=>[p.host,p.guest]),...Object.keys(data.bali?.play||{}),...Object.keys(data.hk||{})])
- const sig=[...busy].sort().join('/')+!!data.tw
+ const sig=[...busy].sort().join('/')+!!data.tw+':'+people.length
  if(sig===previous)return
  previous=sig
- if(!districts||data.tw&&!districts[5].length)districts=stops.map(([x,z],i)=>cells.filter(c=>!c.station&&c.links?.length&&Math.abs(c.x-x)<(i===7?104:23)&&Math.abs(c.z-z)<(i===12?2:i===8?3:9)&& (i!==7||c.x< -72)))
+ if(!districts||data.tw&&!districts[5].length)districts=stops.map(([x,z],i)=>cells.filter(c=>!c.station&&c.links?.length&&Math.abs(c.x-x)<(i===7?104:23)&&Math.abs(c.z-z)<(i===12?2:i===8?3:i===0?21:9)&& (i!==7||c.x< -72)))
  for(const a of people)if(a.district&&busy.has(club.uid(a))){
  a.district=null
  if(!a.manual&&!a.liveRoom&&!a.parked){if(a.next)a.next.owner=null
  Object.assign(a,{next:null,path:[],goal:null,wait:300,parked:true,action:'idle'})}
  }
  const free=people.filter(a=>!busy.has(club.uid(a))&&!a.district&&!a.liveRoom&&!a.play&&!a.manual&&!a.sharedSeat&&!a.liveGate).sort((a,b)=>Number(!!a.seat)-Number(!!b.seat))
- for(let n=1;n<=4;n++)for(const [i,zone] of districts.entries()){
+ for(let n=1;n<=people.length&&free.length;n++)for(const [i,zone] of districts.entries()){
  if(i===5&&!data.tw||!free.length||people.filter(a=>a.district?.[0]===zone[0]).length>=n)continue
  const available=zone.filter(c=>!c.owner&&people.every(a=>dist(a.cell,c)>3))
- const cell=rand(available);if(!cell)continue
+ const cell=rand(available.length?available:zone.filter(c=>!c.owner));if(!cell)continue
  const a=free.shift()
  if(a.next)a.next.owner=null
  if(a.cell.owner===a)a.cell.owner=null

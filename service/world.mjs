@@ -96,6 +96,20 @@ export async function world(self,input){
  const twOK=taiwanAccess(self.env,me)
  let fault
  try{
+ // Only a fresh signed-in session receives a new arrival point.
+ if(action==='pulse'&&me&&me!=='admin'&&!Object.hasOwn(w.seen,me)&&!find(w,me)&&!w.pairs.some(p=>p.host===me||p.guest===me)&&!w.hk[me]&&!w.bali.play[me]){
+  const choices=stops.map(([x,z],i)=>({x,z,i,count:0})).filter(p=>p.i!==4&&(p.i!==5||twOK))
+  for(const uid of Object.keys(w.seen)){
+   const m=w.moves[uid]
+   if(!Number.isFinite(m?.x)||!Number.isFinite(m.z))continue
+   const distance=p=>Math.hypot(p.x-m.x,p.z-m.z)
+   choices.reduce((a,b)=>distance(a)<distance(b)?a:b).count++
+  }
+  const min=Math.min(...choices.map(p=>p.count))
+  const pool=choices.filter(p=>p.count===min)
+  const {x,z}=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length]
+  w.moves[me]={x,z,jump:true,stamp:now};changed=true
+ }
  if(me&&me!=='admin'&&action!=='snapshot')w.seen[me]=now
  if(action&&!['snapshot','pulse'].includes(action)){
  requireOK(me&&me!=='admin')
