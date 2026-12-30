@@ -79,6 +79,7 @@ function dress(body,look,birthday){
  }
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a
+ if(shop<8&&i>=100&&i<110){cuteWear(body,layer,rig,limbs,shop,i-100,c,fx);continue}
  if(shop===0||shop===7){
  part(0,.91,0,.75,.7,.53,c)
  for(let s of [-1,1])box(rig(limbs[s<0?1:3]),0,-.14,0,.25,i===5?.25:.5,.36,c)

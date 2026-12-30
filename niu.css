@@ -68,3 +68,9 @@ dialog.niu[open]{width:100vw;height:100dvh;border-radius:0}
 .niu.doing .niuCaption{visibility:hidden}
 @media(max-width:860px){.niu header em{display:none}}
 @media(max-height:520px) and (orientation:landscape){.niuGrid:has(.niuPair){grid-template-rows:1fr 1fr}.niuGrid:has(.niuPair) section:last-child{grid-area:1/2/3/3}}
+
+.niu footer button.niuConfirm{background:#ffe3a0;color:#521733;border:2px solid #fff7da;font-weight:900;min-height:46px}
+.niu footer{position:relative;z-index:6}
+#modal .profileBeauty{max-width:280px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4}
+@media(max-width:760px){.niu footer{grid-template-columns:repeat(4,minmax(0,1fr))}.niu footer .niuConfirm{grid-column:1/-1}.niu footer button{padding:3px;font-size:10px}.niuGrid{grid-template-rows:46% 24% 30%}}
+@media(max-height:520px) and (orientation:landscape){.niu footer{grid-template-columns:repeat(5,1fr)}.niu footer .niuConfirm{grid-column:auto}.niuGrid{grid-template-rows:1fr 1fr}}

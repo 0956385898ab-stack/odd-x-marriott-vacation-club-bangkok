@@ -30,7 +30,7 @@ export function baliAction(w,id,d,now){
  }
  if(k==='leave'){
  const p=play[id]
- if(p&&p.key!=='drink'){const [x,z]=baliSpots[p.key];w.moves[id]={jump:true,x:p.key==='relax'?-328.5+3*p.seat:x,z:p.key==='relax'?6:p.key==='ride'?0:z+1.5,stamp:now}}
+ if(p&&p.key!=='drink'){const [x,z]=baliSpots[p.key];w.moves[id]={jump:true,x:['niu','reveal'].includes(p.key)?-305:p.key==='relax'?-328.5+3*p.seat:x,z:p.key==='relax'?6:p.key==='ride'?0:z+1.5,stamp:now}}
  delete play[id];return
  }
  check(Object.hasOwn(baliSpots,k))

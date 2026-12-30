@@ -78,7 +78,7 @@ function expressionPanel(p,id,own){
  function draw(){
  const current=one('expression',id)?.mood
  for(let b of list?.children||[])b.setAttribute('aria-pressed',String(current===b.dataset.value))
- preview.replaceChildren();avatar(preview,id,wardrobe(id),264)
+ preview.dataset.portraitOwner=id;preview.replaceChildren();avatar(preview,id,wardrobe(id),264);const beauty=window.appliedBeauty?.(id);if(beauty?.length)add(preview,'small',beauty.join(' • '),'profileBeauty')
  if(own)add(preview,'small',current?'Tap again to reset':'Choose an expression')
  }
  draw()
@@ -200,7 +200,7 @@ function storeView(k){
  if(window.inBali?.(actor?.root.position.x,actor?.root.position.z))add(left,'small','Beachwear stays on in Bali. Your outfit appears when you leave.')
  }
  }
- for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
+ for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment.find(isOn)||assortment[0]);else add(left,'p','No items collected yet.')
 }
 window.club={isOn,togglePin,faces,backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}

@@ -237,3 +237,7 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 
 #panel .rack>small{padding:6px 0 12px;color:#77334c}
 #panel .rack[inert]{opacity:.68}
+
+#panel .rack button.cuteNew::before{content:"NEW";font:800 9px system-ui;letter-spacing:.06em;background:#ffdfeb;color:#762346;border-radius:5px;padding:3px 5px;margin-right:6px;display:inline-block}
+
+#view #world .tag.myName{pointer-events:auto!important;cursor:pointer;touch-action:manipulation;z-index:11}

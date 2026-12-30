@@ -1,7 +1,16 @@
 import {names as beautyNames,exclusions} from './service/niu.mjs'
 {
 let data={},undo=[],blank=()=>beautyNames.map(()=>0)
-window.niuSync=v=>data=v
+window.niuSync=v=>{
+ const previous=data.beauty?.looks
+ data=v
+ const panel=document.querySelector('#panel [data-portrait-owner]')
+ if(panel&&dialog.open){
+ const id=panel.dataset.portraitOwner
+ if(JSON.stringify(previous?.[id])!==JSON.stringify(v.beauty?.looks?.[id]))window.refreshPanel?.()
+ }
+}
+window.appliedBeauty=id=>(data.beauty?.looks?.[id]||[]).flatMap((n,i)=>n?[beautyNames[i]+' · '+['','Natural','Extreme','Ridiculous'][n]]:[])
 window.niuBuilding=p=>{
  const g=group(p,-311,.2,1),gold=0xe5ab56,rose=0xfa98ab,white=0xfff4ec
  const b=(...v)=>box(g,...v)
@@ -127,8 +136,16 @@ window.niuStudio=atBeach=>{
  const ui=(p,text,fn)=>{let b=actionButton(p,text,fn);b.type='button';return b}
  const header=add(modal,'header');add(header,'b','NIU NIU   ✦   BEAUTY STUDIO');add(header,'em','AESTHETIC & PLASTIC SURGERY HOSPITAL')
  const sound=add(header,'label','Sound '),toggle=add(sound,'input');toggle.type='checkbox';toggle.id='niuSound'
- const leave=()=>modal.close()
- ui(header,'LEAVE HOSPITAL',leave)
+ const dirty=()=>draft.some((v,i)=>v!==base[i])
+ const leave=()=>{if(!busy)modal.close()}
+ function requestLeave(){
+ if(busy)return
+ if(!dirty())return leave()
+ if(!confirm('Leave without saving your changes? Choose Cancel to keep editing.'))return
+ leave()
+ }
+ modal.oncancel=e=>{e.preventDefault();requestLeave()}
+ ui(header,'LEAVE HOSPITAL',requestLeave)
  const grid=add(modal,'div','','niuGrid'),left=add(grid,'section'),stage=add(grid,'article'),right=add(grid,'section')
  const mirror=add(stage,'div','','mirror'),canvas=add(mirror,'canvas'),context=canvas.getContext('2d')
  canvas.width=560;canvas.height=640
@@ -179,13 +196,16 @@ window.niuStudio=atBeach=>{
  const levels=['Remove effect','Natural','Extreme','Ridiculous']
  function set(i,k){for(let pair of exclusions)if(pair.includes(i))for(let j of pair)draft[j]=0;draft[i]=k;before=false}
  function reset(){draft=base.slice();before=false;draw()}
- async function save(slot,label){
+ async function save(slot,label,exit=false){
  if(busy||myUid()!==id)return
- busy=true;hint.textContent='Saving…'
- left.inert=right.inert=footer.inert=true;const ok=await command('beauty','',{look:draft,slot,label,rev:mine.rev})
+ const intended=draft.slice();busy=true;hint.textContent='Saving…'
+ left.inert=right.inert=footer.inert=true;const ok=await command('beauty','',{look:intended,slot,label,rev:mine.rev})
  left.inert=right.inert=footer.inert=false;busy=false;if(!modal.open)return
- if(!ok){left.inert=false;draw();hint.textContent='Not saved. Reopen to check your latest look.';return}
- Object.assign(mine,data.beauty.mine);base=mine.look;draft=base.slice();before=false;draw();hint.textContent='Saved • Your look is live!'
+ if(ok&&(!data.beauty.mine||data.beauty.mine.rev<=mine.rev))await window.pullWorld()
+ if(!ok||!data.beauty.mine||!intended.every((n,i)=>data.beauty.mine.look[i]===n&&data.beauty.looks[id]?.[i]===n)){
+ left.inert=false;draw();hint.textContent='Not confirmed. Reopen to check your saved look.';return
+ }
+ Object.assign(mine,data.beauty.mine);base=mine.look;draft=base.slice();before=false;render(0);if(exit){leave();club.toast('Look saved • Now wearing it on every map');return}draw();hint.textContent='Saved • Your look is live!'
  }
  function original(){if(confirm('Would you like to restore your original appearance?')){draft=blank();save()}}
  function previous(){if(mine.previous){draft=mine.previous.slice();save()}else reset()}
@@ -212,7 +232,7 @@ window.niuStudio=atBeach=>{
  const finish=()=>{
  clearTimeout(reveal);sit(false);clearTimeout(timer);mirror.querySelectorAll('.niuStar').forEach(e=>e.remove());modal.classList.remove('doing');footer.replaceChildren()
  hint.textContent=random?'OH MY NIU NIU!':'YOUR NEW LOOK IS READY!'
- ui(footer,random?'KEEP THIS LOOK':'SAVE MY LOOK',()=>save())
+ confirmLook();ui(footer,random?'KEEP THIS LOOK':'SAVE MY LOOK',()=>save())
  ui(footer,random?'TRY AGAIN':'TRY ANOTHER LOOK',()=>random?run(true):draw())
  ui(footer,'RESTORE PREVIOUS LOOK',reset);right.replaceChildren();add(right,'h2',random?'OH MY NIU NIU!':'Before & After');const pair=add(right,'div','','niuPair')
  for(const old of [true,false]){
@@ -222,9 +242,10 @@ window.niuStudio=atBeach=>{
  }
  add(right,'p','Only saved looks are visible to others.');left.inert=true
  }
- ui(footer,'SKIP ANIMATION',finish)
+ ui(footer,'CONFIRM & EXIT',()=>{finish();save(undefined,undefined,true)}).className='niuConfirm';ui(footer,'SKIP ANIMATION',finish)
  timer=setTimeout(finish,reduced?80:5200)
  }
+ function confirmLook(){ui(footer,'CONFIRM & EXIT',()=>save(undefined,undefined,true)).className='niuConfirm'}
  function draw(){
  if(busy)return
  hint.textContent='Your Face. Your Body. Your Rules.';right.style.visibility="visible";left.inert=false;left.replaceChildren();
@@ -250,9 +271,9 @@ window.niuStudio=atBeach=>{
  draft.forEach((v,i)=>{if(v)ui(checks,beautyNames[i]+' · '+levels[v]+' ×',()=>{set(i,0);draw()})})
  ui(right,'RESTORE PREVIOUS LOOK',previous)
  ui(right,'RESTORE ORIGINAL LOOK',original)
- if(atBeach)ui(right,'SHOW OFF MY NEW LOOK',async()=>{if(await command('bali','',{key:'reveal'})){atBeach=false;leave()}})
- ui(footer,'APPLY MAKEOVER',()=>run(false));ui(footer,'SURPRISE ME!',()=>run(true))
- ui(footer,'RESET PREVIEW',reset);ui(footer,'CANCEL',leave)
+ if(atBeach)ui(right,'SHOW OFF MY NEW LOOK',async()=>{if(dirty()){await save();if(dirty())return}if(await command('bali','',{key:'reveal'})){atBeach=false;leave()}})
+ confirmLook();ui(footer,'PREVIEW ANIMATION',()=>run(false));ui(footer,'SURPRISE ME!',()=>run(true))
+ ui(footer,'RESET PREVIEW',reset);ui(footer,'CANCEL',requestLeave)
  paint()
  }
  modal.onclose=()=>{cancelAnimationFrame(frame);clearTimeout(reveal);clearTimeout(timer);audio?.close();modal.remove();if(atBeach&&data.play?.[id]?.key==='niu'&&id===myUid())command('bali','',{key:'leave'})}
