@@ -6,7 +6,10 @@ function studio(){
 function model(a,look){
  let b=a.body.clone();b.visible=true;b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
- dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift;return b
+ dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift
+ const bali=b.getObjectByName('baliLook')
+ if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
+ return b
 }
 window.paintAvatar=(p,a,look,size)=>{
  let room=studio(),b=model(a,look);room.add(b);b.rotation.y=-.43

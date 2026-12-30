@@ -1,4 +1,3 @@
-const waterIds=['racer','spiral','raft']
 function tubeAt(parent,path,r,color,opacity=1){
  return meshAt(parent,new T.TubeGeometry(path,144,r,10,path.closed),color,0,0,0,opacity)
 }
@@ -32,20 +31,6 @@ function buildAdventure(s,g,f){
  s.ray=meshAt(g,new T.CylinderGeometry(5,10,1,32),aquaLight,0,5,0,.2)
  for(let i=0;i<3;i++)hoop(f,-25,5,-6+i,5,.35,i%2?violet:aquaLight)
  dotField(g,260,[46,19,36],aquaLight,.18)
- }else{
- let race=s.id==='racer',spiral=s.id==='spiral'
- block(0,.06,0,s.w*2,.1,43,0xf7d199);block(0,.26,12,s.w*2-.4,.42,15,0x49cbd5,.18)
- block(0,11,-14,16,.8,5,0xff904b);for(let x of [-7,7])for(let z of [-15,-12])block(x,5.5,z,.55,11,.55,navy)
- for(let x of [-8,8]){block(x,3,16,.44,5.6,.48,wood);for(let i=0;i<6;i++){let q=i*tau/6;beam(f,V(x,6,16),V(x+2.5*Math.sin(q),5,16+2.5*Math.cos(q)),.63,green)}}
- block(-8,3.1,4,2,6,1,0x7ce3ef)
- for(let i=0;i<6;i++){let water=box(g,-8,3,4.6,1.95,.18,.16,cream);s.anim.push(t=>water.position.y=6-(t*4+i)%6)}
- s.paths=Array.from({length:race?4:1},(_,i)=>{
- let x=(i-1.5)*4.2,points=race?[[x,11,-12],[x,10,-7],[x,5,-2],[x,4,3],[x,1,8],[x,.5,13]]:spiral?[[0,11,-12],...Array.from({length:30},(_,i)=>[6*Math.sin(i*.43),10-i*.26,-3-6*Math.cos(i*.43)]),[6,2,4],[0,.5,13]]:[[0,11,-12],[-4,9,-7],[4,6,-1],[-4,3,6],[0,.5,13]]
- let c=path(points);tubeAt(spiral?g:f,c,spiral?1.95:race?1.43:3.3,spiral?aquaLight:playPalette[i],spiral?.26:1)
- tubeAt(f,c,.63,0x5bcee5)
- for(let j=0;j<9;j++){let m=orb(g,0,0,0,.19,cream);s.anim.push(t=>{m.position.copy(c.getPointAt((j/9+t*.29)%1));m.position.y+=spiral?.68:race?1.45:3.3})}
- return c})
- s.float=hoop(g,4,.75,15,race?1.3:3.36,.64,butter);s.float.rotation.x=1.57
  }
 }
 function motionRide(s){
@@ -66,7 +51,6 @@ function motionRide(s){
  s.ship.children[0].visible=!s.inside&&(!s.players.length||ab>.94);s.ship.children[1].visible=!s.inside
  s.lift=ab
  }
- if(s.id==='raft'){let u=ease(t/6),p=s.paths[0].getPointAt(u);s.float.position.copy(p);s.float.position.y+=3.56-2.5*ease((u-.86)/.14)}
 }
 function ridePosition(s,a,j){
  let t=s.t,p=a.play,slot=p.slot,x=(slot%4-1.5)*3,z=14+Math.floor(slot/4)*2,y=.6,rx=0,ry=0,rz=0,hands=.25,legs=0
@@ -79,16 +63,6 @@ function ridePosition(s,a,j){
  x=r*Math.sin(q+t*.35*u)+s.ship.position.x;z=r*Math.cos(q+t*.35*u)+s.ship.position.z;y=.55+u*(s.ship.position.y+1.6+Math.sin(q+t));rz=u*.45*Math.sin(t+q);ry=t*u;hands=u*1.91
  if(!p.alien){p.alien=group(p.props,0,3.65,0);for(let k of [-1,1]){box(p.alien,.34*k,.33,0,.1,.72,.1,green);orb(p.alien,.34*k,.75,0,.22,0x92ff30)}}
  p.alien.visible=!!p.alienMode
- }else{
- let race=s.id==='racer',raft=s.id==='raft',q=slot*tau/6,u=ease(t/(6+(race?slot*.12:raft?0:slot*.6)))
- let v=s.paths[race?slot:0].getPointAt(u),offset=raft?3.64:race?1.44:.72
- let w=ease((t-(race||raft?6.5:8))/1)
- x=v.x+(raft?2.08*Math.cos(q):0);z=v.z+(raft?2.08*Math.sin(q):0);y=v.y+offset
- if(!race&&!raft)x+=(slot-1.5)*2.4*(1-ease(u*6))
- if(!race&&!raft)x+=(slot-1.5)*2.4*ease((u-.8)*5)
- if(raft&&u>.86)y-=2.5*ease((u-.86)/.14)
- y=.55+(y-.55)*(1-w)*1;z-=w*25;legs=1.3*(1-w);hands=u>0&&u<1?2.4:.5
- if(u===1&&!p.splashed){burst(s,x,1,z,32,0xc2faff);p.splashed=true}
  }
  return [x,y,z,rx,ry,rz,hands,legs]
 }

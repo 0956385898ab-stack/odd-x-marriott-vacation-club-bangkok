@@ -1271,7 +1271,7 @@ function backpack(initial='All'){
  if(!member())return locked(p)
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
  const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
- btn(preview,'Faces',faces);btn(preview,'Pet',()=>window.showPet())
+ btn(preview,'Bali Collection',()=>window.baliBag());btn(preview,'Faces',faces);btn(preview,'Pet',()=>window.showPet())
  for(let [label,fn] of [['My Wardrobe',()=>storeView(-1)],['Japan',()=>window.japanShelf()],['Mystery',()=>window.mysteryShelf(human(me))],['Magic & Pet',()=>window.witchBagPage()],['Taiwan',()=>{const root=panel('Taiwan Collection');window.taiwanBag?.(root)}]])btn(preview,label,fn)
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')

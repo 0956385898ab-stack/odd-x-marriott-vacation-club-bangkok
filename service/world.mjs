@@ -1,10 +1,11 @@
+import {beach,resetBali,baliAction,baliMove} from './bali.mjs'
 import {advanceF,movedF,touchF,insideF} from './forbidden.mjs'
 import {hkStart,hkInput} from './hk.mjs'
 import {wCaps,magic} from './witch.mjs'
 import {taiwanAccess,sites,tcaps,prepareTW,validateTW,beginTW,doTW,finishTW,publicSky,twView} from './taiwan.mjs'
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
-const caps={...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,racer:4,spiral:4,raft:6,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
-const durations={dino:90000,mystery:6100,mega:35000,spiral:9000,racer:7500,raft:7500,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
+const caps={...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+const durations={dino:90000,mystery:6100,mega:35000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
 function add(w,user,id,preferred){
@@ -30,6 +31,7 @@ function signal(self,kind,users){
 export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
+ if(resetBali(w))changed=true
  prepareTW(w)
  w.magic??={pets:{},bags:{},gear:{},fx:{}}
  w.magic.spins??={};w.magic.portal??={}
@@ -48,7 +50,7 @@ export async function world(self,input){
  if(w.rooms.pop){for(const p of w.rooms.pop.seats)w.moves[p.uid]={x:90,z:100,jump:true,stamp:now};delete w.rooms.pop;changed=true}
  w.forms??={};w.fortunes??={};w.japanWins??={}
  for(const [uid,f] of Object.entries(w.forms))if(f.end<=now)delete w.forms[uid]
- for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
+ for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.bali.play[user];delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
  for(let [id,r] of Object.entries(w.rooms)){
  if(Object.hasOwn(wCaps,id))for(const p of [...r.seats])if(p.until<=now){
   remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now};changed=true
@@ -94,7 +96,11 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  const pairOf=u=>w.pairs.find(p=>p.host===u||p.guest===u)
- if(action==='forbidden'){
+ if(action==='bali'){
+ if(!['equip','claim','leave'].includes(d.key))requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your activity before going to Bali')
+ baliAction(w,me,d,now)
+ if(w.moves[me]?.stamp===now)delete w.fz[me]
+ }else if(action==='forbidden'){
  requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your current ride first')
  touchF(w,me,d.key,now)
  }else if(action==='hkStart'){
@@ -212,6 +218,8 @@ export async function world(self,input){
   if(w.pairs.some(p=>p.guest===me))(w.noCarry??={})[me]=now+60000
   w.pairs=w.pairs.filter(p=>p.guest!==me&&(p.host!==me||['move','jump'].includes(action)))
  }
+ for(const id of Object.keys(w.bali.style||{}))if(!beach(w.moves[id]?.x,w.moves[id]?.z))delete w.bali.style[id]
+ for(const id of Object.keys(w.bali.play))if(find(w,id)||w.hk[id])delete w.bali.play[id];else if(id===me&&!fault&&['move','jump'].includes(action)||!beach(w.moves[id]?.x,w.moves[id]?.z))baliMove(w,id)
  if(changed||action==='pulse'||!input){
  await storage.put('arena',w)
  const timers=[...Object.values(w.fz).flatMap(f=>[f.due,f.until,f.fxEnd].filter(Boolean)),...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
@@ -221,5 +229,5 @@ export async function world(self,input){
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<=168&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,bali:{style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<=168&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

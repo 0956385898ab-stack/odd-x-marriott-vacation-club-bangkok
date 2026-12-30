@@ -76,7 +76,7 @@ function landscapedBanks(){
   }
  }
  for(let x of [-161,-110])tile(x,.12,36,3.4,.14,12,path)
- for(let x of [-329,-306,-285,-242,-202,-190,-177]){
+ for(let x of [-242,-202,-190,-177]){
   tile(x,.083,21.5,3.3,.11,6,path)
   for(let k of [-1,1])tile(x+k*1.7,.16,21.5,.17,.23,6,gold)
  }

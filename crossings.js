@@ -2,6 +2,7 @@
 const canals=[-34,34,102];
 const spanHeight=(u,r)=>Math.max(0,1-(u/r)**2);
 function deckY(x,z){
+ if(Math.abs(x+306)<2.5&&z>=15&&z<=22.5)return .42
  if(x<=-55&&x>=-70&&Math.abs(z-118.5)<4)return .4+2*Math.sin(Math.PI*(-55-x)/15)
  if(x>=51&&x<=70&&Math.abs(z-106.5)<2.5&&window.twSite?.("ali"))return .59+4.3*spanHeight(x-58,7);
  if(Math.abs(x-13.5)<3&&Math.abs(z-46.5)<13.5)return .14+1.95*spanHeight(z-46.5,13.5);

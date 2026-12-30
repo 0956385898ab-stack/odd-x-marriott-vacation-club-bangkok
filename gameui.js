@@ -1,4 +1,4 @@
-const calls={run:'LET’S WALK!',fans:'CHEER!',disco:'DANCE!',king:'WAVE!',mystery:'GRAB!',claw:'GRAB!',keys:'PLAY!',cake:'CELEBRATE!',sumo:'BATTLE!',bounce:'JUMP!',space:'GRAVITY OFF!',mega:'ALL ABOARD!',ufo:'ABDUCT!',cannon:'FIRE!',racer:'LET’S SLIDE!',spiral:'LET’S SLIDE!',raft:'LET’S SLIDE!'}
+const calls={run:'LET’S WALK!',fans:'CHEER!',disco:'DANCE!',king:'WAVE!',mystery:'GRAB!',claw:'GRAB!',keys:'PLAY!',cake:'CELEBRATE!',sumo:'BATTLE!',bounce:'JUMP!',space:'GRAVITY OFF!',mega:'ALL ABOARD!',ufo:'ABDUCT!',cannon:'FIRE!'}
 let volume=.65,lens=null
 function showGame(id,center=false){
  buildWest();let s=games[id];if(activeGame!==s)lens=null;activeGame=s;bar.hidden=false
@@ -28,7 +28,6 @@ function updateRound(s,prev){
  if(idx<s.players.length&&Math.floor(prev/8)!==idx){s.selected=s.players[idx];if(activeGame===s)drawBar()}
  }
  if(activeGame===s&&s.running&&prev<.4&&t>=.4)note(330,.18)
- if(activeGame===s&&waterIds.includes(s.id)&&Math.floor(prev)!==Math.floor(t)&&t<=4)note(360+t*115)
 }
 const mediaWorld=matchMedia('(max-width: 780px), (max-width: 990px) and (max-height: 550px)')
 let displayChoice=localStorage.getItem('odd.layout')||'Auto Detect'

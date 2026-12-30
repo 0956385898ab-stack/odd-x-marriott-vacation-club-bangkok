@@ -34,7 +34,7 @@ window.mysteryShelf=(a,fresh)=>{if(!a||a!==mineActor())return;
 }
 window.magicTick=a=>{
  let i=a.previewMagic??club.one('magic',club.uid(a))?.pick??-1
- a.magicScale=i===0?(a.seat||['mega','claw','mystery','racer','raft','king','fans'].includes(a.play?.id)?1.14:2):i===1?.5:1
+ a.magicScale=i===0?(a.seat||['mega','claw','mystery','king','fans'].includes(a.play?.id)?1.14:2):i===1?.5:1
  if(i===a.magicId&&a.magicLook===a.lookKey){if(a.charm)a.charm.position.y=.06*Math.sin(elapsed*3);return}
  a.magicId=i;a.magicLook=a.lookKey;a.charm?.removeFromParent();a.charm=null
  for(let [m,mat] of a.oldMaterials||[]){m.material.dispose();m.material=mat}

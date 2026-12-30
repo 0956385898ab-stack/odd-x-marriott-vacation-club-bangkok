@@ -48,7 +48,7 @@ test('Little Japan • isolation, departure, server clock, daily draws and retry
  await play('p2','bullet');assert.equal(data.rooms.bullet.seats.length,3)
  await step(38000)
  assert.equal(data.rooms.bullet,undefined)
- for(const id of ['racer','spiral','raft','mega','ufo','taiko','onsen','picnic','sushi','dohyo']){
+ for(const id of ['mega','ufo','taiko','onsen','picnic','sushi','dohyo']){
   await play('p1',id);assert.equal(data.rooms[id].start,now)
   await step(200);await play('p2',id);assert.equal(data.rooms[id].seats.length,2)
   if(id==='dohyo')assert.equal(data.rooms[id].bell,now)

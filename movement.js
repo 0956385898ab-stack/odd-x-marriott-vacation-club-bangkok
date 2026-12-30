@@ -18,7 +18,7 @@ for(let x=-340.5;x< -168;x+=1.5)for(let z of [22.5,24,25.5,27]){
  let c={x,z};cells.push(c);grid.set(key(x,z),c)
 }
 // Connect the boulevard to the boarding aprons without routing through ride models.
-for(let [x,z] of [[-328.5,19.5],[-306,19.5],[-285,19.5],[-241.5,19.5],[-202.5,19.5],[-190.5,19.5],[-177,19.5],[-307.5,31.5],[-222,31.5]]){
+for(let [x,z] of [[-241.5,19.5],[-202.5,19.5],[-190.5,19.5],[-177,19.5],[-307.5,31.5],[-222,31.5]]){
  for(let i=-1;i<=1;i++)for(let v=z;v<22.5||v>27;v+=v<22.5?1.5:-1.5){
   const c={x:x+i*1.5,z:v};cells.push(c);grid.set(key(c.x,v),c)
  }
@@ -29,6 +29,10 @@ for(let z=-25.5;z<22.5;z+=1.5){
 }
 for(let x=-208.5;x<=-174;x+=1.5){
  let c={x,z:-3};cells.push(c);grid.set(key(c.x,c.z),c)
+}
+for(let x=-339;x<=-276;x+=1.5)for(let z=-21;z<=21;z+=1.5){
+ if(z>=15&&Math.abs(x+306)>1.5||z>=6&&z<=10.5&&(x<-327||x>-288)||z>=-10.5&&z<=-6&&Math.abs(x+306)<8)continue
+ let c={x,z,bali:true};cells.push(c);grid.set(key(x,z),c)
 }
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
 // Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
@@ -105,14 +109,14 @@ let bbqCheck=0,bbqShow=false
 function render(dt){
  if(performance.now()>=bbqCheck){bbqShow=window.bbqInvite?.();bbqCheck=performance.now()+350}
  bbqBubble.hidden=true;
-window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.hkTick?.(dt);window.fzTick?.(dt);
- for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
- if(bbqShow&&a===mineActor()){
+window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.hkTick?.(dt);window.fzTick?.(dt);window.baliTick?.(dt);
+ for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);window.baliPose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
+ if(bbqShow&&a===mineActor()&&!window.inBali?.(x,z)){
  const [px,py]=project(x,y+3.2,z)
  bbqBubble.hidden=false;bbqBubble.style.left='clamp(86px,'+px+'%,calc(100% - 86px))';bbqBubble.style.top='max(88px,calc('+py+'% - 24px))'
  }
  place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.body.userData.rabbit?3.97:2.58)*a.body.scale.x+a.body.position.y),z)}
- if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{renderer.render(scene,camera)}finally{window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
+ if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{renderer.render(scene,camera)}finally{window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);

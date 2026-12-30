@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
- window.fzSync?.(data.fz||{});window.hkSync?.(data.hk||{});window.berrySync?.(data.berries||{});window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
+ window.baliSync?.(data.bali);window.fzSync?.(data.fz||{});window.hkSync?.(data.hk||{});window.berrySync?.(data.berries||{});window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
@@ -205,7 +205,7 @@ function landAt(a,m){
  }
 }
 
-const rideActions={dino:'Ride',pool:'Swim',boat:'Board',tuk:'Ride',mystery:'Grab!',claw:'Grab!',disco:'Dance',run:'Walk',fans:'Cheer',king:'Sit',cannon:'Fire!',bounce:'Jump',space:'Float',cake:'Celebrate',keys:'Play',sumo:'Battle',racer:'Slide',spiral:'Slide',raft:'Slide',ufo:'Fly'}
+const rideActions={dino:'Ride',pool:'Swim',boat:'Board',tuk:'Ride',mystery:'Grab!',claw:'Grab!',disco:'Dance',run:'Walk',fans:'Cheer',king:'Sit',cannon:'Fire!',bounce:'Jump',space:'Float',cake:'Celebrate',keys:'Play',sumo:'Battle',ufo:'Fly'}
 window.positionRide=s=>{
  const id=s.node.dataset.ride||s.node.dataset.play
  if(!id)return false

@@ -1,0 +1,7 @@
+#world button.baliPin{position:absolute;transform:translate(-50%,-50%);z-index:24;border:1px solid #f7de9c;border-radius:8px;background:#103e39;color:#fff2d5;font:700 11px/1.18 system-ui;letter-spacing:.035em;max-width:116px;min-height:38px;padding:6px 9px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#world button.baliPin[hidden]{display:none}
+#world button.leaveBeach{background:#853b2d;z-index:29}
+.baliItem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #d9ccba}
+.baliItem button,.beachMenu button{min-height:44px;flex-shrink:0}
+.beachMenu h2{color:#155449}
+@media(pointer:coarse){#world button.baliPin{min-height:44px}}

@@ -91,25 +91,6 @@ function gardenPark(base){
   for(let j=0;j<4;j++)b(-242+side*(5+j*3.85),2.5,9.35,.31,5,.31,wood)
   for(let j=0;j<14;j++)b(-242+side*(4.2+j),5.2,9.35,.99,.28,2.4,j%2?blue:cream).rotation.x=.17
  }
- // Pool decks and striped cabanas.
- slab(-308,-2,67,43,0x84a76a)
- for(let [x,w] of [[-329,12],[-306,10],[-285,10]]){
-  for(let k of [-1,1]){
-   let xx=x+k*(w-1.15)
-   for(let z of [-17,-11,-5,1]){if(z===1||z===-11)bed(xx,z,3.5,true,0xf49169);else grove(xx,z,3.4+Math.sin(z),z<0?dark:leaf)}
-   for(let j=0;j<3;j++)b(x+k*(4.9+j*1.35),.48,18,1.13,.38,2.32,j%2?cream:blue)
-   let u=x+k*6.32
-   b(u,1.65,17,.14,3.1,.14,wood)
-   for(let j=-2;j<=2;j++)b(u+j*.79,3.15-.16*Math.abs(j),17,.79,.34,3.14,j%2?cream:x===-306?blue:rose)
-   lightpost(x+k*3.1,18.9)
-  }
-  for(let j=-8;j<=8;j++){
-   b(x+j*.93,11.56,-16.4,.9,.47,.53,j%2?cream:blue)
-   b(x+j*.93,.61,5,.8,.22,.35,cream)
-  }
-  for(let j=0;j<12;j++)slab(x+(j%2?-1:1)*(3+j%5),7+j*.76,1.17,.13,0xa8efef,.49)
-  string(x,-22,18)
- }
  // Low planting on the roadside leaves boarding positions unobstructed.
  for(let x of [-339,-318,-295,-274,-227,-216,-196,-183]){
   bed(x,20.75,5);lightpost(x,20.57)

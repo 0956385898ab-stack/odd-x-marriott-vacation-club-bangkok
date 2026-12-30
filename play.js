@@ -123,7 +123,7 @@ window.animatePlayer=(a,dt)=>{
  const {sin,cos,abs,PI}=Math
  p.size=1
  switch(s.id){
- case 'racer':case 'raft':case 'spiral':case 'mega':case 'ufo':
+ case 'mega':case 'ufo':
  ;[x,y,z,X,Y,Z,hands,legs]=ridePosition(s,a,p.slot);break
  case 'mystery':x=(p.slot-2.5)*2.38;z=6.1;y=.22;hands=s.running?1.1:.32;break
  case 'run':{
@@ -165,7 +165,7 @@ window.animatePlayer=(a,dt)=>{
  p.phase=pct<1?'Entering':s.running?'Playing':'Ready'
  pos.set(s.x+x,y,s.z+z);if(pct<1){pos.lerp(p.from,1-pct);pos.y+=sin(PI*pct)*1.3}
  b.position.y=(b.userData.lift||0)*(a.profile.manager?1.78:1.5);b.rotation.set(reduced?0:X,Y,reduced?0:Z)
- for(let i=0;i<2;i++){let d=i?-1:1;a.legs[i].rotation.x=legs*(s.id==='fans'||s.id==='king'||s.id==='mega'||waterIds.includes(s.id)?-1:d);a.arms[i].rotation.x=-hands+d*legs*.36;a.arms[i].rotation.z=d*(.16+side)}
+ for(let i=0;i<2;i++){let d=i?-1:1;a.legs[i].rotation.x=legs*(s.id==='fans'||s.id==='king'||s.id==='mega'?-1:d);a.arms[i].rotation.x=-hands+d*legs*.36;a.arms[i].rotation.z=d*(.16+side)}
 }
 
 // Footprints stay in world coordinates and fade independently of the moving leg.

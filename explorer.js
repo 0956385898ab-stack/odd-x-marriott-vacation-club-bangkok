@@ -15,7 +15,8 @@ const districts=[
  ['Chinatown',136,8,'🛺','Tuk-tuk · night market'],
  ['Riverside',0,35,'⛵','River boat · bridges'],
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
- ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
+ ['Bali Beach Club',-306,1.5,'🌴','Beach · floats · boutique'],
+ ['The Playground',-241.5,25.5,'🎢','Coaster · zero gravity']]
 const goMenu=$('go')
 for(const [name] of districts)goMenu.add(new Option(name==='Little Hong Kong'?'Hong Kong':name,name))
 goMenu.onchange=()=>{
