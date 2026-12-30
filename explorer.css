@@ -10,7 +10,6 @@ header .brand b{font-size:29px}
 .expRail button,#view .xpToggle,#view .xpDrop{color:#fff5e5;background:#392d27;border:1px solid #655044;border-radius:6px;font:600 12px/1.1 system-ui;padding:8px 11px;min-height:36px;white-space:nowrap;touch-action:manipulation;cursor:pointer}
 #stage .expRail button:hover,#stage .expRail [aria-pressed=true],#stage #exploreWorld,#view .xpDrop{color:#271c12;background:#ffdc91}
 #stage .expRail [hidden],#view .xpDrop[hidden],#view .xpMini[hidden],#view .xpStick[hidden]{display:none}
-.expSlots{flex:1 1 340px}.expSlots button:not(:last-child){flex:1;min-width:36px;overflow:hidden;text-overflow:ellipsis}
 #view .xpToggle,#view .xpMini,#view .xpDrop,#view .xpStick{position:absolute;z-index:64;right:12px;top:10px;touch-action:none}
 #view .xpMini{top:53px;width:min(236px,30%);height:auto;border:1px solid #f6dca8a8;border-radius:9px;background:#211b29ee;cursor:crosshair}
 #view .xpDrop{left:12px;right:auto;bottom:66px;top:auto;min-height:44px}
@@ -50,19 +49,14 @@ body.mobileWorld #stage #view .xpStick{bottom:12px}
 body.mobileWorld #stage #view .xpDrop{bottom:65px}
 .mobileWorld #stage .worldQuick button{min-width:44px}
 .mobileWorld #stage .expRail button{min-width:44px}
-.mobileWorld #stage .expSlots button:not(:last-child){min-width:44px}
 .mobileWorld #stage .expRail{padding:3px;gap:2px}
 @media(max-height:550px) and (orientation:landscape){body.mobileWorld #stage #view{height:calc(100dvh - 52px)!important;min-height:210px}}
-body:not(.mobileWorld) #stage .expRail .expSlots{min-width:310px}
 #stage .expRail button{font-family:Arial,sans-serif}
 #stage .expRail .expCams,#stage .expRail .expShort{flex-shrink:0}
-#stage .expRail .expSlots:not([hidden]){display:flex}
-#stage .expRail .expSlots[hidden]{display:none}
 #stage .expRail button:hover{cursor:pointer}
 
 #stage #view .xpMini{box-shadow:0 4px 14px #19161330}
 #stage #view .xpDrop{z-index:72}
-#stage .expRail .expSlots button[aria-pressed=true]{border-color:#deba7d}
 body:not(.mobileWorld) #stage .tools{gap:9px}
 body:not(.mobileWorld) #stage .tools button:not(#exploreWorld){font-size:12px}
 #stage .expRail button:focus-visible,#stage #view .xpToggle:focus-visible{outline:2px solid white}
@@ -76,3 +70,5 @@ body:not(.mobileWorld) #stage .tools button:not(#exploreWorld){font-size:12px}
 
 /* Keep the walking lane under the floating self label clickable. */
 #world .tag.myName{pointer-events:none!important}
+
+#stage .expRail .hkBag{background:#ffda82;color:#241812;padding-inline:14px;min-height:44px}.mobileWorld #stage .expRail .expCams{width:auto;min-width:0;flex:1;flex-shrink:1}.mobileWorld #stage .expRail .hkBag{flex:none;padding:5px}

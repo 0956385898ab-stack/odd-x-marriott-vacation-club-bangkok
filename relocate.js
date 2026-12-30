@@ -45,6 +45,10 @@ function sendTo(a,e){
  if(target.z>78||target.z< -25.5||target.x< -340||target.x>168){dest.x=cell.x;dest.z=cell.z}
  queueWalk(a,dest);return
 }
+ if(target.x>168){
+ const node=walkTargets(target)[0]
+ if(node){target.x=node.x;target.z=node.z}
+ }
  a.manual=target;
  let {x,z}=a.manual;
  if(!e.ride&&window.dropPlay?.(a,x,z,e)){a.manual=null;return}
@@ -54,7 +58,7 @@ function sendTo(a,e){
  else if(Math.abs(x+52)<12&&Math.abs(z+8)<7)a.manual.ride='coaster'
  else if(Math.abs(x+83)<9.5&&Math.abs(z-16)<7)a.manual.ride='pool'
  else if(Math.abs(x+53)<10.5&&Math.abs(z-15)<7.5)a.manual.ride='cars'
- if(x>107&&Math.abs(z)<3)a.manual.ride='tuk';if(Math.abs(x-13.5)>3&&Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
+ if(x>107&&x<169&&Math.abs(z)<3)a.manual.ride='tuk';if(x<169&&Math.abs(x-13.5)>3&&Math.abs(x-135)>3&&z>quai(x)&&z<river(x)+6)a.manual.ride='boat';
  let hit=stations.filter(s=>s.ride?.g).map(s=>{
  let [px,py]=project(s.x,s.height+.6,s.z);
  return {s,d:Math.hypot(px/100-u,(py/100-v)/aspect)*68/zoom}

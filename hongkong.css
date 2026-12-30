@@ -10,3 +10,7 @@
 .hkTools button{flex:1}.hkTools button:active{background:#08575f}.hkTools.hkMenu{display:grid;grid-template-columns:repeat(4,1fr)}
 .hkMenu button canvas{display:block;margin:auto;max-width:100%}
 @media(max-height:500px){.hkPlay{display:grid;grid-template-columns:55% 1fr;gap:6px}.hkHead,.hkStats{grid-column:1/-1}.hkStatus{grid-column:1/-1;margin:0;min-height:16px}.hkMenu button canvas{width:30px}.hkTools.hkMenu{grid-template-columns:repeat(2,1fr)}.hkMenu button{display:flex;align-items:center;font-size:11px;padding:1px}.hkPlay>canvas{max-height:54dvh}}
+#world button.hkPin small{font:600 11px/15px Arial;letter-spacing:0;color:#d0fffc;white-space:nowrap}
+#world button.hkPin strong{font:bold 14px/19px Arial;letter-spacing:.4px}
+#world button.hkPin:hover{background:#53234d}
+#world button.hkPin[hidden]{display:none}

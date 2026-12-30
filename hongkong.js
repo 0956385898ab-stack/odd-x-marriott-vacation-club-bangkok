@@ -1,15 +1,19 @@
 {
-const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
+const air=group(scene,0,0,0),peopleHK=[];const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
 const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
 const sites=[['Crazy Taxi','DRIVE',193.5],['Dim Sum Master','SERVE',211.5],['Rooftop Jump','JUMP',232.5]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
 const paths=[]
+for(let x=163.5;x<=168;x+=1.5)for(let z=-3;z<=3;z+=1.5){
+ if(grid.has(key(x,z)))continue
+ const c={x,z,hk:true};grid.set(key(x,z),c);cells.push(c);paths.push(c)
+}
 for(let x=169.5;x<=267;x+=1.5)for(let z=-24;z<=31.5;z+=1.5){
  if(x<180&&Math.abs(z)>1.5||blocks.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.54&&Math.abs(z-v)<d/2+.54))continue
  const c={x,z,hk:true};grid.set(key(x,z),c);cells.push(c);paths.push(c)
 }
-for(const c of [...paths,...cells.filter(c=>c.x===168&&Math.abs(c.z)<=1.5)])c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean)
+for(const c of [...paths,...cells.filter(c=>c.x>=162&&c.x<=168&&Math.abs(c.z)<=4.5)])c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean)
 let built=false
 function city(){
  built=true
@@ -33,12 +37,58 @@ function city(){
   for(let j=4;j<h-.3;j+=1.65)for(let s=-2;s<=2;s++)b(x+s*1.32,j,front+.06,.86,.88,.14,[tea,night,cyan,cream,night][(i+s+Math.floor(j))%5])
   for(let j=-2;j<=2;j++)b(x+j*1.34,1.26,front+.04,1.14,2.35,.16,j===0?night:0xef9c57)
   sign(x,2.94,front+.27,7.5,1.5,names[i],i%2?'#ffdf84':'#b1fffb',i%2?'#911a34':'#055152')
-  if(i<9)neon(land,x-3.4,5.8,front+.7,1.45,5.5,[...names[i]],'#300d39',i%2?'#ff77b2':'#65ffef')
+  if(i<9&&i!==3&&i!==4)neon(land,x-3.4,6.65,front+.7,1.45,5.5,[...names[i]],'#300d39',i%2?'#ff77b2':'#65ffef')
   if(i===5||i===7){b(x,h+3,z,.16,6,.16,tea);for(let j=0;j<3;j++)b(x,6+j*4,front+.2,.14,8,.1,cyan).rotation.z=j%2?.92:-.92}
  })
+ // Scalloped shop canopies, fluted columns and rooftop plant rooms.
+ for(const [i,[x,z,w,d]] of blocks.entries()){
+ const f=z+d/2
+ for(let j=-4;j<=4;j++){
+ b(x+j*.82,2.15,f+.56,.82,.18,1.23,j%2?cream:i%2?0xe54f55:0x14877e).rotation.x=.18
+ b(x+j*.82,2,f+1.12,.82,.28,.12,j%2?cream:i%2?0xe54f55:0x14877e)
+ }
+ for(let s of [-1,1]){
+ b(x+3.49*s,1.12,f+.15,.32,2.2,.4,night)
+ b(x+2.86*s,1.62,f+.84,.42,.62,.43,coral)
+ b(x+2.86*s,1.25,f+.84,.28,.12,.25,tea)
+ b(x+2.45*s,4.29,f+.45,1.25,.63,.59,0xc4b9b6)
+ for(let n=-2;n<=2;n++)b(x+2.45*s+n*.18,4.32,f+.76,.08,.43,.04,night)
+ }
+ if(i>8){for(let j=-2;j<=2;j++)b(x+j*1.48,5.38,z,.18,.16,7,0x785158)}
+ }
+ for(let x=182;x<267;x+=6){
+ b(x,.06,5.63,5.95,.07,.15,0xc7ab7c)
+ b(x,.06,-3.36,5.95,.07,.12,tea)
+ for(let z of [-4,6,22,27])b(x,.053,z,.05,.04,1.87,0x344358)
+ }
+ for(let i=0;i<18;i++){
+ const g=group(land,0,.1,i%2?7.5:25)
+ box(g,0,.81,0,.55,.76,.43,[coral,tea,cyan,cream][i%4])
+ box(g,0,1.47,0,.73,.66,.63,0xffdbbb,.14)
+ box(g,0,1.77,0,.76,.23,.65,night)
+ for(let s of [-1,1]){box(g,s*.16,.25,0,.23,.49,.28,night);box(g,s*.15,1.51,.33,.08,.09,.05,ink)}
+ peopleHK.push(g)
+ }
+ // A hillside tram, stepped lookout and working double-decker tram.
+ for(let j=0;j<12;j++){
+  b(243+j*1.22,.22+j*.29,-18,1.25,.22,2.5,0x756279)
+  for(let side of [-1,1])b(243+j*1.22,.4+j*.29,-18+side*.72,1.28,.13,.11,tea)
+ }
+ const tram=group(land,0,0,-18);traffic.tram=tram
+ box(tram,0,.85,0,4,1.6,2,0xc11c35);box(tram,0,1.76,0,4.25,.23,2.23,cream)
+ for(let q=-1;q<=1;q++)box(tram,q*1.15,1.13,1.02,.98,.77,.12,tea)
+ for(let j=0;j<22;j++)plant(land,182+j*4,29)
+ for(let j=0;j<4;j++){
+ let x=242+j*5
+ b(x,1.5,26,.16,3,.16,night);b(x,3,26,1,.25,.65,tea)
+ b(x,.52,27,2.7,.22,.86,wood);b(x,.89,26.6,2.7,.78,.16,wood)
+ }
+ box(air,0,0,0,7,.72,.98,cream,.35);box(air,0,0,0,1.23,.15,7,0xdee7ec)
+ box(air,-2.76,.56,0,.86,1.27,.24,0x007979)
+ for(let j=-2;j<=2;j++)box(air,j*.72,.05,.5,.33,.21,.09,night)
  for(let i=0;i<3;i++)b(256,1+i*1.6,-21,25-i*6,2.5,7-i,0x21534c)
  sign(254,6,-18,11,2,'太平山  THE PEAK')
- sign(211,6,-4.8,15,2.2,'香港   LITTLE HONG KONG','#ffdd88','#171531')
+ sign(211,5.9,-4.8,12,1.65,'香港   LITTLE HONG KONG','#ffdd88','#171531')
  sign(227,2,31,16,1.6,'維多利亞港  VICTORIA HARBOUR','#74fff2','#142646')
  for(let x=181;x<268;x+=4){
   b(x,.55,31,.15,1.1,.15,tea);b(x,.9,30.9,4,.12,.1,cyan)
@@ -55,8 +105,9 @@ function city(){
   const g=group(land,0,.18,i===6?43:i%2?1.56:-1.56),bus=i===1||i===4,boat=i===6
   const w=boat?10:bus?5.8:3.2
   box(g,0,.65,0,w,1.1,1.58,boat?0x107566:bus?tea:0xe53547,.14)
+  if(!boat&&!bus){box(g,0,2.18,0,.97,.35,.44,cream);neon(g,0,2.2,.27,1,.42,["TAXI"],"#ffedbd","#79151c")}
   box(g,0,1.48,0,w*.82,.86,1.46,night)
-  if(bus||boat)box(g,0,2.36,0,w*.85,.8,1.49,0x458294)
+  if(bus||boat)box(g,0,2.36,0,w*.85,.8,1.49,0x458294);if(bus||boat)for(let n=-2;n<=2;n++)box(g,n*w*.163,2.36,.76,.11,.82,.09,cream)
   box(g,0,bus||boat?2.84:1.94,0,w*.87,.17,1.56,cream)
   for(let s of [-1,1])if(!boat)box(g,s*w*.31,.27,.74,.62,.62,.26,ink,.19)
   for(let j=-1;j<=1;j++)box(g,j*w*.2,1.55,.76,.1,.79,.08,cream)
@@ -79,16 +130,18 @@ function city(){
 }
 window.hkFrame=()=>{
  const visible=camera.right>169&&camera.top>-49
- land.visible=visible
+ land.visible=visible;air.visible=false
  if(visible&&!built)city()
  const t=nowLive()/1000
  pins.forEach((el,i)=>{
   const x=sites[i][2],[u,v]=project(x,.4,4.5)
-  el.hidden=!visible||u<0||u>100||v<0||v>100||68/zoom>view.clientWidth*.15
-  if(!el.hidden)place(el,x,.4,4.5)
+  el.hidden=!visible||u<0||u>100||v<0||v>100||68/zoom>view.clientWidth*.165
+  if(!el.hidden){place(el,x,.4,4.5);el.style.left="clamp(55px,"+u+"%,calc(100% - 55px))"}
  })
  if(!visible)return
- traffic.forEach((g,i)=>{const u=(t*(i===6?2:4)+Math.floor(i/2)*29)%87;g.position.x=i%2?267-u:180+u})
+ air.visible=t%95<20;air.position.set(171+t%95*5,11,22)
+ peopleHK.forEach((g,i)=>{g.position.x=182+(i*13+t*1.4)%82;g.position.y=.11+.07*Math.sin(t*6+i);g.rotation.z=.06*Math.sin(t*5+i)})
+ const hill=(1+Math.sin(t*.27))/2;traffic.tram.position.set(243+13*hill,.5+hill*3.15,-18);traffic.tram.rotation.z=.23;traffic.forEach((g,i)=>{const u=(t*(i===6?2:4)+Math.floor(i/2)*29)%87;g.position.x=i%2?267-u:180+u})
  beams.forEach((o,i)=>{o.visible=t%900<45;o.rotation.z=.72*Math.sin(t+i)})
 }
 let opening=false
@@ -116,7 +169,7 @@ function game(i,a){
  for(let n=0;n<19;n++){const y=92+n*71%129;rect(n*27,y,26,280-y,'#172344');for(let j=y+6;j<270;j+=11)rect(n*27+5,j,14,3,j%3?'#7f6280':'#ffe396')}
  }
  function finish(){
-  done=true;tools.replaceChildren();status.textContent='Round complete · '+score+' points'
+  done=true;tools.replaceChildren();status.textContent='Round complete · '+score+' points';tools.classList.remove('hkMenu')
   actionButton(tools,'PLAY AGAIN',()=>{cleanup();game(i,a)})
  }
  function cleanup(){cancelAnimationFrame(frame);document.removeEventListener('keydown',onkey);document.removeEventListener('keyup',onkey);dialog.removeEventListener('close',cleanup)}
@@ -125,7 +178,7 @@ function game(i,a){
  function hold(label,fn){
   const el=actionButton(tools,label,()=>{})
   el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);fn(true)}
-  el.onlostpointercapture=()=>fn(false)
+  el.onlostpointercapture=()=>fn(false);el.oncontextmenu=e=>e.preventDefault()
  }
  if(i===0){
   let x=1,y=2,dx=0,dy=0,speed=0,boost=false,brake=false,trip=false,target=[2,2],delay=0,honk=0
@@ -162,6 +215,7 @@ function game(i,a){
     if(elapsed>honk&&Math.hypot(bx-x,j-y)<.27)delay=elapsed+.35
     text(j%2?'🚌':'🚶',40+bx*80,42+j*70,20)
    }
+
    const tx=40+80*target[0],ty=34+70*target[1]
    dot(tx,ty,19+2*Math.sin(elapsed*5),'#ffbe50');text(trip?'🏁':'🙋',tx,ty+8,21)
    const px=40+x*80,py=34+y*70
@@ -233,13 +287,13 @@ function game(i,a){
  }
  function loop(now){
   if(!host.isConnected||!dialog.open)return cleanup()
-  const dt=Math.min(.04,(now-last)/1000);last=now;elapsed+=(now-startClock)/1000;startClock=now
+  const delta=Math.max(0,(now-last)/1000),dt=Math.min(.04,delta);last=now;elapsed+=delta
   tick(dt)
   if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch{}}
   stats.textContent=(i===2?'':Math.max(0,Math.ceil(duration-elapsed))+'s   ·   ')+'Score '+score+'   /   Best '+best
   if(elapsed>=duration)finish()
   if(!done)frame=requestAnimationFrame(loop)
  }
- let startClock=last;frame=requestAnimationFrame(loop)
+ frame=requestAnimationFrame(loop)
 }
 }

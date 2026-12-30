@@ -16,7 +16,7 @@ const districts=[
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
 function places(){
- const list=[...districts,['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Dim Sum Master',211.5,3,'🥟','Hong Kong'],['Rooftop Jump',232.5,3,'🌃','Hong Kong']]
+ const list=[...districts,['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Dim Sum Master',211.5,3,'🥟','Hong Kong'],['Rooftop Jump',232.5,3,'🌃','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])
  for(let [title,,x,z] of [...Object.values(jpSites),...Object.values(witchCfg.sites),...Object.values(window.exploreTW?.()||{})])list.push([title,x,z+2,'✦',x< -58?'Magic':x>58?'Taiwan':'Japan'])
  for(let [i,n] of window.shopNames.entries())list.push([n,()=>club.storeView(i),0,'◇','Shopping District'])
@@ -59,7 +59,7 @@ const launch=actionButton(stage.querySelector('.tools'),'✦ Explore',explore)
 launch.id='exploreWorld';stage.querySelector('.tools').prepend(launch)
 dock.firstElementChild.onclick=explore
 const rail=make(stage,'expRail');$('split').after(rail)
-const cams=make(rail,'expCams'),short=make(rail,'expShort'),slots=make(rail,'expSlots')
+const cams=make(rail,'expCams')
 let mode='Explore',stickOn=false
 function changeMode(m){
  if(m!=='Explore'&&!mineActor())return $('mine').click()
@@ -111,16 +111,16 @@ window.paintCarry=()=>{
   if(!a.hit.hidden){place(b.hit,p.x+.52,p.y+h,p.z-.69);place(b.tag,p.x+.52,p.y+h+b.body.scale.x*2.9,p.z-.69);place(a.tag,p.x-1.2,p.y+1,p.z+.55)}
  }
 }
-for(const [label,fn] of [['Bag',bag],['Outfit',()=>club.storeView(-1)],['Faces',()=>club.faces()],['Magic',()=>$('witchGate').click()],['Pet',()=>window.showPet()],['Mail',()=>$('mail').click()]])actionButton(short,label,fn)
-const mini=add(view,'canvas','','xpMini');mini.width=560;mini.height=246;mini.setAttribute('aria-label','Move camera · world map')
+actionButton(rail,'Backpack',bag).className='hkBag'
+const mini=add(view,'canvas','','xpMini');mini.width=650;mini.height=246;mini.setAttribute('aria-label','Move camera · world map')
 const mapToggle=actionButton(view,'Map',()=>{mini.hidden=!mini.hidden;mapToggle.textContent=mini.hidden?'Map':'Close map';refresh()})
 mapToggle.className='xpToggle';mini.hidden=document.body.classList.contains('mobileWorld');mapToggle.textContent=mini.hidden?'Map':'Close map'
 const pen=mini.getContext('2d')
 function paint(){
  if(mini.hidden)return
- pen.clearRect(0,0,560,246);pen.save();pen.translate(366,34)
+ pen.clearRect(0,0,650,246);pen.save();pen.translate(366,34)
  pen.fillStyle='#9ed1d0';pen.fillRect(-342,73,510,9);pen.fillRect(-69,116,16,5);pen.fillRect(55,116,14,5)
- let zones=[[-342,-25,170,98,'PLAY','#635681'],[-170,-25,70,98,'SHOP','#905361'],[-100,-25,65,55,'PARK','#a76d40'],[-35,-25,70,55,'OFFICE','#745039'],[35,-25,64,55,'ZOO','#437259'],[99,-25,69,98,'CHINA','#a44b40'],[-100,30,199,43,'RIVER','#396785'],[-340,81,271,64,'MAGIC','#61459a'],[-55,81,110,64,'JAPAN','#995973'],[69,81,99,106,'TAIWAN','#407b70']]
+ let zones=[[-342,-25,170,98,'PLAY','#635681'],[-170,-25,70,98,'SHOP','#905361'],[-100,-25,65,55,'PARK','#a76d40'],[-35,-25,70,55,'OFFICE','#745039'],[35,-25,64,55,'ZOO','#437259'],[170,-25,98,58,'HK','#b43469'],[99,-25,69,98,'CHINA','#a44b40'],[-100,30,199,43,'RIVER','#396785'],[-340,81,271,64,'MAGIC','#61459a'],[-55,81,110,64,'JAPAN','#995973'],[69,81,99,106,'TAIWAN','#407b70']]
  pen.textAlign='center';pen.font='bold 16px Arial'
  for(let [x,z,w,h,label,c] of zones){pen.fillStyle=c;pen.fillRect(x+1,z+1,w-2,h-2);pen.fillStyle='#ffffff16';for(let j=6;j<w-6;j+=12){pen.fillRect(x+j,z+5,7,6);pen.fillRect(x+j,z+h-11,7,6)}
  pen.fillStyle='white';pen.fillText(label,x+w/2,z+h/2+5,w-5)}
@@ -128,7 +128,7 @@ function paint(){
  let a=mineActor();if(a){let p=a.root.position;pen.fillStyle='#ffd566';pen.beginPath();pen.arc(p.x,p.z,7,0,Math.PI*2);pen.fill();pen.stroke()}
  pen.restore()
 }
-mini.onclick=e=>{let r=mini.getBoundingClientRect();let x=(e.clientX-r.left)*560/r.width-366,z=(e.clientY-r.top)*246/r.height-34;changeMode('Explore');travel(x,-z*.6,Math.min(68/zoom,54),true);if(view.clientWidth<700)mapToggle.click()}
+mini.onclick=e=>{let r=mini.getBoundingClientRect();let x=(e.clientX-r.left)*650/r.width-366,z=(e.clientY-r.top)*246/r.height-34;changeMode('Explore');travel(x,-z*.6,Math.min(68/zoom,54),true);if(view.clientWidth<700)mapToggle.click()}
 const stick=make(view,'xpStick'),nub=make(stick,'xpNub')
 stick.hidden=true
 const toggle=actionButton(cams,'Joystick',()=>{stickOn=!stickOn;toggle.setAttribute('aria-pressed',stickOn);refresh()})
@@ -153,7 +153,7 @@ stick.onlostpointercapture=release;stick.onpointercancel=release;stick.onpointer
 window.addEventListener('blur',release)
 for(let el of [stick,mini,mapToggle])for(let ev of ['pointerdown','pointerup','pointermove','click','dblclick','touchstart','touchend','wheel'])el.addEventListener(ev,e=>e.stopPropagation())
 setInterval(walk,360)
-let last='',lastUid
+let lastUid
 function refresh(){
  if(document.hidden)return
  const a=mineActor()
@@ -165,15 +165,6 @@ function refresh(){
  if(lens)mode='Play';else if(!a||tracking!==a)mode='Explore';else mode=zoom>=68/(aspect<1?14:20)?'Play':'Follow Me'
  for(let b of [...cams.children].slice(0,3))b.setAttribute('aria-pressed',b.textContent===mode)
  paint()
- let pins=club.pinned(),sig=JSON.stringify([myUid(),pins,club.wardrobe(myUid())])
- if(sig!==last){
-  last=sig;slots.replaceChildren();slots.hidden=!a
-  pins.forEach((it,i)=>{
-   let b=actionButton(slots,(i+1)+' '+(it?.name||'＋'),async()=>{if(!it)return club.editPins(i);b.disabled=true;try{await club.togglePin(it)}catch(e){club.toast(e.message)}finally{b.disabled=false}})
-   b.title=it?.name||'Assign shortcut';b.setAttribute('aria-pressed',!!it&&club.isOn(it))
-  })
-  actionButton(slots,'Edit',()=>club.editPins(0))
- }
 }
 actionButton(quick,'More',destinations)
 const oldLayout=layout
