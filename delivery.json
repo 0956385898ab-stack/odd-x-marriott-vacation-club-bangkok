@@ -1,0 +1,402 @@
+[
+  {
+    "id": "d9-0",
+    "delivery": true,
+    "name": "Moon Rabbit Crown",
+    "color": "#ff94ba",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-1",
+    "delivery": true,
+    "name": "Midnight Cat Ears",
+    "color": "#936ade",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-2",
+    "delivery": true,
+    "name": "King of Pineapples",
+    "color": "#ffbd29",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-3",
+    "delivery": true,
+    "name": "Sakura Tiara",
+    "color": "#ff7f9f",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-4",
+    "delivery": true,
+    "name": "Mini UFO Hat",
+    "color": "#38dbce",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-5",
+    "delivery": true,
+    "name": "Birthday Cake Hat",
+    "color": "#f16289",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-6",
+    "delivery": true,
+    "name": "Pearl Tea Topper",
+    "color": "#cc773b",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-7",
+    "delivery": true,
+    "name": "Royal Stag Antlers",
+    "color": "#e9aa39",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-8",
+    "delivery": true,
+    "name": "Jester Bells",
+    "color": "#e04968",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-9",
+    "delivery": true,
+    "name": "Cloud Nine",
+    "color": "#93dffc",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-10",
+    "delivery": true,
+    "name": "Phoenix Flames",
+    "color": "#ff5b24",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-11",
+    "delivery": true,
+    "name": "Frost Feathers",
+    "color": "#74ccff",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-12",
+    "delivery": true,
+    "name": "Monarch Butterfly",
+    "color": "#ff8521",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-13",
+    "delivery": true,
+    "name": "Jade Dragon Wings",
+    "color": "#11aa87",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-14",
+    "delivery": true,
+    "name": "Mechanical Wings",
+    "color": "#92aaca",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-15",
+    "delivery": true,
+    "name": "Rose Petals",
+    "color": "#ff6497",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-16",
+    "delivery": true,
+    "name": "Bat Wings",
+    "color": "#694ab2",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-17",
+    "delivery": true,
+    "name": "Rainbow Ribbons",
+    "color": "#b04dfa",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-18",
+    "delivery": true,
+    "name": "Lunar Moths",
+    "color": "#8afcd4",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-19",
+    "delivery": true,
+    "name": "Starfish Fins",
+    "color": "#eba91a",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-20",
+    "delivery": true,
+    "name": "Rocket Pack",
+    "color": "#ff534c",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-21",
+    "delivery": true,
+    "name": "Golden Peacock",
+    "color": "#0bbd9c",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-22",
+    "delivery": true,
+    "name": "Samurai Flags",
+    "color": "#d1434a",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-23",
+    "delivery": true,
+    "name": "Giant Strawberry",
+    "color": "#ef4468",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-24",
+    "delivery": true,
+    "name": "Treasure Chest",
+    "color": "#b57632",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-25",
+    "delivery": true,
+    "name": "Wind-Up Key",
+    "color": "#ffce45",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-26",
+    "delivery": true,
+    "name": "Boom Box",
+    "color": "#544293",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-27",
+    "delivery": true,
+    "name": "Koi Fan",
+    "color": "#f16040",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-28",
+    "delivery": true,
+    "name": "Mini Ferris Wheel",
+    "color": "#71ccf1",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-29",
+    "delivery": true,
+    "name": "Sunflower Pack",
+    "color": "#ffaa1d",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-30",
+    "delivery": true,
+    "name": "Heart Orbit",
+    "color": "#fa5689",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-31",
+    "delivery": true,
+    "name": "Saturn Rings",
+    "color": "#ffaf44",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-32",
+    "delivery": true,
+    "name": "Crystal Comets",
+    "color": "#40dbef",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-33",
+    "delivery": true,
+    "name": "Cherry Blossom Shower",
+    "color": "#ff9ac0",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-34",
+    "delivery": true,
+    "name": "Neon Headphones",
+    "color": "#9561ff",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-35",
+    "delivery": true,
+    "name": "Tiny Thunderstorm",
+    "color": "#7580b7",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-36",
+    "delivery": true,
+    "name": "Solar Eclipse",
+    "color": "#ffb834",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-37",
+    "delivery": true,
+    "name": "Firefly Parade",
+    "color": "#bbf545",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-38",
+    "delivery": true,
+    "name": "Candy Spiral",
+    "color": "#e765dd",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-39",
+    "delivery": true,
+    "name": "Moon Phases",
+    "color": "#bbb5ff",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-40",
+    "delivery": true,
+    "name": "Bubble Wand",
+    "color": "#5bdaff",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-41",
+    "delivery": true,
+    "name": "Cherry Lollipop",
+    "color": "#e7366f",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-42",
+    "delivery": true,
+    "name": "Royal Trident",
+    "color": "#f9c739",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-43",
+    "delivery": true,
+    "name": "Dragon Lantern",
+    "color": "#f04636",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-44",
+    "delivery": true,
+    "name": "Giant Paintbrush",
+    "color": "#5c43bc",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-45",
+    "delivery": true,
+    "name": "Magic Mallet",
+    "color": "#fc6498",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-46",
+    "delivery": true,
+    "name": "Panda Parasol",
+    "color": "#f4f0da",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-47",
+    "delivery": true,
+    "name": "Golden Microphone",
+    "color": "#ffcd59",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-48",
+    "delivery": true,
+    "name": "Shooting Star Staff",
+    "color": "#ffc545",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-49",
+    "delivery": true,
+    "name": "Watermelon Pop",
+    "color": "#ff5c6c",
+    "slot": "hand",
+    "shop": 9
+  }
+]

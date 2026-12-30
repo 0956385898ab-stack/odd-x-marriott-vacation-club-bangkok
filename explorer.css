@@ -68,3 +68,11 @@ body:not(.mobileWorld) #stage .tools button:not(#exploreWorld){font-size:12px}
 #stage .expRail button:focus-visible,#stage #view .xpToggle:focus-visible{outline:2px solid white}
 @media(min-width:781px){.brand span{font-size:clamp(25px,2.35vw,36px)}}
 @media(max-width:370px){.mobileWorld #stage .worldQuick button{font-size:10px}}
+
+#panel .packLook canvas.portrait,#panel .parcelArt canvas.portrait{height:auto!important;aspect-ratio:1/1;object-fit:contain;border-radius:12px;max-width:100%;flex:none}
+.packLayout>*{min-width:0}.packLook{align-self:start}.packRow>div{min-width:0;overflow-wrap:anywhere}
+.walkDot{position:absolute;z-index:30;width:22px;height:14px;border:3px solid #ffe67b;box-shadow:0 0 0 2px #6c372a;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:walkRing .8s ease-out forwards}
+@keyframes walkRing{to{opacity:0;transform:translate(-50%,-50%) scale(2)}}
+
+/* Keep the walking lane under the floating self label clickable. */
+#world .tag.myName{pointer-events:none!important}

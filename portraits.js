@@ -4,7 +4,7 @@ function studio(){
  light.position.set(-3,6,7);room.add(light,new T.HemisphereLight(0xfff3e3,0xbca296,2.15));return room
 }
 function model(a,look){
- let b=a.body.clone();b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
+ let b=a.body.clone();b.visible=true;b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
  dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift;return b
 }
@@ -12,6 +12,16 @@ window.paintAvatar=(p,a,look,size)=>{
  let room=studio(),b=model(a,look);room.add(b);b.rotation.y=-.43
  let cam=new T.OrthographicCamera(-1.82,1.82,1.72,-1.72,.1,50);cam.position.set(0,2.4,8);cam.lookAt(0,1.32,0)
  if(b.userData.rabbit){cam.zoom=.73;cam.position.y=3;cam.lookAt(0,1.94,0);cam.updateProjectionMatrix()}
+ if(size>=150){
+  b.visible=true;b.updateMatrixWorld(true)
+  const bounds=new T.Box3(),piece=new T.Box3()
+  b.traverseVisible(o=>{if(!o.isMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bounds.union(piece.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld))})
+  if(!bounds.isEmpty()){
+   const mid=bounds.getCenter(new T.Vector3()),extent=bounds.getSize(new T.Vector3())
+   const width=Math.max(3.48,extent.x*1.13,(extent.y+.18*extent.z)*1.15)
+   cam.zoom=3.44/width;cam.position.copy(mid).add(new T.Vector3(0,1.15,9));cam.lookAt(mid);cam.updateProjectionMatrix()
+  }
+ }
  portrait.setSize(size*2,size*2,false);portrait.render(room,cam)
  let c=add(p,'canvas','','portrait');c.width=c.height=size*2;c.style.width=size+'px';c.setAttribute('aria-label',a.name);c.getContext('2d').drawImage(portrait.domElement,0,0)
 }

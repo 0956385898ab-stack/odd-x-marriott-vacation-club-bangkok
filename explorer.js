@@ -144,7 +144,7 @@ async function walk(){
  let closest=5,dest
  for(let c of cells){let d=(c.x-x)**2+(c.z-z)**2;if(d<closest){closest=d;dest=c}}
  if(!dest)return
- sending=true;try{await command('move','',{x:dest.x,z:dest.z})}finally{sending=false}
+ sending=true;try{await queueWalk(a,{x:dest.x,z:dest.z})}finally{sending=false}
 }
 stick.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;stick.setPointerCapture(pointer);steer(e);if(tracking!==mineActor())changeMode('Follow Me');walk()}
 stick.onpointermove=e=>{if(pointer===e.pointerId)steer(e)}

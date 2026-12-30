@@ -3,9 +3,20 @@ const hint=stage.querySelector('.caption span'),normalHint='Double-tap to walk �
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=chosen?chosen.name+' · Select a destination':normalHint,7500)}
 hint.textContent=normalHint;
+function walkTargets(dest){
+ const top=[]
+ for(const c of cells){
+  if(c.owner||c.station?.owner||!c.links?.length)continue
+  const d=(c.x-dest.x)**2+(c.z-dest.z)**2
+  if(top.length===6&&top[5].d<=d)continue
+  let j=top.length;while(j&&top[j-1].d>d)j--
+  top.splice(j,0,{d,c});if(top.length>6)top.pop()
+ }
+ return top.map(o=>o.c)
+}
 function direct(a){
  let dest=a.manual,at=dest.ride,near=stations.filter(s=>!s.owner&&(!s.gate.owner||s.gate===a.cell)&&(at?s.kind===at:s.ride?false:dist(dest,s)<(s.kind==="sleep"&&dest.z>21&&dest.z<28?14:3.4))).sort((s,t)=>dist(dest,s)-dist(dest,t));
- for(let c of [...near.map(s=>s.gate),...cells.filter(c=>!c.owner&&!c.station?.owner).sort((s,t)=>dist(dest,s)-dist(dest,t)).slice(0,24)]){
+ for(let c of [...near.map(s=>s.gate),...walkTargets(dest)]){
  let path=paused?[c]:route(a.cell,c);if(!path.length&&c!==a.cell)continue;
  if(dest.z>21&&dest.z<28&&dest.x< -10&&dest.x> -30&&!near.includes(c.station))say('Beds are busy. Resting nearby.');if(at&&!near.includes(c.station))say('No free seat · heading to the nearest path');if(near.includes(c.station))reserve(a,c.station);a.path=path;a.goal=c;if(!path.length)arrive(a);return
  }
@@ -17,9 +28,23 @@ function sendTo(a,e){
  let b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
  if(!e.ride&&!e.dest&&(u<0||u>1||v<0||v>1))return;
  const z0=project(0,0,0)[1],z1=project(0,0,1)[1];
- if(e.dest){clearPick();command('jump','',e.dest);return}
+ if(e.dest){pendingWalk=null;clearPick();command('jump','',e.dest);return}
  let target={x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)}
- if(e.walk){if(paused)$('pause').click();clearPick();command('move','',target);return}
+ if(e.walk){
+ if(a.liveRoom&&!confirm('Leave this activity and walk here?'))return
+ if(paused)$('pause').click()
+ chosen=null;ring.visible=false;view.classList.remove('choosing');hint.textContent=normalHint
+ let best=Infinity,cell
+ for(const c of cells){if(c.owner&&c.owner!==a||!c.links?.length)continue
+  const d=(target.x-c.x)**2+(target.z-c.z)**2
+  if(d<best){best=d;cell=c}
+ }
+ if(!cell)return say('Choose an open path')
+ const dot=add(world,'span','','walkDot');place(dot,cell.x,.22,cell.z);setTimeout(()=>dot.remove(),800)
+ const dest=best>12?{x:cell.x,z:cell.z}:target
+ if(target.z>78||target.z< -25.5||target.x< -340||target.x>168){dest.x=cell.x;dest.z=cell.z}
+ queueWalk(a,dest);return
+}
  a.manual=target;
  let {x,z}=a.manual;
  if(!e.ride&&window.dropPlay?.(a,x,z,e)){a.manual=null;return}
@@ -42,6 +67,17 @@ function sendTo(a,e){
  stopCamera()
  const drop=a.pendingDrop={x,z}
  command('jump','',drop).finally(()=>{if(a.pendingDrop===drop)a.pendingDrop=null})
+}
+let pendingWalk=null,walkingRequest=false
+async function queueWalk(a,dest){
+ pendingWalk={a,dest}
+ if(walkingRequest)return
+ walkingRequest=true
+ try{while(pendingWalk){
+  let task=pendingWalk;pendingWalk=null
+  if(task.a!==mineActor())continue
+  if(!await command('move','',task.dest))say('Could not move. Try an open path.')
+ }}finally{walkingRequest=false}
 }
 function applyWalk(a,dest){
  a.parked=false;a.manual=dest;
@@ -72,7 +108,7 @@ view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
  let k=under&&Object.keys(rideLabels).find(k=>under.textContent.startsWith(rideLabels[k]));
  if(k)rideRequest(grab,k);else sendTo(grab,e)
  }grab=null});
-view.addEventListener('click',e=>{if(!e.target.closest('button')&&!dragged){if(window.pickSushi?.(e))return;if(hitsRex(e))directRide('dino');else groundTap(e)}});
+
 view.addEventListener('pointercancel',()=>{grab=null;marker.hidden=true;hideLanding()});
 const boats=stations.filter(st=>st.kind==='boat')
 const landing=boats.filter((_,i)=>i%2===0).map((_,i)=>{let b=add(world,'span','Board ↓','boardHere');b.hidden=true;return b})

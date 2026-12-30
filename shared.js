@@ -157,8 +157,8 @@ quit.id='quitRide';quit.hidden=true
 let tapPoint,rideBusy=false
 function groundTap(e){
  const point={x:e.clientX,y:e.clientY,t:performance.now()}
- if(tapPoint&&point.t-tapPoint.t<440&&Math.hypot(point.x-tapPoint.x,point.y-tapPoint.y)<19){
- tapPoint=null;let a=mineActor();if(a)sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
+ if(tapPoint&&point.t-tapPoint.t<(e.pointerType==='touch'?570:510)&&Math.hypot(point.x-tapPoint.x,point.y-tapPoint.y)<(e.pointerType==='touch'?30:20)){
+ tapPoint=null;let a=mineActor();if(!a)return club.toast('Use your personal link to walk');if(a)sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
  }else tapPoint=point
 }
 function updateExit(){

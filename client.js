@@ -7,7 +7,7 @@ const shopNames=['The Clothing Store','The Bottoms Store','The Shoe Store','The 
 window.shopNames=shopNames
 const uid=a=>a.profile.id||'p'+(a.i+1), all=k=>records.filter(r=>r.kind===k),one=(k,id)=>all(k).find(r=>r.id===id)?.data
 const human=id=>window.cast?.find(a=>uid(a)===id),nameOf=id=>human(id)?.name||'Member',member=()=>!!me&&me!=='admin'
-const items=()=>goods.concat(all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
+const items=()=>goods.concat(window.deliveryGoods,all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
 const wardrobe=id=>Object.fromEntries(all('outfit').filter(r=>r.author===id&&r.data.item).map(r=>[r.data.slot,product(r.data.item)]))
 const localDay=()=>new Date(Date.now()+25200000).toISOString().slice(0,10)
 const born=id=>one('profile',id)?.birthday===localDay().slice(5)
@@ -32,7 +32,7 @@ async function sync(){
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
- window.memberChanged?.(was,me);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+ window.memberChanged?.(was,me);window.deliveryTime?.(res.serverTime);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
 async function picture(p,src,alt){
@@ -130,17 +130,17 @@ function editPins(index=0){
  btn(p,'Backpack',backpack)
 }
 function faces(){let p=panel('Expressions');if(!member())return locked(p);expressionPanel(p,me,true)}
-function backpack(){
+function backpack(initial='All'){
  const p=panel('Backpack','MY COLLECTIONS','wide')
  if(!member())return locked(p)
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
- avatar(preview,me,wardrobe(me),160);add(preview,'b',nameOf(me))
+ const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
  btn(preview,'Edit quick slots',()=>editPins(0))
  for(let [label,fn] of [['My Wardrobe',()=>storeView(-1)],['Japan',()=>window.japanShelf()],['Mystery',()=>window.mysteryShelf(human(me))],['Magic & Pet',()=>window.witchBagPage()],['Taiwan',()=>{const root=panel('Taiwan Collection');window.taiwanBag?.(root)}]])btn(preview,label,fn)
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
- let filter='All'
- const groups={All:()=>true,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
+ let filter=initial==='Delivery'?'Delivery':'All'
+ const groups={All:()=>true,Delivery:i=>i.delivery,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
  for(let name in groups)btn(nav,name,()=>{filter=name;draw()})
  function draw(){
   rack.replaceChildren()
@@ -150,7 +150,7 @@ function backpack(){
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
    r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',i.slot)
-   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);preview.querySelector('canvas,svg,img')?.remove();draw();const tmp=document.createElement('div');avatar(tmp,me,wardrobe(me),160);if(tmp.firstChild)preview.prepend(tmp.firstChild)})
+   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
  search.oninput=draw;draw()

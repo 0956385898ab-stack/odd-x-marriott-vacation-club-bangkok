@@ -12,6 +12,408 @@ window.firstEvent={
   "image": "assets/321-bbq.jpg",
   "theme": "Chinese restaurant"
 }
+;window.deliveryGoods=[
+  {
+    "id": "d9-0",
+    "delivery": true,
+    "name": "Moon Rabbit Crown",
+    "color": "#ff94ba",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-1",
+    "delivery": true,
+    "name": "Midnight Cat Ears",
+    "color": "#936ade",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-2",
+    "delivery": true,
+    "name": "King of Pineapples",
+    "color": "#ffbd29",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-3",
+    "delivery": true,
+    "name": "Sakura Tiara",
+    "color": "#ff7f9f",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-4",
+    "delivery": true,
+    "name": "Mini UFO Hat",
+    "color": "#38dbce",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-5",
+    "delivery": true,
+    "name": "Birthday Cake Hat",
+    "color": "#f16289",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-6",
+    "delivery": true,
+    "name": "Pearl Tea Topper",
+    "color": "#cc773b",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-7",
+    "delivery": true,
+    "name": "Royal Stag Antlers",
+    "color": "#e9aa39",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-8",
+    "delivery": true,
+    "name": "Jester Bells",
+    "color": "#e04968",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-9",
+    "delivery": true,
+    "name": "Cloud Nine",
+    "color": "#93dffc",
+    "slot": "head",
+    "shop": 9
+  },
+  {
+    "id": "d9-10",
+    "delivery": true,
+    "name": "Phoenix Flames",
+    "color": "#ff5b24",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-11",
+    "delivery": true,
+    "name": "Frost Feathers",
+    "color": "#74ccff",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-12",
+    "delivery": true,
+    "name": "Monarch Butterfly",
+    "color": "#ff8521",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-13",
+    "delivery": true,
+    "name": "Jade Dragon Wings",
+    "color": "#11aa87",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-14",
+    "delivery": true,
+    "name": "Mechanical Wings",
+    "color": "#92aaca",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-15",
+    "delivery": true,
+    "name": "Rose Petals",
+    "color": "#ff6497",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-16",
+    "delivery": true,
+    "name": "Bat Wings",
+    "color": "#694ab2",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-17",
+    "delivery": true,
+    "name": "Rainbow Ribbons",
+    "color": "#b04dfa",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-18",
+    "delivery": true,
+    "name": "Lunar Moths",
+    "color": "#8afcd4",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-19",
+    "delivery": true,
+    "name": "Starfish Fins",
+    "color": "#eba91a",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-20",
+    "delivery": true,
+    "name": "Rocket Pack",
+    "color": "#ff534c",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-21",
+    "delivery": true,
+    "name": "Golden Peacock",
+    "color": "#0bbd9c",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-22",
+    "delivery": true,
+    "name": "Samurai Flags",
+    "color": "#d1434a",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-23",
+    "delivery": true,
+    "name": "Giant Strawberry",
+    "color": "#ef4468",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-24",
+    "delivery": true,
+    "name": "Treasure Chest",
+    "color": "#b57632",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-25",
+    "delivery": true,
+    "name": "Wind-Up Key",
+    "color": "#ffce45",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-26",
+    "delivery": true,
+    "name": "Boom Box",
+    "color": "#544293",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-27",
+    "delivery": true,
+    "name": "Koi Fan",
+    "color": "#f16040",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-28",
+    "delivery": true,
+    "name": "Mini Ferris Wheel",
+    "color": "#71ccf1",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-29",
+    "delivery": true,
+    "name": "Sunflower Pack",
+    "color": "#ffaa1d",
+    "slot": "back",
+    "shop": 9
+  },
+  {
+    "id": "d9-30",
+    "delivery": true,
+    "name": "Heart Orbit",
+    "color": "#fa5689",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-31",
+    "delivery": true,
+    "name": "Saturn Rings",
+    "color": "#ffaf44",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-32",
+    "delivery": true,
+    "name": "Crystal Comets",
+    "color": "#40dbef",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-33",
+    "delivery": true,
+    "name": "Cherry Blossom Shower",
+    "color": "#ff9ac0",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-34",
+    "delivery": true,
+    "name": "Neon Headphones",
+    "color": "#9561ff",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-35",
+    "delivery": true,
+    "name": "Tiny Thunderstorm",
+    "color": "#7580b7",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-36",
+    "delivery": true,
+    "name": "Solar Eclipse",
+    "color": "#ffb834",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-37",
+    "delivery": true,
+    "name": "Firefly Parade",
+    "color": "#bbf545",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-38",
+    "delivery": true,
+    "name": "Candy Spiral",
+    "color": "#e765dd",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-39",
+    "delivery": true,
+    "name": "Moon Phases",
+    "color": "#bbb5ff",
+    "slot": "effect",
+    "shop": 9
+  },
+  {
+    "id": "d9-40",
+    "delivery": true,
+    "name": "Bubble Wand",
+    "color": "#5bdaff",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-41",
+    "delivery": true,
+    "name": "Cherry Lollipop",
+    "color": "#e7366f",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-42",
+    "delivery": true,
+    "name": "Royal Trident",
+    "color": "#f9c739",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-43",
+    "delivery": true,
+    "name": "Dragon Lantern",
+    "color": "#f04636",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-44",
+    "delivery": true,
+    "name": "Giant Paintbrush",
+    "color": "#5c43bc",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-45",
+    "delivery": true,
+    "name": "Magic Mallet",
+    "color": "#fc6498",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-46",
+    "delivery": true,
+    "name": "Panda Parasol",
+    "color": "#f4f0da",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-47",
+    "delivery": true,
+    "name": "Golden Microphone",
+    "color": "#ffcd59",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-48",
+    "delivery": true,
+    "name": "Shooting Star Staff",
+    "color": "#ffc545",
+    "slot": "hand",
+    "shop": 9
+  },
+  {
+    "id": "d9-49",
+    "delivery": true,
+    "name": "Watermelon Pop",
+    "color": "#ff5c6c",
+    "slot": "hand",
+    "shop": 9
+  }
+]
 ;window.goods=[
  {
   "id": "i2-7",
@@ -751,7 +1153,7 @@ const shopNames=['The Clothing Store','The Bottoms Store','The Shoe Store','The 
 window.shopNames=shopNames
 const uid=a=>a.profile.id||'p'+(a.i+1), all=k=>records.filter(r=>r.kind===k),one=(k,id)=>all(k).find(r=>r.id===id)?.data
 const human=id=>window.cast?.find(a=>uid(a)===id),nameOf=id=>human(id)?.name||'Member',member=()=>!!me&&me!=='admin'
-const items=()=>goods.concat(all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
+const items=()=>goods.concat(window.deliveryGoods,all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
 const wardrobe=id=>Object.fromEntries(all('outfit').filter(r=>r.author===id&&r.data.item).map(r=>[r.data.slot,product(r.data.item)]))
 const localDay=()=>new Date(Date.now()+25200000).toISOString().slice(0,10)
 const born=id=>one('profile',id)?.birthday===localDay().slice(5)
@@ -776,7 +1178,7 @@ async function sync(){
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
- window.memberChanged?.(was,me);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
+ window.memberChanged?.(was,me);window.deliveryTime?.(res.serverTime);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
 async function picture(p,src,alt){
@@ -874,17 +1276,17 @@ function editPins(index=0){
  btn(p,'Backpack',backpack)
 }
 function faces(){let p=panel('Expressions');if(!member())return locked(p);expressionPanel(p,me,true)}
-function backpack(){
+function backpack(initial='All'){
  const p=panel('Backpack','MY COLLECTIONS','wide')
  if(!member())return locked(p)
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
- avatar(preview,me,wardrobe(me),160);add(preview,'b',nameOf(me))
+ const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
  btn(preview,'Edit quick slots',()=>editPins(0))
  for(let [label,fn] of [['My Wardrobe',()=>storeView(-1)],['Japan',()=>window.japanShelf()],['Mystery',()=>window.mysteryShelf(human(me))],['Magic & Pet',()=>window.witchBagPage()],['Taiwan',()=>{const root=panel('Taiwan Collection');window.taiwanBag?.(root)}]])btn(preview,label,fn)
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
- let filter='All'
- const groups={All:()=>true,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
+ let filter=initial==='Delivery'?'Delivery':'All'
+ const groups={All:()=>true,Delivery:i=>i.delivery,Wearing:isOn,Stored:i=>!isOn(i),Clothing:i=>['top','bottom','suit'].includes(i.slot),Shoes:i=>i.slot==='shoes',Accessories:i=>['mask','head','ears','neck','hand','back','hair','effect'].includes(i.slot),Pets:i=>i.slot==='pet',Magic:i=>i.magic,Elite:i=>i.elite}
  for(let name in groups)btn(nav,name,()=>{filter=name;draw()})
  function draw(){
   rack.replaceChildren()
@@ -894,7 +1296,7 @@ function backpack(){
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
    r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',i.slot)
-   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);preview.querySelector('canvas,svg,img')?.remove();draw();const tmp=document.createElement('div');avatar(tmp,me,wardrobe(me),160);if(tmp.firstChild)preview.prepend(tmp.firstChild)})
+   btn(r,isOn(i)?'Put away':'Wear',async()=>{await togglePin(i);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
  search.oninput=draw;draw()
@@ -1165,3 +1567,74 @@ function editEvent(e){
  window.receiveLive=type=>{if(type==='world'||type==='ready')window.pullWorld?.();if(type!=='world')read()}
  setInterval(()=>{if(!document.hidden&&me&&!liveConnected)read()},9000)
 })()
+
+// Delivery is private to the signed-in character. Server time controls eligibility.
+{
+ const entry=get('parcelBtn'),day=86400000
+ let elapsedOffset=0,currentTimer,lastShown=''
+ function current(){return all('delivery').find(r=>r.id===me)}
+ function left(){return Math.max(0,(current()?.stamp||0)+day-(Date.now()+elapsedOffset))}
+ function remaining(){
+  const t=Math.ceil(left()/1000)
+  return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')
+ }
+ function refresh(){
+  entry.hidden=!member()
+  if(!member()){lastShown='';return}
+  const ready=left()===0
+  const label=ready?'✉ Mystery Delivery · 1':'✉ Delivery';if(entry.textContent!==label)entry.textContent=label
+  entry.classList.toggle('parcelNew',ready)
+  entry.title=ready?'Open your letter':'Next delivery in '+remaining()
+  const key=me+'-'+(current()?.stamp||0)
+  if(ready&&!document.fullscreenElement&&key!==lastShown&&!dialog.open&&!human(me)?.liveRoom&&!document.hidden){
+   lastShown=key
+   showLetter()
+  }
+
+ }
+ window.deliveryTime=now=>{if(now)elapsedOffset=now-Date.now();refresh()}
+ setInterval(refresh,1000)
+ function showLetter(){
+  if(!member())return
+  if(left()>0)return reveal(current())
+  const id=me,p=panel('You’ve got mail!','ODD.  /  MYSTERY DELIVERY','parcelView')
+  const letter=add(p,'div','✉','envelope')
+  add(p,'p','A surprise for '+nameOf(id)+'. Open your letter to discover a new look.')
+  const open=btn(p,'Open letter',async()=>{
+   if(!member()||id!==me)return
+   letter.classList.add('opening')
+   try{
+    const result=await rpc('openDelivery')
+    await sync()
+    if(id===me&&letter.isConnected&&dialog.open)reveal(result)
+   }finally{letter.classList.remove('opening')}
+  },'primary')
+  letter.onclick=()=>open.click();btn(p,'Later',()=>dialog.close())
+ }
+ function reveal(r){
+  const data=r?.data||r,i=product(data?.item)
+  if(!i?.delivery)return
+  const id=me,p=panel(i.name,'MYSTERY DELIVERY   /   '+i.slot.toUpperCase(),'parcelView')
+  const art=add(p,'div','','parcelArt')
+  avatar(art,id,{...wardrobe(id),[i.slot]:i},224)
+  const total=inventory().filter(it=>it.delivery).length
+  add(p,'p',(data.repeat?'Already collected. ':'Saved to Backpack. ')+'Delivery collection · '+total+' / 50')
+  btn(p,isOn(i)?'Put away':'Wear now',async()=>{
+   if(id!==me)return
+   const remove=isOn(i)
+   await save('wear',{id:i.id,data:{remove}})
+   dialog.close();toast((remove?'Stored · ':'Wearing · ')+i.name)
+  },'primary')
+  btn(p,'Backpack',()=>backpack('Delivery'))
+  btn(p,'Close',()=>dialog.close())
+  const timer=add(p,'small','','parcelTime')
+  clearInterval(currentTimer)
+  function tick(){
+   if(!timer.isConnected||!dialog.open){clearInterval(currentTimer);return}
+   if(r.stamp+day<=Date.now()+elapsedOffset){clearInterval(currentTimer);if(current())showLetter();return}
+   timer.textContent=left()?'Next letter in '+remaining():'Saved to your backpack'
+  }
+  currentTimer=setInterval(tick,1000);tick()
+ }
+ entry.onclick=showLetter
+}

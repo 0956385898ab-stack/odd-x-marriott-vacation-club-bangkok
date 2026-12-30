@@ -37,9 +37,20 @@ function route(start,end){
  if(!end||start===end)return [];
  const prev=new Map([[start,null]]),cost=new Map([[start,0]]),queue=[{c:start,f:0}],closed=new Set();
  const east=end.x>start.x;
+ function push(node){
+  let i=queue.length;queue.push(node)
+  while(i){const p=(i-1)>>1;if(queue[p].f<=node.f)break;queue[i]=queue[p];i=p}
+  queue[i]=node
+ }
+ function pop(){
+  const head=queue[0],last=queue.pop();if(!queue.length)return head.c
+  let i=0
+  while(2*i+1<queue.length){let k=2*i+1;if(k+1<queue.length&&queue[k+1].f<queue[k].f)k++
+   if(queue[k].f>=last.f)break;queue[i]=queue[k];i=k}
+  queue[i]=last;return head.c
+ }
  while(queue.length){
-  let best=0;for(let i=1;i<queue.length;i++)if(queue[i].f<queue[best].f)best=i;
-  const c=queue[best].c;queue[best]=queue.at(-1);queue.pop();
+  const c=pop();
   if(c===end)break;if(closed.has(c))continue;closed.add(c);
   for(let n of c.links){
    if(closed.has(n)||n.owner||(n.station?.owner&&n!==end))continue;
@@ -51,10 +62,10 @@ function route(start,end){
    if(prev.get(c)&&prev.get(c).x!==n.x&&prev.get(c).z!==n.z)g+=.41;
    if(n.station&&n!==end)g+=2;
    if(g>=(cost.get(n)??Infinity))continue;
-   cost.set(n,g);prev.set(n,c);queue.push({c:n,f:g+(Math.abs(n.x-end.x)+Math.abs(n.z-end.z))/1.5})
+   cost.set(n,g);prev.set(n,c);push({c:n,f:g+(Math.abs(n.x-end.x)+Math.abs(n.z-end.z))/1.5})
   }
  }
- let path=[];if(prev.has(end))for(let p=end;p!==start;p=prev.get(p))path.unshift(p);return path
+ let path=[];if(prev.has(end))for(let p=end;p!==start;p=prev.get(p))path.push(p);return path.reverse()
 }
 const zones=areas.map(([title,x,z])=>({title,cells:cells.filter(c=>dist(c,{x,z})<6)}));
 /*ACTIVITIES*/

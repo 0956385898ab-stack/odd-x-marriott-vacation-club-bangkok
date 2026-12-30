@@ -1,0 +1,16 @@
+#mailTools #parcelBtn{color:#f2dab1;cursor:pointer;min-height:40px;white-space:nowrap}
+#mailTools #parcelBtn.parcelNew{color:#ffcd76;font-weight:bold}
+#mailTools #parcelBtn[hidden]{display:none}
+#modal.parcelView{max-width:min(94vw,440px);text-align:center;background:linear-gradient(145deg,#fffcf2,#f1e3cc);border:1px solid #dfc7a4}
+#modal.parcelView #panel{padding:32px 18px 24px}
+#modal.parcelView h2{font:normal clamp(27px,6vw,38px)/1.05 Georgia;margin:14px 0}
+#modal.parcelView small{color:#804037;font-size:11px;letter-spacing:.14em}
+.envelope{font:90px/1.25 Georgia;color:#8d3440;transform:rotate(-7deg);text-shadow:0 7px 0 #dcb57b;transition:.28s}
+.envelope.opening{transform:translateY(-9px) rotate(6deg)}
+#modal.parcelView button:not(#close){min-height:44px;padding:10px 15px}
+.parcelTime{display:block;margin-top:15px;font-variant-numeric:tabular-nums}
+@media(max-width:650px){header #mailTools{flex-wrap:wrap;max-width:100%;gap:5px}header #mailTools button{font-size:11px;padding-inline:3px}}
+
+
+.envelope{cursor:pointer}
+#modal.parcelView p{line-height:1.5;text-wrap:balance}

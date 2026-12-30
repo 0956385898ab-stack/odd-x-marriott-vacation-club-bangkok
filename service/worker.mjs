@@ -1,3 +1,4 @@
+import {openDelivery,prizeById} from './delivery.mjs'
 import {world} from './world.mjs'
 import catalog from '../catalog.json'
 import bbq from '../bbq.json'
@@ -37,11 +38,17 @@ export default {async fetch(req,env,ctx){
  let data=await res.json();return reply(data,data.error?403:200)
  }
  if(op==='state'){
- let {results}=await sql("SELECT * FROM records WHERE (kind='shortcut' AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
- return reply({me:me||'',rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
+ let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
+ return reply({me:me||'',serverTime:Date.now(),rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
  if(!me)return reply({error:'Open your personal link to continue.'},401)
+ if(op==='openDelivery'){
+  check(!admin&&await valid(me))
+  const result=await openDelivery(env.DB,me)
+  if(result.awarded)notify([me])
+  return reply(result)
+ }
  if(op==='history'){
  const rows=(await sql("SELECT id,author,body,stamp FROM records WHERE kind='chat' AND (stamp<? OR (stamp=? AND id<?)) ORDER BY stamp DESC,id DESC LIMIT 41",d.before||1e15,d.before||1e15,String(d.cursor||'')).all()).results
  return reply({more:rows.length>40,rows:rows.slice(0,40).map(r=>({...r,text:JSON.parse(r.body).text,body:undefined}))})
@@ -112,7 +119,8 @@ if(op==='expression'){
  check(!id||/^magic:[0-4]:[0-9]{1,2}$/.test(id)||await get('claim',me+'_'+id))
  await put('shortcut',me+'_'+d.index,{item:id},me)
  }else if(op==='wear'){
- const it=await item(id);check(it)
+ const it=prizeById.get(id)||await item(id);check(it)
+ if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
  let key=me+'_'+id
  check(!it.elite||await get('grant',key)||await get('claim',key),'Award eligibility needed')
  if(!await get('claim',key))await put('claim',key,{item:id},me)

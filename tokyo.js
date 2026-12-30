@@ -12,8 +12,8 @@ const jpSites={
 }
 {
  crossing(13.5,46.5,true,13.5,0xb62a20)
- sign('Little Japan ↓',13.5,34,1,()=>switchTo(12))
- sign('Office ↑',13.5,60,.6,()=>switchTo(0))
+ sign('Little Japan ↓',20,34,1,()=>switchTo(12))
+ sign('Office ↑',20,60,.6,()=>switchTo(0))
  tile(13.5,.036,69,5.6,.12,18,0xd5b68c)
  for(const [id,[,,x,z]] of Object.entries(jpSites)){
   if(id!=='bullet')solid(x,z-3,22,10)
