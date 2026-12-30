@@ -1,0 +1,52 @@
+dialog.niu[open]{position:fixed;inset:0;margin:auto;width:min(1180px,98vw);height:min(850px,95dvh);max-width:none;max-height:none;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;background:#fff8f1;color:#642840;border:1px solid #d69e72;border-radius:20px;font:14px/1.3 system-ui;overflow:hidden}
+.niu::backdrop{background:#29152dc9}
+.niu header,.niu footer,.niu .niuNav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.niu header,.niu footer{position:static;background:#632440;color:#ffe6b9;padding:9px 16px;justify-content:space-between;letter-spacing:.14em}
+.niu footer{justify-content:center}
+.niu button,.niu input{font:600 12px system-ui;letter-spacing:.015em;min-height:42px;padding:8px 12px;background:#fffaf4;border:1px solid #e3bfab;border-radius:12px;color:#732444;cursor:pointer;white-space:normal}
+.niu button:hover,.niu button.picked,.niu footer button:first-child{color:white;background:#ab345c}
+.niuGrid{display:grid;min-height:0;grid-template-columns:24% 1fr 25%;gap:1px}
+.niu section,.niu article{padding:14px;min-width:0;min-height:0;overflow:auto;text-align:center}
+.niu section:first-child,.niu article{display:flex;flex-direction:column;gap:10px}
+.niuList,.niuChanges{overflow:auto;display:grid;gap:4px}
+.niuChanges{margin:12px 0}
+.niu section:last-child>button{margin:3px}
+.niu article{background:linear-gradient(120deg,#ffdbd7,#fff9ed,#ebbac1)}
+.niu h2{font:26px Georgia;margin:10px}
+.mirror{flex:1;min-height:0;position:relative;overflow:hidden;border:5px double #ca9353;border-radius:50% 50% 12px 12px;background:radial-gradient(ellipse at 50% 38%,#fff,#fff1ee 50%,#edb7b7 75%);box-shadow:0 0 15px #ffe29e}
+.mirror canvas{position:relative;width:100%;height:100%;object-fit:contain}
+.doctor{position:absolute;bottom:3%;right:2%;width:19%;font:italic bold 12px Georgia}
+.doctor svg{display:block;width:100%}
+.mirror:before,.mirror:after{content:'';position:absolute;top:0;bottom:0;width:51%;z-index:3;background:repeating-linear-gradient(90deg,#932e59,#ffacc0 25%,#97345f 50%)}
+.mirror:before{left:0;transform:translateX(-100%)}
+.mirror:after{right:0;transform:translateX(100%)}
+.doing section{pointer-events:none;opacity:.5}
+.doing .mirror:before,.doing .mirror:after{animation:closeNiu 5s both}
+.doing .mirror canvas{animation:spinNiu 5s}
+.doing .doctor{animation:spinNiu 1s infinite}
+.doing .mirror:before{content:'✦ ✧ ✦';color:#ffdc84;font-size:34px;padding-top:45%}
+@keyframes closeNiu{20%,66%{transform:translateX(0)}}
+@keyframes spinNiu{50%{transform:rotateY(360deg) scale(.85)}}
+#world button[data-bali=niu]{background:#88284b;border:2px solid #ffe1a1;color:white;min-height:44px}
+@media(max-width:760px),(max-height:520px){
+dialog.niu[open]{width:100vw;height:100dvh;border-radius:0}
+.niu header,.niu footer{padding:4px;letter-spacing:0}
+.niu button{padding:5px;font-size:11px;min-height:44px}
+.niuGrid{grid-template-columns:1fr;grid-template-rows:50% 20% 30%}
+.niu article{grid-row:1;gap:2px;padding:4px}
+.niu section{padding:4px}
+.niu section:first-child{gap:3px}
+.niu .niuNav,.niuList,.niuChanges{display:flex;overflow:auto;flex-wrap:nowrap;justify-content:flex-start;flex-shrink:0}
+.niu .niuNav button,.niuList button,.niuChanges button{flex-shrink:0}
+.niu h2{font-size:16px;margin:0}
+.niuChanges{margin:3px}
+.niu footer{display:grid;grid-template-columns:repeat(4,1fr)}
+.doctor{width:60px}
+}
+@media(max-height:520px) and (orientation:landscape){.niuGrid{grid-template-columns:46% 54%;grid-template-rows:1fr 1fr}.niu article{grid-row:1/3}.niu header button,.niu footer button{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.niu *,.niu *:before,.niu *:after{animation:none!important}}
+.niu header input[type=checkbox]{min-height:0;vertical-align:middle}
+.niuStar{position:absolute;z-index:5;color:#ffda74;font-size:32px;text-shadow:0 0 14px #d53063;animation:sparkNiu .8s infinite alternate}
+@keyframes sparkNiu{from{transform:scale(.1);opacity:.2}to{transform:scale(1.3) rotate(90deg);opacity:1}}
+.niu .mirror{background:radial-gradient(ellipse at 50% 94%,#b86277 0 21%,#edc795 22%,transparent 23%),radial-gradient(ellipse at 50% 70%,#fbc6cd 0 34%,#e1b173 35%,transparent 36%),radial-gradient(ellipse at 50% 38%,#fff,#fff1ee 50%,#edb7b7 75%)}
+@media(max-width:440px){.niu header{font-size:11px}.niu header label{font-size:10px}}

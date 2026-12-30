@@ -23,6 +23,10 @@ function mysteryMotion(s){
  else b.position.set(x,4.25,z)
  if(t>=4.8&&s.winner){let a=s.winner;s.winner=null;burst(s,5,2,5,44)}
 }
+window.clawItems=()=>[...new Set(club.all('mystery').filter(q=>q.author===myUid()).map(q=>q.data.pick))].map(i=>{
+ const worn=club.one('magic',myUid())?.pick===i
+ return {name:prizes[i],slot:i<8?'effect':[15,16].includes(i)?'pet':'back',worn,toggle:()=>club.save('magic',{id:worn?-1:i})}
+})
 window.mysteryShelf=(a,fresh)=>{if(!a||a!==mineActor())return;
  const id=club.uid(a),mine=club.member()&&id===club.current()
  openPanel();add(content,'small',mine?'MY MYSTERY COLLECTION':'TEMPORARY · THIS VISIT')

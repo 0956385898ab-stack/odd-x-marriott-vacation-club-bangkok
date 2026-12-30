@@ -14,6 +14,7 @@ function jpCollection(){
  const list=add(content,'div','','jpList')
  jpRewards.forEach((n,i)=>add(list,'div',(owned.some(q=>q.data.pick===i)?'🎁  ':'○  ')+n))
 }
+window.jpItems=()=>[...new Set(club.all('japan').filter(q=>q.author===myUid()).map(q=>q.data.pick))].map(i=>({name:jpRewards[i],slot:'souvenir',displayOnly:true}))
 window.japanShelf=jpCollection
 function jpResult(type,pick){
  openPanel();add(content,'small',type==='fortune'?'今日の運勢  /  BANGKOK TIME':'LITTLE JAPAN • GACHAPON')

@@ -709,7 +709,7 @@ function follower(a,pet,dt,hidden){
  const f=a.familiar
  f.visible=!hidden&&a.root.visible
  if(!f.visible)return
- const target=V(pos.x+1.97,pos.y+.8+.32*si(t*(2+i*.1)+i),pos.z+.41)
+ const target=V(pos.x+1.97*Math.max(1,a.niuHeight||1),pos.y+.8+.32*si(t*(2+i*.1)+i),pos.z+.41)
  const d=f.position.distanceTo(target)
  f.position.lerp(target,d>9||!dt?1:Math.min(1,dt*(4+d)))
  f.rotation.y=.37*si(t+i);f.rotation.z=.11*si(t*3+i)

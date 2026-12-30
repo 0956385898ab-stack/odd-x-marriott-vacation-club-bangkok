@@ -1,3 +1,4 @@
+import {changeLook,beautyView} from './niu.mjs'
 import {beach,resetBali,baliAction,baliMove} from './bali.mjs'
 import {advanceF,movedF,touchF,insideF} from './forbidden.mjs'
 import {hkStart,hkInput} from './hk.mjs'
@@ -32,6 +33,7 @@ export async function world(self,input){
  const storage=self.ctx.storage
  let w=await storage.get('arena')||{rooms:{},moves:{},seen:{},invites:[],wins:{}},now=Date.now(),changed=false
  if(resetBali(w))changed=true
+ for(const [id,p] of Object.entries(w.bali.play))if(p.key==='reveal'&&now>=p.start+8000){baliAction(w,id,{key:'leave'},now);changed=true}
  prepareTW(w)
  w.magic??={pets:{},bags:{},gear:{},fx:{}}
  w.magic.spins??={};w.magic.portal??={}
@@ -97,7 +99,8 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  const pairOf=u=>w.pairs.find(p=>p.host===u||p.guest===u)
- if(action==='bali'){
+ if(action==='beauty'){changeLook(w,me,d)}else if(action==='bali'){
+ if(d.key==='niu'||d.key==='reveal')requireOK(!w.bali.play[me]||w.bali.play[me].key==='niu','Leave your beach activity first')
  if(!['equip','claim','leave'].includes(d.key))requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your activity before going to Bali')
  baliAction(w,me,d,now)
  if(w.moves[me]?.stamp===now)delete w.fz[me]
@@ -236,12 +239,12 @@ export async function world(self,input){
  for(const id of Object.keys(w.bali.play))if(find(w,id)||w.hk[id])delete w.bali.play[id];else if(id===me&&!fault&&['move','jump'].includes(action)||!beach(w.moves[id]?.x,w.moves[id]?.z))baliMove(w,id)
  if(changed||action==='pulse'||!input){
  await storage.put('arena',w)
- const timers=[...Object.values(w.fz).flatMap(f=>[f.due,f.until,f.fxEnd].filter(Boolean)),...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
+ const timers=[...Object.values(w.bali.play).filter(p=>p.key==="reveal").map(p=>p.start+8000),...Object.values(w.fz).flatMap(f=>[f.due,f.until,f.fxEnd].filter(Boolean)),...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
  for(let r of Object.values(w.rooms)){for(const p of r.seats)if(p.until)timers.push(p.until);if(r.end)timers.push(r.end);if(r.id==='mystery'&&r.start&&!r.awarded)timers.push(r.start+4800)}
  if(timers.length)await storage.setAlarm(Math.max(now+50,Math.min(...timers)))
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,bali:{style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<=168&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<=168&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

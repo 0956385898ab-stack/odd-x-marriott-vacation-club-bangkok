@@ -3,7 +3,7 @@ import {beach,shore,baliItems,baliSlot,baliSpots} from './service/bali.mjs'
 const sea=group(scene,0,0,0),fixed=group(sea,0,0,0),tide=[],floats=[],pins=[],restore=[],ward=new Map()
 const sand=0xffe5bc,teak=0x99603a,jade=0x176454,pink=0xff646e,fizz=0xffce50,ivory=0xfffbec
 let duskSun;let state={gear:{},bag:[],play:{}},started=false,time=0,sunset,beat=-1
-window.baliSync=v=>{if(v)state=v}
+window.baliSync=v=>{if(v){state=v;window.niuSync?.(v)}}
 const block=(...args)=>box(fixed,...args,0)
 const ring=(g,x,y,z,r,w,c)=>{const o=hoop(g,x,y,z,r,w,c);o.rotation.x=Math.PI/2;return o}
 function palm(x,z,h){
@@ -48,6 +48,7 @@ function mount(g,i){
  for(let s of [-1,1])orb(g,-.2,.32,s*1.71,.59,c).scale.set(1.6,.76,.75)
 }
 function build(){
+ window.niuBuilding(fixed)
  started=true
  block(-308,.026,6.7,67,.15,21.5,sand)
  for(let i=0;i<67;i++){
@@ -130,7 +131,7 @@ function build(){
  consolidate(fixed)
 }
 window.inBali=(x,z)=>beach(x,z)||Math.abs(x+306)<4&&z>=18&&z<=27;window.visitBali=()=>visitCountry(['Bali Beach Club',-306,1.5])
-const titles={ride:'Ride a duck',relax:'Relax on the beach',shop:'Shop the beach collection',drink:'Get a coconut',castle:'Build a sandcastle',party:'Join the beach party',wear:'Beachwear'}
+const titles={niu:"Enter Niu Niu",ride:'Ride a duck',relax:'Relax on the beach',shop:'Shop the beach collection',drink:'Get a coconut',castle:'Build a sandcastle',party:'Join the beach party',wear:'Beachwear'}
 const suitChoices=[5,22,6,7,8,9,23],rideChoices=[15,24,25,26,16,17,18]
 const active=()=>state.play[myUid()]
 let pending=false
@@ -169,6 +170,7 @@ function menu(mode){
  }
  update()
 }
+window.beachItems=()=>state.bag.map(i=>({name:baliItems[i],slot:baliSlot(i),worn:state.gear[myUid()]?.[baliSlot(i)]===i,toggle:()=>send('equip',i)}))
 window.baliBag=()=>menu('bag')
 const chairs=Array.from({length:6},(_,i)=>{
  const el=actionButton(world,'Relax',()=>send('relax',i))
@@ -186,6 +188,7 @@ for(const [k,label] of Object.entries(titles)){
  if(k==='relax')continue
  const el=actionButton(world,label.toUpperCase(),async()=>{
  if(!mineActor())return club.toast('Use your personal link to play')
+ if(k==='niu'){if(active()?.key==='niu'||await send(k))window.niuStudio(true);return}
  if(k==='ride')return menu(k)
  if(k==='wear'&&beach(mineActor().root.position.x,mineActor().root.position.z))return menu(k)
  if(k==='party'&&window.AudioContext){if(!audioCtx)sound=true;audioCtx??=new AudioContext();if(sound)audioCtx.resume()}
@@ -240,7 +243,7 @@ window.baliTick=dt=>{
  if(k==='wear'){z=9;x=-311}
  if(k==='ride'){x=-325.5;z=-8}
  const [u,v]=project(x,.4,z)
- el.hidden=!show||u<0||u>100||v<0||v>100||p?.key===k&&k!=='wear'
+ el.hidden=!show||u<0||u>100||v<0||v>100||p?.key===k&&k!=='wear'&&k!=='niu'
  if(!el.hidden){place(el,x,.4,z);el.style.left="clamp(60px,"+u+"%,calc(100% - 60px))"}
  }
  music.hidden=!show||p?.key!=='party';if(!music.hidden){music.textContent=sound?'Music On':'Music Off';place(music,-298,.3,10)}
@@ -248,7 +251,7 @@ window.baliTick=dt=>{
  if(p&&show){
  const a=mineActor(),pt=a?.root.position
  if(!pt)return
- leave.textContent=({ride:'GET OFF',relax:'STAND UP',shop:'LEAVE SHOP'})[p.key]||'LEAVE'
+ leave.textContent=({niu:'LEAVE HOSPITAL',reveal:'LEAVE RUNWAY',ride:'GET OFF',relax:'STAND UP',shop:'LEAVE SHOP'})[p.key]||'LEAVE'
  const [u,v]=project(pt.x,0,pt.z)
  leave.style.left=Math.min(86,Math.max(14,u))+'%';leave.style.top=Math.min(86,Math.max(10,v+10))+'%'
  }

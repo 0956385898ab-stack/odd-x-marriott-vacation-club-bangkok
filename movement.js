@@ -115,8 +115,8 @@ window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt)
  const [px,py]=project(x,y+3.2,z)
  bbqBubble.hidden=false;bbqBubble.style.left='clamp(86px,'+px+'%,calc(100% - 86px))';bbqBubble.style.top='max(88px,calc('+py+'% - 24px))'
  }
- place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.body.userData.rabbit?3.97:2.58)*a.body.scale.x+a.body.position.y),z)}
- if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{renderer.render(scene,camera)}finally{window.restorePose?.();window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
+ window.niuPose?.(a);place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.body.userData.rabbit?3.97:2.58)*(a.niuHeight||1)*a.body.scale.x+a.body.position.y),z)}
+ if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{renderer.render(scene,camera)}finally{window.undoNiu?.();window.restorePose?.();window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);

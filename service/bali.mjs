@@ -1,6 +1,6 @@
 export const baliItems=['Oversized Sunglasses','Heart-Shaped Sunglasses','Luxury Sunglasses','Rainbow Sunglasses','Funny Giant Sunglasses','Bikini Set','Tropical Swimwear','Floral Swim Shorts','Luxury Beachwear','Funny Swimwear','Straw Hat','Tropical Flower Crown','Beach Bag','Coconut Drink','Beach Slippers','Rubber Duck Float','Flamingo Float','Unicorn Float','Donut Float','Watermelon Float','Giant Pineapple Float','Mini Tropical Boat','Swimming Trunks','Beach Shorts','Pink Duck','Golden Duck','Rainbow Duck']
 export const baliSlot=i=>i<5?'eyes':i<10||i===22||i===23?'suit':i<=11?'hat':i===12?'bag':i===13?'drink':i===14?'feet':'float'
-export const baliSpots={ride:[-319.5,-12],relax:[-324,3],shop:[-333,12],drink:[-282,12],castle:[-291,0],party:[-293,12],wear:[-306,9]}
+export const baliSpots={niu:[-311,5],reveal:[-311,5],ride:[-319.5,-12],relax:[-324,3],shop:[-333,12],drink:[-282,12],castle:[-291,0],party:[-293,12],wear:[-306,9]}
 export const beach=(x,z)=>x>=-341&&x<=-275&&z>=-24&&z<=18
 export const shore=x=>-5+1.6*Math.sin((x+310)*.23)
 export function resetBali(w){

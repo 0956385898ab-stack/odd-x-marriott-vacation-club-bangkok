@@ -18,4 +18,8 @@ addEventListener('DOMContentLoaded',()=>{
   new MutationObserver(update).observe(src,{childList:true,attributes:true,attributeFilter:['hidden','title']})
   update()
  }
+ const pack=document.createElement('button')
+ pack.type='button';pack.id='quickPack';pack.textContent='Backpack'
+ pack.onclick=()=>window.club.backpack()
+ bar.append(pack)
 })

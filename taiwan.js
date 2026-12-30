@@ -28,6 +28,7 @@ function welcome(){
  for(const [title,,x,z] of Object.values(state.sites))actionButton(content,title,()=>{enter();focusTW(x,z-2,Math.max(26,aspect*20))}).className='chip'
 }
 gate.onclick=welcome
+window.islandItems=()=>(state?.bag||[]).map(i=>({name:prizes[i],slot:['pet','pet','head','back','suit','feet','head','head','effect','effect','back','pet'][i],worn:state.gear[myUid()]===i,toggle:()=>command('twWear','',{item:state.gear[myUid()]===i?-1:i})}))
 window.taiwanBag=p=>{
  if(!state)return
  const details=add(p,'details');add(details,'summary','Taiwan Collection · '+state.bag.length+' / 12')

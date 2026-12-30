@@ -12,7 +12,7 @@ function model(a,look){
  return b
 }
 window.paintAvatar=(p,a,look,size)=>{
- let room=studio(),b=model(a,look);room.add(b);b.rotation.y=-.43
+ let room=studio(),b=model(a,look);window.niuPortrait?.(b,a);room.add(b);b.rotation.y=-.43
  let cam=new T.OrthographicCamera(-1.82,1.82,1.72,-1.72,.1,50);cam.position.set(0,2.4,8);cam.lookAt(0,1.32,0)
  if(b.userData.rabbit){cam.zoom=.73;cam.position.y=3;cam.lookAt(0,1.94,0);cam.updateProjectionMatrix()}
  if(size>=150){
