@@ -2,6 +2,56 @@
 {
  const entry=get('parcelBtn'),day=86400000
  let elapsedOffset=0,currentTimer,lastShown=''
+ let welcomed='',worldReady='',away=0,holdUntil=0
+ const guestInvite=new URLSearchParams(location.hash.slice(1)).has('rsvp')
+
+ window.postArrival=(uid,data)=>{
+  if(!uid||uid!==me)return
+  worldReady=uid
+  const a=data.moves[uid]
+  if(a?.jump&&a.stamp===data.now&&away&&Date.now()-away>90000)welcomed=''
+  away=0
+  refresh()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()})
+ function welcome(){
+  const owner=me
+  welcomed=owner
+  const p=panel('What’s new in our world?', 'ODD.   /   CLUB POST   ·   01','parcelView clubPost')
+  const seal=add(p,'div','✉','postSeal')
+  seal.setAttribute('aria-hidden','true')
+  p.prepend(seal)
+  add(p,'p','Hi '+nameOf(owner)+'! Here are a few things to try today.','postHello')
+  const gift=inventory().find(it=>it.cloud)
+  if(gift){
+   const card=add(p,'div','','postGift')
+   card.style.setProperty('--sky',gift.color)
+   add(card,'span','☁')
+   const copy=add(card,'div')
+   add(copy,'strong',gift.name)
+   add(copy,'p','Yours to keep · Backpack → Accessories')
+   btn(card,isOn(gift)?'Keep riding':'Ride my cloud',async()=>{
+    if(owner!==me)return
+    if(!isOn(gift))await togglePin(gift)
+    if(owner===me){dialog.close();window.locatePerson(human(me))}
+   },'primary')
+  }
+  const list=add(p,'div','','postList')
+  for(const [title,copy] of [
+   ['A new look on Shopping Street','Try 12 new styles at the Hair Studio, from waist-length hair to twin braids. Pair white tails with black frames, tuxedo trousers and flip-flops.'],
+   ['Mystery Delivery 2.0','Open Delivery every 24 hours for a free item. Look for Common, Rare, Epic and Legendary finds.'],
+   ['All aboard the Dragon Express','Board at any of the 13 stations. Choose Leave Express to get off near the closest stop.'],
+   ['A different starting point','Your next visit may start in a different district. Tap Find Me to see where you landed.']
+  ]){
+   const line=add(list,'div')
+   add(line,'strong',title);add(line,'p',copy)
+  }
+  const actions=add(p,'div','','postActions')
+  btn(actions,'Try new hairstyles',()=>{if(owner===me)storeView(6)},'primary')
+  btn(actions,'Visit Shopping District',()=>{if(owner!==me)return;dialog.close();const go=get('go');go.value='Shopping District';go.onchange()})
+  btn(actions,'Back to the world',()=>dialog.close())
+  dialog.addEventListener('close',()=>{holdUntil=Date.now()+6000},{once:true})
+ }
  function current(){return all('delivery').find(r=>r.id===me)}
  function left(){return Math.max(0,(current()?.stamp||0)+day-(Date.now()+elapsedOffset))}
  function remaining(){
@@ -10,12 +60,17 @@
  }
  function refresh(){
   entry.hidden=!member()
-  if(!member()){lastShown='';return}
+  if(!member()){lastShown=worldReady=welcomed='';return}
   const ready=left()===0
   const label=ready?'✉ Mystery Delivery · 1':'✉ Delivery';if(entry.textContent!==label)entry.textContent=label
   entry.classList.toggle('parcelNew',ready)
   entry.title=ready?'Open your letter':'Next delivery in '+remaining()
   const key=me+'-'+(current()?.stamp||0)
+  if(worldReady!==me||Date.now()<holdUntil)return
+  if(welcomed!==me&&!guestInvite){
+   if(!dialog.open&&!document.hidden&&!human(me)?.liveRoom&&human(me))welcome()
+   return
+  }
   if(ready&&!document.fullscreenElement&&key!==lastShown&&!dialog.open&&!human(me)?.liveRoom&&!document.hidden){
    lastShown=key
    showLetter()

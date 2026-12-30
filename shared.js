@@ -75,6 +75,7 @@ async function command(action,id='',extra={},to=''){
  if(action==='leave'&&id==='skyrail')extra.stop=window.nearestRailStop?.();let data=await club.rpc('arena',{id,to,data:{action,...extra}})
  if(user!==myUid())return
  hydrate(data)
+ if(action==='pulse')window.postArrival?.(user,data)
  if(action==='invite')club.toast('Invitation sent')
  if(action==='join'||action==='accept'||action==='play')clearPick()
  if(['start','accept','join','play','move'].includes(action)&&paused)$('pause').click()

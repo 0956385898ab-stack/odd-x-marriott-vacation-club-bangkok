@@ -1,7 +1,7 @@
 // Clothing is attached to the moving body, hands and feet. Previews use detached clones.
 window.cast=people
 const club=window.club
-function clearDress(body){body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
+function clearDress(body){body.getObjectByName("skyCloud")?.removeFromParent();body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
  let old=[];body.traverse(o=>{if(o.name==='garment')old.push(o)})
  for(let o of old)o.removeFromParent()
 }
@@ -77,6 +77,17 @@ function dress(body,look,birthday){
  }
  }
  continue
+ }
+ if(it.cloud){
+  const cloud=group(body,0,-.11,0);cloud.name='skyCloud'
+  const tint=parseInt(it.color.slice(1),16),light=new T.Color(tint).lerp(new T.Color(0xffffff),.43).getHex()
+  roundJP(cloud,0,-.06,0,1.08,.24,.68,tint)
+  for(let j=0;j<9;j++){
+   const ang=j*Math.PI*2/9,r=.27+.08*Math.sin(ang*3)
+   roundJP(cloud,.81*Math.cos(ang),-.01,.48*Math.sin(ang),r+.08,r*.74,r,j%3?tint:light)
+  }
+  for(let j=0;j<3;j++)roundJP(cloud,.14*(j%2),-.12,-.87-j*.29,.19-j*.045,.12-j*.025,.19-j*.045,light)
+  continue
  }
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a

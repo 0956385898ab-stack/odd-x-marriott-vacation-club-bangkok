@@ -61,6 +61,16 @@ window.dressTick=a=>{
  if(a.profile.giantBadge)a.hit.classList.toggle('giantHit',!!giant)
  const riding=a.action!=='idle'&&!!a.seat,scale=giant?4.15:riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
  window.magicTick?.(a);if(a.play)a.body.position.y=(a.body.userData.lift||0)*scale*(a.play.size??1)*(a.magicScale||1);a.body.scale.setScalar(scale*(a.play?.size??1)*(a.magicScale||1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*a.body.scale.x);a.fx?.forEach(f=>f(elapsed))
+ if(a.cloud){
+  a.cloud.visible=!a.liveRoom&&!a.seat&&!a.play&&!a.jpSuit&&!a.twHide&&a.action==='idle'&&!a.leaving
+  if(a.cloud.visible){
+   const bob=Math.sin(elapsed*2.4+a.i)
+   a.cloud.position.y=-.11-(a.body.userData.lift||0)
+   a.body.position.y+=a.body.scale.x*(.59+.105*bob)
+   a.cloud.rotation.z=.04*bob
+   for(const leg of a.legs)leg.rotation.x=0
+  }
+ }
  if(a.envelope){a.envelope.hidden=a.hit.hidden;place(a.envelope,a.root.position.x+1.4,a.root.position.y+scale*2.74,a.root.position.z)}
  if(a.bubble){a.bubble.hidden=a.hit.hidden||!(a.tag.classList.contains('active')||a===chosen);place(a.bubble,a.root.position.x,a.root.position.y+scale*2.75+.94,a.root.position.z)}
 }
@@ -74,7 +84,7 @@ window.updateCast=()=>{
  for(let a of people){
  let id=club.uid(a),look=club.wardrobe(id),birthday=club.born(id),key=JSON.stringify([look,birthday])
  changeFace(a,club.one('expression',id)?.mood||'')
- if(a.lookKey!==key){a.fx=dress(a.body,look,birthday);a.lookKey=key}
+ if(a.lookKey!==key){a.fx=dress(a.body,look,birthday);a.cloud=a.body.getObjectByName("skyCloud");a.lookKey=key}
  if(id===club.current()&&club.unread()){a.envelope??=add(world,'button','','letter');a.envelope.textContent='✉ '+club.unread();a.envelope.onclick=()=>document.getElementById('mail').click()}else{a.envelope?.remove();a.envelope=null}
  let status=club.one('profile',id)?.status
  if(status){a.bubble??=add(world,'span','','bubble');a.bubble.textContent=status}

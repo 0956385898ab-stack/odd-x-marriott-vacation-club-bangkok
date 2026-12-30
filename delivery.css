@@ -38,3 +38,21 @@
 #stage #view #mapShortcuts button{min-width:0;flex:1;padding:4px 2px;font:700 11px/1.1 Arial;white-space:normal;overflow-wrap:anywhere}
 #stage #view #mapShortcuts button:nth-child(3){flex:1.22}
 }
+
+#modal.clubPost{width:min(94vw,528px);max-width:94vw;max-height:91dvh;overflow:auto;border-radius:12px}
+#modal.clubPost #panel{padding:20px clamp(16px,4vw,32px)}
+.clubPost .postSeal{font:42px/1 Georgia;color:#872e40;margin:0 auto 8px;transform:rotate(-8deg)}
+#modal.clubPost h2{margin:9px 0;font-size:clamp(26px,5vw,34px)}
+#modal.clubPost p{font:14px/1.4 system-ui;margin:4px 0 8px}
+.clubPost .postList{text-align:left;color:#432e29}
+.clubPost .postList>div{border-top:1px solid #d6c5b1;padding-top:9px}
+.clubPost .postList strong{color:#812b3d;font:600 17px Georgia}
+.clubPost .postGift{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;margin:14px 0;background:#202947;color:white;text-align:left;border-radius:10px}
+.clubPost .postGift span{font:44px/1 Georgia;color:var(--sky);text-shadow:0 0 15px var(--sky)}
+.clubPost .postGift div{flex:1;min-width:134px}
+#modal.clubPost .postGift p{color:#fff6e1;font-size:12px;margin:3px 0}
+.clubPost .postGift strong{color:var(--sky);font-size:18px}
+#modal.clubPost .postGift button{flex:auto;background:#fff3da;color:#372642;border:0;font-weight:bold}
+.clubPost .postActions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.clubPost .postActions button{flex:auto}
+

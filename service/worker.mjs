@@ -45,6 +45,9 @@ export default {async fetch(req,env,ctx){
  let data=await res.json();return reply(data,data.error?403:200)
  }
  if(op==='state'){
+ if(me&&!admin&&await valid(me)&&!await sql("SELECT 1 FROM records WHERE kind='claim' AND recipient=? AND id LIKE '%_cloud-%'",me).first()){
+  await sql("INSERT OR IGNORE INTO records(kind,id,author,recipient,body,stamp) SELECT 'claim',?||'_'||item,'club',?,json_object('item',item),? FROM (SELECT 'cloud-'||(count(*)%10) item FROM records WHERE kind='claim' AND id LIKE '%_cloud-%') WHERE NOT EXISTS(SELECT 1 FROM records WHERE kind='claim' AND recipient=? AND id LIKE '%_cloud-%')",me,me,Date.now(),me).run()
+ }
  let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery','declined') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
  if(me){
  const {results:guests}=await sql("SELECT id,recipient,stamp,body FROM records WHERE kind='guest' AND ?=1",1).all()
@@ -101,7 +104,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -146,6 +149,7 @@ if(op==='expression'){
  await env.DB.batch(changes)
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
+ if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")
  if(it.dusk)check(await get("claim",me+"_"+id))
  if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
  let key=me+'_'+id
