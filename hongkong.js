@@ -4,6 +4,14 @@ const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
 const sites=[['Crazy Taxi','DRIVE',193.5],['Dim Sum Master','SERVE',211.5],['Rooftop Jump','JUMP',232.5]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
+const hkStop=quickCountries.find(([name])=>name==='Little Hong Kong')
+for(const [parent,label] of [[stage.querySelector('.districts'),'🇭🇰 Hong Kong 香港'],[quick,'🇭🇰 香港']]){
+ const link=actionButton(parent,label,()=>visitCountry(hkStop))
+ link.className='hkShortcut'
+ link.setAttribute('aria-label','Hong Kong 香港')
+ if(parent===quick)quick.prepend(link)
+ else parent.querySelector('[data-zone="0"]').after(link)
+}
 const paths=[]
 for(let x=163.5;x<=168;x+=1.5)for(let z=-3;z<=3;z+=1.5){
  if(grid.has(key(x,z)))continue

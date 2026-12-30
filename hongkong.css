@@ -14,3 +14,7 @@
 #world button.hkPin strong{font:bold 14px/19px Arial;letter-spacing:.4px}
 #world button.hkPin:hover{background:#53234d}
 #world button.hkPin[hidden]{display:none}
+#stage :is(.districts,.worldQuick) button.hkShortcut{background:#ffda82;color:#301920;border-radius:6px;font-weight:700;white-space:nowrap;padding-inline:10px;cursor:pointer;touch-action:manipulation}
+.mobileWorld #stage .worldQuick button.hkShortcut{padding-inline:5px;font-size:12px;flex-shrink:0}
+.mobileWorld #stage .worldQuick{overflow-x:auto;justify-content:flex-start}
+.mobileWorld #stage .worldQuick button{flex:1 0 auto}
