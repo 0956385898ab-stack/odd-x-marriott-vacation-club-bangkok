@@ -1,3 +1,4 @@
+import {hkStart,hkInput} from './hk.mjs'
 import {wCaps,magic} from './witch.mjs'
 import {taiwanAccess,sites,tcaps,prepareTW,validateTW,beginTW,doTW,finishTW,publicSky,twView} from './taiwan.mjs'
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
@@ -77,6 +78,8 @@ export async function world(self,input){
  }
  w.invites=w.invites.filter(i=>i.until>now)
  let {me,action,id,to,d}=input||{}
+ w.hk??={}
+ for(const [who,h] of Object.entries(w.hk))if(now>=h.end||find(w,who)){delete w.hk[who];changed=true}
  w.pairs??=[]
  const before=w.pairs.length
  w.pairs=w.pairs.filter(p=>w.seen[p.host]&&p.until>now&&!find(w,p.host)&&!find(w,p.guest))
@@ -89,7 +92,16 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  const pairOf=u=>w.pairs.find(p=>p.host===u||p.guest===u)
- if(action==='berry'){
+ if(action==='hkStart'){
+ requireOK(!r&&!pairOf(me)&&!w.hk[me],'Leave your current activity first')
+ const h=hkStart(d.mode,now)
+ w.hk[me]=h
+ w.moves[me]={x:h.site[0],z:h.site[1],jump:true,stamp:now}
+ }else if(action==='hkInput'||action==='hkEnd'){
+ const h=w.hk[me];requireOK(h&&h.round===d.round,'Round finished')
+ if(action==='hkEnd')delete w.hk[me]
+ else hkInput(h,d.key,now)
+ }else if(action==='berry'){
  requireOK(!r,'Leave the ride before picking a strawberry')
  w.berries??={}
  const prev=w.berries[me]
@@ -98,7 +110,7 @@ export async function world(self,input){
  w.berries[me]={type,end:now+120000}
  }else if(action==='carry'){
   requireOK(typeof to==='string'&&to&&to!==me&&to!=='admin'&&!r&&!find(w,to),'Finish the current game first')
-  requireOK(!pairOf(me)&&!pairOf(to),'Already on a piggyback ride')
+  requireOK(!w.hk[me]&&!w.hk[to]&&!pairOf(me)&&!pairOf(to),'Already on a piggyback ride')
   requireOK(!(w.noCarry?.[to]>now),'Taking a short break')
   w.pairs.push({host:me,guest:to,until:now+600000})
  }else if(action==='drop'){
@@ -189,17 +201,18 @@ export async function world(self,input){
  }
  }catch(e){fault=e.message}
  if(!fault&&['move','jump','play','join','accept'].includes(action)){
+  delete w.hk[me]
   if(w.pairs.some(p=>p.guest===me))(w.noCarry??={})[me]=now+60000
   w.pairs=w.pairs.filter(p=>p.guest!==me&&(p.host!==me||['move','jump'].includes(action)))
  }
  if(changed||action==='pulse'||!input){
  await storage.put('arena',w)
- const timers=[...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
+ const timers=[...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
  for(let r of Object.values(w.rooms)){for(const p of r.seats)if(p.until)timers.push(p.until);if(r.end)timers.push(r.end);if(r.id==='mystery'&&r.start&&!r.awarded)timers.push(r.start+4800)}
  if(timers.length)await storage.setAlarm(Math.max(now+50,Math.min(...timers)))
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

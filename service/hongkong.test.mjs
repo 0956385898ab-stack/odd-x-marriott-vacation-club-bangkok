@@ -10,3 +10,36 @@ test('HK accepts own bridge, city and harbour moves only within bounds',async()=
  for(const [x,z] of [[174,10],[220,42],[300,0]])assert.ok((await run('p1',x,z)).error)
  assert.ok((await run('',211.5,3)).error)
 })
+import {hkBeat,hkStart,hkInput} from './hk.mjs'
+test('Street rounds: spectator view, own controls, simultaneous play, stale input, timeout',async()=>{
+ let state
+ const self={env:{TAIWAN_RELEASE:'members'},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(state),put:(_,v)=>state=structuredClone(v),setAlarm(){}}}}
+ const run=(me,action,d={})=>world(self,{me,action,to:'',id:'',d})
+ for(let mode=0;mode<5;mode++){
+ const h=(await run('p1','hkStart',{mode})).hk.p1
+ assert.equal(h.mode,mode)
+ assert.ok((await run('p1','hkStart',{mode})).error)
+ assert.equal((await run('p2','snapshot')).hk.p1.round,h.round)
+ assert.ok((await run('p2','hkEnd',{round:h.round})).error)
+ assert.equal((await run('p1','hkInput',{key:'left',round:h.round})).hk.p1.lane,-1)
+ assert.equal((await run('p1','hkEnd',{round:h.round})).hk.p1,undefined)
+ assert.ok((await run('p1','hkInput',{key:'act',round:h.round})).error)
+ }
+ await run('p1','hkStart',{mode:3});await run('p2','hkStart',{mode:4})
+ state.hk.p1.end=Date.now()-1
+ const view=await run('p3','snapshot')
+ assert.equal(view.hk.p1,undefined);assert.equal(view.hk.p2.mode,4)
+ assert.ok((await run('','hkStart',{mode:1})).error)
+})
+test('Twelve tower moves trigger the parachute, other games score once per beat',()=>{
+ for(let m=0;m<5;m++){
+ const h=hkStart(m,0)
+ for(let k=0;k<12;k++){
+ const t=1100+400*k,{side}=hkBeat(h,t)
+ h.lane=m===0?side:side===0?1:0
+ hkInput(h,'act',t)
+ if(m!==2){hkInput(h,'act',t);assert.equal(h.score,1);break}
+ }
+ if(m===2){assert.equal(h.steps,12);assert.equal(h.end,h.finish+5200)}
+ }
+})

@@ -18,3 +18,9 @@
 .mobileWorld #stage .worldQuick button.hkShortcut{padding-inline:5px;font-size:12px;flex-shrink:0}
 .mobileWorld #stage .worldQuick{overflow-x:auto;justify-content:flex-start}
 .mobileWorld #stage .worldQuick button{flex:1 0 auto}
+#view .hkHud:not([hidden]){display:grid;position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:#14182ef5;color:#ffe6bc;border:1px solid #68cec5;border-radius:13px;z-index:80;padding:8px;min-width:min(340px,94%);max-width:96%;text-align:center;font:600 13px/1.4 Arial;touch-action:manipulation}
+#view .hkHud div+div{display:flex;gap:5px;margin-top:5px}
+#view .hkHud button{min-height:44px;flex:1;background:#276260;color:white;border-radius:7px;padding:5px;font-weight:bold;white-space:nowrap}
+#view .hkHud button:last-child{background:#973748}
+#view.hkActive :is(.berryPick,.hkPin,.xpMini,.xpStick){display:none!important}
+@media(max-height:520px){#view .hkHud:not([hidden]){bottom:5px;left:auto;right:5px;transform:none;min-width:260px}}
