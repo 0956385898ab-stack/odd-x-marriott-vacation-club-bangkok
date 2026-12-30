@@ -129,7 +129,7 @@ function moonHero(body){
  orb(bow,0,1.06,.328,.06,.06,.024,0xfb3862)
  const hair=group(body,0,0,0);hair.name='moonPony'
  orb(hair,0,1.762,-.063,.535,.546,.479,sun)
- orb(body,0,1.636,.04,.461,.457,.407,skin)
+ orb(body,0,1.636,.04,.461,.457,.407,skin).name='customFace'
  for(let k of [-1,1]){
   orb(hair,k*.426,2.167,-.067,.205,.205,.21,sun)
   orb(hair,k*.45,2.183,.087,.147,.147,.073,sea)

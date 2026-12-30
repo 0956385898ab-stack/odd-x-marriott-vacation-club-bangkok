@@ -5,7 +5,7 @@ function footwear(body,rig,index,color,fx){
  const bright=[0xf63464,0xff9423,0xffe65a,0x54db91,0x34bafe,0x9f68f6]
  for(let side of [-1,1]){
  const leg=body.children[side===1?2:0];leg.children[1].visible=false
- const g=rig(leg);g.position.x=side*.055
+ const g=rig(leg);g.userData.footwear=true;g.position.x=side*.055
  const sole=-.6-lift,w=i===8?.382:i===11?.5:i===15?.53:.44,d=i===15?.95:i===20?.73:.84
  function piece(x,y,z,W,H,D,c,r=.03){return box(g,x,y,z,W,H,D,c,r)}
  function glow(m,c){let mat=m.material.clone();mat.emissive.setHex(c);mat.emissiveIntensity=.9;m.material=mat;fx.push(t=>mat.emissiveIntensity=.8+.4*Math.cos(4*t));return m}

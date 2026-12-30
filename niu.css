@@ -50,3 +50,21 @@ dialog.niu[open]{width:100vw;height:100dvh;border-radius:0}
 @keyframes sparkNiu{from{transform:scale(.1);opacity:.2}to{transform:scale(1.3) rotate(90deg);opacity:1}}
 .niu .mirror{background:radial-gradient(ellipse at 50% 94%,#b86277 0 21%,#edc795 22%,transparent 23%),radial-gradient(ellipse at 50% 70%,#fbc6cd 0 34%,#e1b173 35%,transparent 36%),radial-gradient(ellipse at 50% 38%,#fff,#fff1ee 50%,#edb7b7 75%)}
 @media(max-width:440px){.niu header{font-size:11px}.niu header label{font-size:10px}}
+
+.niuCaption{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#632440e6;color:white;padding:6px 10px;font-size:11px;white-space:nowrap;border-radius:20px;pointer-events:none}
+.niuPair{display:flex;align-items:center;justify-content:center;gap:6px}
+.niuPair div{flex:1;min-width:0;background:#ffe9e4;border-radius:12px;padding:5px}
+.niuPair canvas{display:block;width:100%;max-height:190px;object-fit:contain}
+.niu .mirror canvas{cursor:grab}
+.niu .mirror canvas:active{cursor:grabbing}
+.niu .doctor{pointer-events:none}
+.niu .mirror{background:radial-gradient(ellipse at 50% 96%,#b86277 0 16%,#edc795 17%,transparent 18%),radial-gradient(ellipse at 50% 69%,#fbc6cd 0 31%,#e1b173 32%,transparent 33%),repeating-linear-gradient(122deg,#fff6f1,#fff0eb 22%,#f8d8d0 24%,#fff6f1 25%)}
+@media(max-width:760px){.niuGrid:has(.niuPair){grid-template-rows:55% 0 45%}.niuGrid:has(.niuPair) section:first-child{visibility:hidden}.niuPair canvas{max-height:115px}.niu .niuNav{scrollbar-width:thin}}
+
+.niu header em{font:11px Georgia;letter-spacing:.16em}
+.niu .mirror:before,.niu .mirror:after{pointer-events:none}
+.niu.doing .mirror canvas{pointer-events:none}
+.niu.doing .mirror{box-shadow:0 0 26px #f8839d}
+.niu.doing .niuCaption{visibility:hidden}
+@media(max-width:860px){.niu header em{display:none}}
+@media(max-height:520px) and (orientation:landscape){.niuGrid:has(.niuPair){grid-template-rows:1fr 1fr}.niuGrid:has(.niuPair) section:last-child{grid-area:1/2/3/3}}
