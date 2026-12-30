@@ -172,13 +172,14 @@ get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):loc
 let channel,liveConnected=false,queued,prevDay=localDay()
 function connect(){
  if(!access||!me||channel&&channel.readyState<2)return
- channel=new WebSocket(endpoint.replace(/^http/,'ws'))
+ channel=new WebSocket(endpoint.replace(/^http/,'ws')+'/motion')
  channel.onopen=()=>channel.send(access)
- channel.onmessage=e=>{liveConnected=true;if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
+ channel.onmessage=e=>{liveConnected=true;if(e.data.startsWith('pose:')){window.readPose?.(JSON.parse(e.data.slice(5)));return}if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
  channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
 }
 window.startClub=async()=>{await sync();connect();watchAttendance();await manageGuest()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 
+window.sendPose=values=>{if(liveConnected&&channel?.readyState===1&&channel.bufferedAmount<4096)channel.send('pose:'+JSON.stringify(values))}
 window.socketReady=()=>liveConnected

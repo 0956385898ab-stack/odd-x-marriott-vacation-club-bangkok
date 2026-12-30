@@ -85,6 +85,7 @@ export async function world(self,input){
  for(const [who,h] of Object.entries(w.hk))if(now>=h.end||find(w,who)){delete w.hk[who];changed=true}
  w.pairs??=[]
  if(advanceF(w,now))changed=true
+ const oldPairs=w.pairs.slice()
  const before=w.pairs.length
  w.pairs=w.pairs.filter(p=>w.seen[p.host]&&p.until>now&&!find(w,p.host)&&!find(w,p.guest))
  if(w.pairs.length!==before)changed=true
@@ -124,6 +125,9 @@ export async function world(self,input){
   requireOK(typeof to==='string'&&to&&to!==me&&to!=='admin'&&!r&&!find(w,to),'Finish the current game first')
   requireOK(!w.hk[me]&&!w.hk[to]&&!pairOf(me)&&!pairOf(to),'Already on a piggyback ride')
   requireOK(!(w.noCarry?.[to]>now),'Taking a short break')
+  requireOK(!w.fz[me]?.act&&!w.fz[to]?.act&&!w.fz[me]?.jail&&!w.fz[to]?.jail&&!w.bali.play[me]&&!w.bali.play[to],'Leave the current activity first')
+  const hostFrame=self.frames?.get(me)
+  if(!w.moves[me]&&hostFrame&&now-hostFrame.time<4500)w.moves[me]={x:hostFrame.v[1],z:hostFrame.v[3],jump:true,stamp:now}
   w.pairs.push({host:me,guest:to,until:now+600000})
  }else if(action==='drop'){
   const pair=pairOf(me);requireOK(pair)
@@ -217,6 +221,16 @@ export async function world(self,input){
   if(['move','jump'].includes(action))movedF(w,me,now);else delete w.fz[me]
   if(w.pairs.some(p=>p.guest===me))(w.noCarry??={})[me]=now+60000
   w.pairs=w.pairs.filter(p=>p.guest!==me&&(p.host!==me||['move','jump'].includes(action)))
+ }
+ // Store a shared landing point even if a peer refreshes immediately after dismounting.
+ for(const pair of oldPairs){
+  if(w.pairs.includes(pair)||find(w,pair.guest)||w.moves[pair.guest]?.stamp===now)continue
+  const frame=self.frames?.get(pair.host),move=w.moves[pair.host]
+  const pos=frame&&now-frame.time<4500&&frame.v[0]===(move?.stamp||0)?{x:frame.v[1],z:frame.v[3]}:move
+  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.z)){
+   w.moves[pair.guest]={x:pos.x+(pos.x>265?-1.5:1.5),z:pos.z,stamp:now,jump:true}
+   movedF(w,pair.guest,now)
+  }
  }
  for(const id of Object.keys(w.bali.style||{}))if(!beach(w.moves[id]?.x,w.moves[id]?.z))delete w.bali.style[id]
  for(const id of Object.keys(w.bali.play))if(find(w,id)||w.hk[id])delete w.bali.play[id];else if(id===me&&!fault&&['move','jump'].includes(action)||!beach(w.moves[id]?.x,w.moves[id]?.z))baliMove(w,id)

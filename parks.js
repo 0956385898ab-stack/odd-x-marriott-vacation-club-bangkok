@@ -8,6 +8,8 @@ function sign(label,x,z,y=.3,fn){
  let node=add(world,fn?'button':'span',label,fn?'gate':'zone');if(fn)node.onclick=fn;
  signs.push({node,x,z,y,zone:districtOf(x)})
 }
+// Labels only. Do not add destinations to the autonomous movement planner.
+for(const [name,x,z] of [['Marketing',-14,-7.5],['Accounting',-3,-7.5],['Finance',-3,2.2],['Human Resources',-10,8.5]])sign(name,x,z,.15)
 function beam(g,a,b,w,color){
  let v=b.clone().sub(a),m=box(g,...a.clone().lerp(b,.5).toArray(),w,v.length(),w,color,0);
  m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())

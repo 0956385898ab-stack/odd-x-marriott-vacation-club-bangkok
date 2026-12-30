@@ -87,6 +87,7 @@ const bag=()=>club.backpack()
 let pairs=[],rest=[],ownPair
 const drop=actionButton(view,'',()=>command('drop'));drop.className='xpDrop';drop.hidden=true
 for(let ev of ['pointerdown','pointerup','click','dblclick'])drop.addEventListener(ev,e=>e.stopPropagation())
+window.carryHost=a=>{const id=club.uid(a),p=pairs.find(l=>l.guest===id);return p?actorFor(p.host)||a:a}
 window.syncCarry=data=>{
  const old=pairs
  pairs=data.pairs||[]
@@ -94,11 +95,13 @@ window.syncCarry=data=>{
  for(const link of old){
   if(pairs.some(l=>l.guest===link.guest)||data.rooms.some(r=>r.seats.some(s=>s.uid===link.guest)))continue
   const host=actorFor(link.host),guest=actorFor(link.guest)
-  if(!host||!guest||guest.liveRoom||data.moves[link.guest]?.stamp>guest.walkStamp)continue
+  if(!host||!guest||guest.liveRoom||data.moves[link.guest]?.stamp!==guest.walkStamp)continue
   const {x,z}=host.root.position
   if(Number.isFinite(x)&&Number.isFinite(z))landAt(guest,{x,z})
  }
+ const prev=ownPair
  ownPair=pairs.find(p=>p.host===myUid()||p.guest===myUid())
+ if(ownPair?.guest===myUid()&&ownPair?.host!==prev?.host)requestAnimationFrame(()=>{if(ownPair?.guest===myUid())findMeNow()})
  drop.hidden=!ownPair
  if(ownPair)drop.textContent=ownPair.host===myUid()?'Put down · 放下':'Get down · 下來'
 }
@@ -116,6 +119,7 @@ window.paintCarry=()=>{
  for(let {host,guest} of pairs){
   let a=actorFor(host),b=actorFor(guest)
   if(!a||!b||a.liveRoom||b.liveRoom)continue
+  if(guest===myUid()&&tracking===b)tracking=a
   const p=a.root.position,h=a.body.scale.x*1.49
   rest.push([b,b.root.position.clone(),b.body.rotation.z,b.legs.map(l=>l.rotation.x)])
   b.root.position.set(p.x+.52,p.y+h,p.z-.69);b.body.rotation.z=-.17

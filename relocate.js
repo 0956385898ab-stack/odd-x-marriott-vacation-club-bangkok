@@ -168,7 +168,7 @@ $('follow').onclick=e=>{
 };
 function trackCamera(dt){
  if(!tracking)return;
- let p=tracking.root.position,f=Math.min(1,dt*6);
+ let p=window.remotePosition?.(tracking)||tracking.root.position,f=Math.min(1,dt*6);
  cx+=(p.x-cx)*f;cy+=(-.6*p.z+.8*p.y-cy)*f;
  zoom+=(Math.max(zoom,1)-zoom)*f;move(false)
 }

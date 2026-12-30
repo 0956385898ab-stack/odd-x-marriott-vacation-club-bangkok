@@ -183,7 +183,7 @@ export class Updates {
  async fetch(req){
   if(req.headers.get('Upgrade')==='websocket'){
    const [client,server]=Object.values(new WebSocketPair())
-   this.ctx.acceptWebSocket(server,new URL(req.url).pathname==='/attendance'?['attendance']:[])
+   const path=new URL(req.url).pathname;this.ctx.acceptWebSocket(server,path==='/attendance'?['attendance']:path==='/motion'?['motion']:[])
    return new Response(null,{status:101,webSocket:client})
   }
   if(new URL(req.url).pathname==='/arena'){
@@ -194,15 +194,34 @@ export class Updates {
   if(attendance)for(const socket of this.ctx.getWebSockets('attendance'))try{socket.send('attendance')}catch{}
   for(let socket of this.ctx.getWebSockets()){
    const user=socket.deserializeAttachment()
-   if(user&&(!audience.length||audience.includes(user)))try{socket.send(event||'refresh');if(revoke)socket.close(4001,'Access changed')}catch{}
+   if(user&&(!audience.length||audience.includes(user)))try{socket.send(event||'refresh');if(revoke){this.frames?.delete(user);socket.serializeAttachment(null);socket.close(4001,'Access changed')}}catch{}
   }
   return new Response('ok')
  }
  async webSocketMessage(socket,msg){
+  const uid=socket.deserializeAttachment()
+  if(uid&&uid!=='admin'&&typeof msg==='string'&&msg.startsWith('pose:')&&msg.length<450){
+   let v
+   try{v=JSON.parse(msg.slice(5))}catch{return}
+   if(!Array.isArray(v)||v.length!==22||!v.every(Number.isFinite))return
+   const [stamp,x,y,z]=v,now=Date.now()
+   if(x< -345||x>270||z< -45||z>190||y< -20||y>100||v.slice(4).some(n=>Math.abs(n)>1000))return
+   this.frames??=new Map()
+   const prev=this.frames.get(uid)
+   if(prev&&(now-prev.time<95||stamp<prev.v[0]&&now-prev.time<4000))return
+   const packet='pose:'+JSON.stringify([uid,now,v])
+   this.frames.set(uid,{time:now,v,packet})
+   for(const peer of this.ctx.getWebSockets('motion')){
+    if(peer===socket||!peer.deserializeAttachment())continue
+    try{peer.send(packet)}catch{}
+   }
+   return
+  }
   if(socket.deserializeAttachment()||typeof msg!=='string'||msg.length>100){socket.close(1008);return}
   const user=await this.env.DB.prepare('SELECT uid FROM access WHERE hash=?').bind(await digest(msg)).first()
   if(!user){socket.close(1008);return}
   socket.serializeAttachment(user.uid);socket.send('ready')
+  if(this.ctx.getTags(socket).includes('motion'))for(const frame of this.frames?.values()||[])if(Date.now()-frame.time<4500)socket.send(frame.packet)
  }
  webSocketClose(socket,code){try{socket.close(code)}catch{}}
 }
