@@ -14,3 +14,15 @@
 
 .envelope{cursor:pointer}
 #modal.parcelView p{line-height:1.5;text-wrap:balance}
+#view #mapShortcuts{position:absolute;left:10px;bottom:14px;z-index:66;display:flex;gap:6px;max-width:calc(100% - 20px)}
+#stage #view #mapShortcuts button{position:static;min-height:44px;border-radius:24px;border:2px solid ivory;padding:8px 14px;font:700 14px/1.15 Arial;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 12px #19161344}
+#view #mapShortcuts button[hidden]{display:none}
+#view #mapShortcuts button:nth-child(2){background:#382b23;color:white}
+#view #mapShortcuts button:last-child{background:#812b3d;color:white}
+#view #mapShortcuts button:hover{filter:brightness(1.18)}
+@media(max-width:760px){
+#view #mapShortcuts{left:6px;bottom:10px;gap:4px;max-width:calc(100% - 12px)}
+#stage #view #mapShortcuts button{font-size:12px;padding:6px 8px;min-width:65px}
+#view #mapShortcuts #findMeNow:before{display:none}
+#stage #view #quitRide{bottom:72px}
+}
