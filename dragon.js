@@ -71,6 +71,29 @@ window.nearestRailStop=()=>{
 window.boardDragon=()=>mineActor()?.liveRoom==='skyrail'?command('leave','skyrail'):directRide('skyrail')
 const btn=actionButton(world,'Ride Dragon Express',window.boardDragon)
 btn.className='baliPin';btn.id='dragonExpress'
+// Elevated roadside stops keep the pedestrian grid and attraction entrances clear.
+const platforms=stops.map(([x,z],i)=>{
+ const g=group(scene,x-6,0,z+2.5)
+ box(g,0,.14,0,4.7,.27,2.1,green)
+ for(let d of [-1,1]){
+  box(g,d*1.83,1.66,0,.22,3.25,.25,red)
+  box(g,d*1.83,.4,0,.46,.4,.51,gold)
+  orb(g,d*1.47,2.58,.48,.28,red)
+  box(g,d*1.47,2.3,.48,.1,.21,.1,gold)
+  box(g,d*2.14,3.4,0,.82,.19,2.2,gold).rotation.z=d*.32
+ }
+ box(g,0,3.22,0,4.45,.23,2.35,gold)
+ box(g,0,3.45,0,4,.28,1.87,green)
+ box(g,0,3.68,0,3.5,.23,1.15,green)
+ box(g,0,3.85,0,3.08,.14,.5,gold)
+ box(g,0,.68,-.46,2.65,.22,.72,red)
+ box(g,0,1,-.79,2.65,.7,.14,red)
+ const pin=actionButton(world,'🐉 Board Express',window.boardDragon)
+ pin.className='baliPin railStation';pin.hidden=true;pin.dataset.stop=i
+ pin.style.cssText='background:#154c45;border:2px solid #f2c46e;min-height:44px;max-width:128px;border-radius:22px'
+ pin.title='Dragon Express · Board now'
+ return {g,pin}
+})
 window.dragonFrame=()=>{
  const t=nowLive()/1000
  for(let [i,g] of train.entries()){
@@ -81,6 +104,12 @@ window.dragonFrame=()=>{
  if(st){Object.assign(st,{x:g.position.x,z:g.position.z,height:g.position.y+.58,angle:g.rotation.y})}
  }
  const riding=mineActor()?.liveRoom==='skyrail',p=train[0].position
+ for(const {g,pin} of platforms){
+  const {x,z}=g.position,[u,v]=project(x,4.8,z)
+  g.visible=u>-15&&u<115&&v>-25&&v<115
+  pin.hidden=riding||u<6||u>94||v<6||v>92
+  if(!pin.hidden)place(pin,x,4.8,z)
+ }
  if(btn.dataset.riding!==String(riding)){
  btn.dataset.riding=String(riding);btn.textContent=riding?'Leave Express':'Ride Dragon Express'
  }

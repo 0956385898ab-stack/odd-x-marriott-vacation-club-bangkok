@@ -27,9 +27,11 @@
  function showLetter(){
   if(!member())return
   if(left()>0)return reveal(current())
-  const id=me,p=panel('You’ve got mail!','ODD.  /  MYSTERY DELIVERY','parcelView')
+  const id=me,p=panel('You’ve got mail!','ODD.  /  MYSTERY DELIVERY 2.0','parcelView')
   const letter=add(p,'div','✉','envelope')
   add(p,'p','A surprise for '+nameOf(id)+'. Open your letter to discover a new look.')
+  add(p,'small','Common 50% · Rare 30% · Epic 15% · Legendary 5%')
+  add(p,'p','New items first. Odds rebalance as each tier fills up.')
   const open=btn(p,'Open letter',async()=>{
    if(!member()||id!==me)return
    letter.classList.add('opening')
@@ -45,6 +47,8 @@
   const data=r?.data||r,i=product(data?.item)
   if(!i?.delivery)return
   const id=me,p=panel(i.name,'MYSTERY DELIVERY   /   '+i.slot.toUpperCase(),'parcelView')
+  const badge=add(p,'strong',({Common:'◆',Rare:'◆◆',Epic:'◆◆◆',Legendary:'♛'})[i.rarity]+' '+i.rarity.toUpperCase())
+  badge.style.cssText='display:inline-block;padding:6px 13px;border-radius:18px;color:white;letter-spacing:.12em;background:'+({Common:'#52675c',Rare:'#226695',Epic:'#8340aa',Legendary:'#9a5805'})[i.rarity]
   const art=add(p,'div','','parcelArt')
   avatar(art,id,{...wardrobe(id),[i.slot]:i},224)
   const total=inventory().filter(it=>it.delivery).length
@@ -55,7 +59,7 @@
    await save('wear',{id:i.id,data:{remove}})
    dialog.close();toast((remove?'Stored · ':'Wearing · ')+i.name)
   },'primary')
-  btn(p,'Backpack',()=>backpack('Delivery'))
+  btn(p,'Backpack',()=>backpack())
   btn(p,'Close',()=>dialog.close())
   const timer=add(p,'small','','parcelTime')
   clearInterval(currentTimer)

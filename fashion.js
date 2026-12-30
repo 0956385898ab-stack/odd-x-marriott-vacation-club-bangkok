@@ -7,6 +7,7 @@ function clearDress(body){body.userData.lift=0;body.userData.shoe=-1;for(let j o
 }
 function dress(body,look,birthday){
  clearDress(body)
+ for(const part of body.children)if(part.name==='baseHair')part.visible=!Object.values(look).some(i=>i?.slot==='hair'&&i?.shop===6&&Number(i.id.split('-')[1])>=110)
  if(body.getObjectByName('moonSkirt')){
  const shops=Object.values(look).filter(Boolean).map(o=>Number((o.base||o.id).slice(1).split('-')[0]))
  body.getObjectByName('moonBow').visible=!shops.includes(0)&&!shops.includes(7)
@@ -79,6 +80,7 @@ function dress(body,look,birthday){
  }
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a
+ if(shop===6&&i>=110&&i<=121){salonHair(layer,i-110,c,fx);continue}
  if(shop<8&&i>=100&&i<110){cuteWear(body,layer,rig,limbs,shop,i-100,c,fx);continue}
  if(shop===0||shop===7){
  part(0,.91,0,.75,.7,.53,c)
@@ -149,3 +151,44 @@ function dress(body,look,birthday){
 }
 const chromeColor=0xbac5ce
 
+
+function salonHair(layer,i,c,fx){
+ const g=group(layer,0,0,0),gold=0xffd367,shine=new T.Color(c).lerp(new T.Color(0xffdfc4),.24).getHex()
+ const bead=(p,x,y,z,r,h,d,color=c)=>roundJP(p,x,y,z,r,h,d,color)
+ const palette=[0xff5a85,0xffaa39,0xffdc61,0x36cbad,0x57aafe,0xb474ff]
+ box(g,0,1.99,-.035,1.13,.49,1.03,c,.19)
+ box(g,0,1.63,-.37,1.06,.85,.34,c,.14)
+ for(let s of [-1,1]){
+  box(g,s*.245,1.885,.39,.57,.21,.18,c,.09).rotation.z=s*(i===7?0:.24)
+  box(g,s*.49,1.63,.03,.18,.61,.7,c,.08)
+  if(i===10||i===2){
+   bead(g,s*.54,2.21,-.08,.29,.3,.29)
+   bead(g,s*.59,2.19,.19,.115,.1,.08,gold)
+  }
+ }
+ if(i===11){
+  for(let n=0;n<18;n++)bead(g,.65*Math.cos(n*2.4),2.12-n*.086,-.27+.24*Math.sin(n*2.4),.32,.32,.33,n%4?c:shine)
+  return
+ }
+ const count=i===5||i===8?1:i===2||i===3?2:7
+ for(let k=0;k<count;k++){
+  const s=count===1?1:k/(count-1)*2-1,braid=i===3||i===8
+  const strand=group(g,i===5?0:s*(count===7?.54:.61),i===5?2.32:i===2?2.17:1.85,count===7?-.49+.49*Math.pow(s,4):i===5?-.4:-.04)
+  const col=i===4?palette[k%6]:k%3===1?shine:c
+  const h=i===9&&k%2===0?.93:i===5?1.99:i===7&&Math.abs(s)>.85?.75:1.6-.17*Math.abs(s)
+  const w=count===7?.15:i===5?.29:.21
+  if(i===5)bead(g,0,2.24,-.36,.33,.21,.24,gold)
+  for(let j=0;j<=8;j++){
+   const f=j/8,phase=f*9+k*.5
+   const x=i===5?.44*Math.sin(f*2.4):braid?s*.16*f+.07*(j%2?1:-1):i===2?s*.36*Math.sin(f*2.2):i===6?.125*Math.cos(phase*1.6):i===1?.105*Math.sin(phase):s*f*.15
+   const z=i===5?-.39*Math.sin(f*2.5):braid?.49*f:i===6?.11*Math.sin(phase*1.6):.09*f*Math.abs(s)
+   const r=w*(1-.28*f)
+   if(i===0||i===7||i===4||i===10||i===9){
+    if(!j)box(strand,s*.055,-h*.46,0,w*1.9,h,.27,col,.1).rotation.z=s*.08
+    break
+   }
+   bead(strand,x,-h*f,z,r,.19,r,j===7&&braid?gold:col)
+  }
+  fx.push(t=>strand.rotation.z=.045*Math.sin(t*2+k*.28))
+ }
+}

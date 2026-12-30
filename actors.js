@@ -15,9 +15,10 @@ function person(name,i){
  let arm=group(body,s*.41,1.12,0);arms.push(arm);box(arm,0,-.18,0,.22,.46,.32,color,.09);box(arm,0,-.46,.04,.23,.24,.27,skin,.1);
  }
  box(body,0,.88,0,.69,.68,.46,color,.1);box(body,0,1.04,.245,.15,.18,.05,hero?0xffd454:cream);
- box(body,0,1.57,0,.91,.78,.77,skin,.18);box(body,0,1.93,-.03,1,.35,.87,hc,.16);
+ box(body,0,1.57,0,.91,.78,.77,skin,.18);const hairStart=body.children.length;box(body,0,1.93,-.03,1,.35,.87,hc,.16);
  if(!hero&&(profile?(profile.hair?profile.hair!=="short":profile.gender==="F")&&people.length%2===0:styleIndex%4===2))box(body,0,2.18,-.14,.45,.39,.45,hc,.18);if(!hero&&(profile?(profile.hair?profile.hair!=="short":profile.gender==="F")&&people.length%2===1:styleIndex%4===3))for(let side of [-1,1])box(body,side*.43,1.53,0,.2,.84,.66,hc,.1);box(body,-.27,1.81,.34,.44,.2,.18,hc,.09).rotation.z=.24;
  if((profile?(profile.hair?profile.hair!=="short":profile.gender==="F"):styleIndex%3===1)||hero)box(body,0,1.51,-.33,1,.88,.32,hc,.15);
+ for(const node of body.children.slice(hairStart))node.name="baseHair"
  const face=group(body,0,0,0);face.name='expression'
  if(hero)for(let s of [-1,1])box(body,s*.51,1.81,-.13,.33,.72,.41,0xffcd25,.16).rotation.z=s*.34
  if(hero){box(body,0,.61,0,.9,.23,.65,0x772499);box(body,.5,1.93,-.23,.35,.7,.36,hc);box(body,0,1.8,.42,.14,.14,.05,0xffbc35).rotation.z=.785}

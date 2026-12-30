@@ -9,7 +9,12 @@ export async function openDelivery(db,me,now=Date.now()){
  const have=new Set(results.map(r=>JSON.parse(r.body).item))
  const fresh=prizes.filter(p=>!have.has(p.id))
  const pool=fresh.length?fresh:prizes
- const item=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length].id
+ const tiers=Object.entries({Common:50,Rare:30,Epic:15,Legendary:5}).filter(([tier])=>pool.some(p=>p.rarity===tier))
+ const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296
+ let roll=random()*tiers.reduce((n,[,weight])=>n+weight,0)
+ const [tier]=tiers.find(([,w])=>(roll-=w)<0)
+ const choices=pool.filter(p=>p.rarity===tier)
+ const item=choices[Math.floor(random()*choices.length)].id
  const body=JSON.stringify({item,repeat:!fresh.length,nonce:crypto.randomUUID()})
  const [result,,read]=await db.batch([
   sql("INSERT INTO records(kind,id,author,recipient,body,stamp) VALUES('delivery',?,?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET body=excluded.body,stamp=excluded.stamp WHERE records.stamp<=?",me,me,me,body,now,now-interval),
