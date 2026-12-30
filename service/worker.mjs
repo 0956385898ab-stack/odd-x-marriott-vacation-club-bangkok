@@ -118,8 +118,21 @@ if(op==='expression'){
  check(!admin&&Number.isInteger(d.index)&&d.index>=0&&d.index<5&&typeof id==='string'&&id.length<100)
  check(!id||/^magic:[0-4]:[0-9]{1,2}$/.test(id)||await get('claim',me+'_'+id))
  await put('shortcut',me+'_'+d.index,{item:id},me)
+ }else if(op==='duskSet'){
+ const parts=catalog.filter(i=>i.dusk)
+ check(parts.length===6)
+ for(const i of parts)check(await get('claim',me+'_'+i.id))
+ const changes=[]
+ for(const i of parts){
+ const key=me+'_'+i.slot
+ if(d.remove){changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",key,me,i.id))}
+ else changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",key,me,me,JSON.stringify({slot:i.slot,item:i.id}),Date.now()))
+ }
+ if(!d.remove)for(const slot of ['suit','head','hair'])changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",me+'_'+slot,me))
+ await env.DB.batch(changes)
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
+ if(it.dusk)check(await get("claim",me+"_"+id))
  if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
  let key=me+'_'+id
  check(!it.elite||await get('grant',key)||await get('claim',key),'Award eligibility needed')

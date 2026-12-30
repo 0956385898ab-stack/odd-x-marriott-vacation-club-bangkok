@@ -726,5 +726,11 @@
   "elite": true,
   "slot": "suit",
   "color": "#944778"
- }
+ },
+{"id":"dusk-mask","slot":"mask","name":"Dusk · Bat Visor","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-top","slot":"top","name":"Dusk · Obsidian Armour","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-belt","slot":"belt","name":"Dusk · Gold Utility Belt","shop":99,"dusk":true,"color":"#e8bb52"},
+{"id":"dusk-bottom","slot":"bottom","name":"Dusk · Tactical Trousers","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-shoes","slot":"shoes","name":"Dusk · Flight Boots","shop":99,"dusk":true,"color":"#34354c"},
+{"id":"dusk-back","slot":"back","name":"Dusk · Midnight Cape","shop":99,"dusk":true,"color":"#34354c"}
 ]
