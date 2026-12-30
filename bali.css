@@ -5,3 +5,10 @@
 .baliItem button,.beachMenu button{min-height:44px;flex-shrink:0}
 .beachMenu h2{color:#155449}
 @media(pointer:coarse){#world button.baliPin{min-height:44px}}
+#world button.baliPin.baliChair{display:flex;align-items:end;justify-content:center;padding:0;background:transparent;border:none;font:700 10px Arial;color:white;text-shadow:0 1px 3px black,0 0 4px black;max-width:none}
+#world button.baliChair[hidden],#view #twBlessing[hidden]{display:none!important}
+#world button.baliChair:hover{background:#fff3;outline:2px solid white}
+#view #twBlessing{position:absolute;top:14%;left:50%;transform:translateX(-50%);z-index:75;background:#702222;color:#ffedbd;border:2px solid #f7bb55;padding:14px;width:min(90%,390px);font:600 17px/1.5 Georgia;border-radius:12px}
+#world .twSite.jpActive{margin-left:0;max-width:96%}
+#world .twSite button{min-height:44px;touch-action:manipulation}
+#world .twSite .twTools button:last-child{background:#ffdf84;color:#402515;font-weight:bold}

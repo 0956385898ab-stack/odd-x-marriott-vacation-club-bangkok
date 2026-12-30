@@ -11,6 +11,12 @@ test('Bali companions, shared seats, temporary looks, private bags and cross-map
  await act('a','style',9);assert.equal(w.bali.style.a,9)
  await act('a','relax');await act('b','relax');assert.notEqual(w.moves.a.x,w.moves.b.x)
  await act('a','leave');assert.equal(w.bali.play.b.key,'relax')
+ for(let i=0;i<6;i++){
+ if(i===w.bali.play.b.seat){assert.ok((await act('a','relax',i)).error);continue}
+ await act('a','relax',i);assert.equal(w.moves.a.x,-328.5+3*i);assert.ok(w.moves.a.jump)
+ await act('a','leave');assert.equal(w.moves.a.z,6)
+ }
+ assert.ok((await act('a','relax',6)).error)
  await act('a','ride',15);await jump('a',-322,-14);assert.equal(w.bali.play.a.key,'ride')
  await jump('a',-322,0);assert.ok(!w.bali.play.a)
  for(let i=0;i<baliItems.length;i++){

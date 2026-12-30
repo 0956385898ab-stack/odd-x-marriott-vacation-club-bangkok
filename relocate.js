@@ -104,6 +104,7 @@ function choose(a){if(a!==mineActor())return;stopCamera();clearTimeout(timer);ch
 }
 view.addEventListener('pointerdown',e=>{grab=fingers.size===1?people.find(a=>a===mineActor()&&(a.hit===e.target||a.tag===e.target)):null;if(fingers.size>1)marker.hidden=true});
 view.addEventListener('pointerup',e=>{marker.hidden=true;if(grab&&dragged){
+ if(window.dropLounger?.(e)){grab=null;return}
  if(hitsRex(e)){grab=null;directRide('dino');return}
  let target=boatTarget(e)
  if(target!=null){grab=null;directRide('boat',target);return}

@@ -170,7 +170,20 @@ function menu(mode){
  update()
 }
 window.baliBag=()=>menu('bag')
+const chairs=Array.from({length:6},(_,i)=>{
+ const el=actionButton(world,'Relax',()=>send('relax',i))
+ el.className='baliPin baliChair';el.hidden=true;el.dataset.chair=i
+ el.setAttribute('aria-label','Relax on lounger '+(i+1))
+ return el
+})
+window.dropLounger=e=>chairs.some((el,i)=>{
+ if(el.hidden)return false
+ const r=el.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return false
+ send('relax',i);return true
+})
 for(const [k,label] of Object.entries(titles)){
+ if(k==='relax')continue
  const el=actionButton(world,label.toUpperCase(),async()=>{
  if(!mineActor())return club.toast('Use your personal link to play')
  if(k==='ride')return menu(k)
@@ -211,6 +224,16 @@ window.baliTick=dt=>{
  sea.visible=show
  if(dt)time+=dt
  const p=active()
+ chairs.forEach((el,i)=>{
+ const x=-328.5+i*3,[u,v]=project(x,.82,3),scale=world.clientWidth*zoom/68
+ el.hidden=!show||u<0||u>100||v<0||v>100||p?.key==='relax'&&p.seat===i
+ if(el.hidden)return
+ place(el,x,.82,3)
+ el.style.width=2.9*scale+'px';el.style.height=Math.max(44,3.5*scale)+'px'
+ const taken=Object.values(state.play).some(q=>q.key==='relax'&&q.seat===i)
+ const txt=taken?'Taken':scale<13?'☀':'Relax'
+ if(el.textContent!==txt)el.textContent=txt
+ })
  for(const [el,k] of pins){
  let [x,z]=baliSpots[k]
  if(k==='relax')z=6
@@ -316,7 +339,7 @@ window.baliPose=a=>{
  if(water){r.rip.position.y=.24;r.rip.scale.setScalar((ride!=null?2.5:1.1)+.22*Math.sin(h));r.rip.rotation.y=h}
  if(ride!=null){body.position.y=.4+.18*Math.sin(h);body.rotation.z=.064*Math.sin(h)}
  else if(water){body.position.y=-.41+.13*Math.sin(h);body.rotation.x=.52;body.rotation.z=.09*Math.sin(h)}
- else if(p?.key==='relax'&&!a.manual&&!a.next){body.rotation.x=-1.29;body.position.y=1.11;body.position.z=1.25}
+ else if(p?.key==='relax'&&!a.manual&&!a.next){body.rotation.set(-1.29,0,0);body.position.y=1.11;body.position.z=1.25}
  else if(p?.key==='party'){body.position.y+=.43*Math.abs(Math.sin(h*1.8));body.rotation.z=.32*Math.sin(h*1.8);r.limbs.forEach((l,j)=>{if(j%2)l.rotation.x=-2.48+.42*Math.cos(h)})}
  restore.push(()=>{body.position.copy(old);body.quaternion.copy(q);for(const o of hidden)o.visible=true})
 }

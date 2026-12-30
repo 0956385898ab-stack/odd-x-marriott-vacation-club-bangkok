@@ -7,6 +7,9 @@ const root=group(scene,0,0,0),anim=[],draw={},rows={},mint=0x59b9a9,red=0xd62e39
 const tones=[red,amber,mint,pink],prizes=['Bubble Tea Pet','Formosan Black Bear Pet','Pineapple Cake Hat','Giant Fried Chicken Backpack','Taiwanese Floral Outfit','Blue & White Slippers','Retro Scooter Helmet','Mini Taipei 101 Hat','Sky Lantern Halo','Night Market Neon Aura','Golden Dragon Wings','Mini Forest Train Pet']
 const wishes=['Write my own wish','May we all be happy and healthy.','Good luck to our team!','More adventures together.','May our dreams take flight.']
 const prayers=['Good things are coming your way.','May your day be filled with happiness.','New opportunities are waiting for you.','Wishing you peace, friendship, and good fortune.']
+const blessing=actionButton(view,'',()=>blessing.hidden=true)
+blessing.hidden=true;blessing.id='twBlessing'
+let blessingTimer
 let state,ready=false,built=false,lastNews=0,busy=false,clock=0,music=true,overviewTW=false
 const B=(g,...a)=>box(g,...a),O=(g,x,y,z,w,h,d,c)=>roundJP(g,x,y,z,w,h,d,c)
 const label=(g,x,y,z,w,h,str,bg='#87263a')=>neon(g,x,y,z,w,h,[str],bg,'#fff2cb')
@@ -59,8 +62,17 @@ async function start(id,item,message=0){
    const select=add(content,'select');wishes.forEach((v,i)=>select.add(new Option(v,i)))
    const field=add(content,'textarea');field.maxLength=120;field.placeholder='Write your wish…  寫下你的願望';field.rows=3
    select.onchange=()=>{field.value=wishes[select.selectedIndex]&&select.selectedIndex?wishes[select.selectedIndex]:''}
-   add(content,'p','Anyone, including visitors, can read your wish for 24 hours. Choose a colour to publish. 選色即公開 24 小時，請勿填寫私人資料。')
-   ;['Vermilion','Golden','Jade','Rose'].forEach((n,i)=>actionButton(content,n,()=>{if(!field.value.trim()){field.focus();return}dialog.close();start(id,i,field.value.trim())}).className='chip')
+   add(content,'p','Anyone, including visitors, can read your wish for 24 hours. 公開 24 小時，請勿填寫私人資料。')
+   const color=add(content,'select');color.setAttribute('aria-label','Lantern colour')
+   ;['Vermilion','Golden','Jade','Rose'].forEach((n,i)=>color.add(new Option(n,i)))
+   field.style.cssText='display:block;width:100%;box-sizing:border-box;font-size:16px;min-height:100px'
+   const note=add(content,'p')
+   actionButton(content,'RELEASE LANTERN',async()=>{
+    if(!field.value.trim()){note.textContent='Write your wish first.';field.focus();return}
+    if(await start(id,color.selectedIndex,field.value.trim())){if(field.isConnected)dialog.close()}
+    else note.textContent='Not released. Check your connection or current activity and try again.'
+   }).className='chip'
+   field.focus()
    return
   }
  }
@@ -69,7 +81,7 @@ async function start(id,item,message=0){
   if(a.liveRoom&&(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom)))return
   if(id==='lion'&&music)enableBeat()
   if(!await command('play',id,{item:item||0,message,publish:id==='wish'}))return
-  overviewTW=false;stopCamera();tracking=a;following=true;zoom=68/Math.max(26,aspect*21);trackCamera(1);move()
+  overviewTW=false;stopCamera();tracking=a;following=true;zoom=68/Math.max(26,aspect*21);trackCamera(1);move();return true
  }finally{busy=false}
 }
 function act(id,item){
@@ -89,7 +101,7 @@ function buildControls(){
   const button=(t,fn)=>actionButton(tools,t,fn)
   if(id==='sky101'||id==='ali'){
    button('ENJOY THE VIEW',()=>{overviewTW=!overviewTW;if(overviewTW)focusTW(118,148,Math.max(106,aspect*40));else{stopCamera();tracking=mineActor();zoom=68/Math.max(26,aspect*22);trackCamera(1);move()}})
-   if(id==='sky101')button('SKY ADVENTURE',()=>{tracking=mineActor();overviewTW=false;zoom=68/Math.max(29,aspect*23);act(id,1)})
+   if(id==='sky101')button('PARACHUTE',()=>{stopCamera();following=true;tracking=mineActor();overviewTW=false;zoom=68/Math.max(29,aspect*23);act(id,1)})
   }
 
   if(id==='lion'){let b=button('♫ On',()=>{music=!music;if(music)enableBeat();b.textContent=music?'♫ On':'Muted'})}
@@ -102,7 +114,13 @@ window.twSync=data=>{
  if(!ready){ready=true;buildControls();entry.textContent='🇹🇼 ENTER LITTLE TAIWAN'}
  const n=state.news
  if(n&&n.at!==lastNews&&data.now-n.at<5000){
-  lastNews=n.at;club.toast(n.id==='temple'?prayers[n.pick]:'Alishan • '+prizes[n.pick]+' · Backpack')
+  lastNews=n.at
+  if(n.id==='temple'){
+   blessing.textContent='✦  Wishing you good luck!  ·  '+prayers[n.pick]+'   ×'
+   blessing.hidden=false;clearTimeout(blessingTimer);blessingTimer=setTimeout(()=>blessing.hidden=true,12000)
+   return
+  }
+  club.toast('Alishan • '+prizes[n.pick]+' · Backpack')
  }
 }
 const trains=[],fish=[],scooters=[],floats=[],dragon=[],skylights=[],bursts=[]
@@ -418,14 +436,14 @@ window.twTick=dt=>{
   if(row.hidden)continue
   row.classList.toggle('jpActive',on)
   go.hidden=on;tools.hidden=exit.hidden=!on
-  row.style.left=on?'50%':'clamp(80px,'+u+'%,calc(100% - 80px))'
-  row.style.top=on?'auto':'clamp(8px,'+vv+'%,calc(100% - 82px))'
+  row.style.left=on?'50%':'clamp(111px,'+u+'%,calc(100% - 111px))'
+  row.style.top=on?'auto':'clamp(8px,'+vv+'%,calc(100% - 146px))'
   if(!on&&small&&k==='ali')row.style.top='clamp(10px,'+vv+'%,calc(100% - 132px))'
-  row.style.bottom=on?(small?'60px':'14px'):'auto'
+  row.style.bottom=on?'74px':'auto'
   let info=s.players.length+'/'+s.cap
   if(on){
    let t=(now-mine.at)/1000
-   if(k==='sky101'){tools.hidden=t<3||!!mine.glide;info=mine.glide?'Gliding':t<3?'Ascending':'Observation deck'}
+   if(k==='sky101'){tools.hidden=t<3.1||!!mine.glide;info=mine.glide?'Gliding':t<3?'Ascending':'Observation deck'}
    else if(k==='wish')info='Wish released • 24h'
    else if(k==='ali')info=route>.74?'Sunrise':route>.48?'Tea terraces':'Forest line'
    else if(k==='lion')info=r.seats.length===1?'Lion dance':'Dragon dance'

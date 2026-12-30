@@ -30,17 +30,17 @@ export function baliAction(w,id,d,now){
  }
  if(k==='leave'){
  const p=play[id]
- if(p&&p.key!=='drink'){const [x,z]=baliSpots[p.key];w.moves[id]={jump:true,x,z:p.key==='ride'?0:z+1.5,stamp:now}}
+ if(p&&p.key!=='drink'){const [x,z]=baliSpots[p.key];w.moves[id]={jump:true,x:p.key==='relax'?-328.5+3*p.seat:x,z:p.key==='relax'?6:p.key==='ride'?0:z+1.5,stamp:now}}
  delete play[id];return
  }
  check(Object.hasOwn(baliSpots,k))
  let [x,z]=baliSpots[k],seat=0
- const occupied=new Set(Object.values(play).filter(p=>p.key===k).map(p=>p.seat))
+ const occupied=new Set(Object.entries(play).filter(([u,p])=>u!==id&&p.key===k).map(([,p])=>p.seat))
  while(occupied.has(seat))seat++
- if(k==='relax'){check(seat<6,'All loungers are taken');x=-328.5+3*seat}
+ if(k==='relax'){if(i!=null){check(Number.isInteger(i)&&i>=0&&i<6);check(!occupied.has(i),'This lounger is taken. Choose another.');seat=i}check(seat<6,'All loungers are taken');x=-328.5+3*seat}
  if(k==='party'||k==='ride'){check(seat<(k==='party'?10:20),'Please wait for a free spot');x+=((seat+2)%5-2)*(k==='party'?2:3);z+=(k==='ride'?-1:1)*Math.floor(seat/5)*2}
  if(k==='ride')check([15,16,17,18,19,20,21,24,25,26].includes(i))
- const m=w.moves[id],walk=k==='relax'&&m&&beach(m.x,m.z)
+ const m=w.moves[id],walk=i==null&&k==='relax'&&m&&beach(m.x,m.z)
  play[id]={key:k,seat,item:k==='ride'?i:null,start:now,variant:Math.floor(Math.random()*5)}
  w.moves[id]={x,z,stamp:now,jump:!walk}
 }
