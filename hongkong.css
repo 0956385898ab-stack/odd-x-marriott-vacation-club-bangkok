@@ -1,0 +1,12 @@
+#world button.hkPin{position:absolute;transform:translate(-50%,-50%);background:#161632;color:#fff3df;border:1px solid #73fff3;border-radius:9px;min-height:48px;min-width:96px;padding:5px 8px;z-index:24;box-shadow:0 3px 9px #15113477;touch-action:manipulation;font:600 14px Arial}
+.hkPin small,.hkPin strong{display:block}.hkPin strong{color:#ffcd67}
+#modal.hkGame{width:min(540px,96vw);max-height:94dvh;background:#15152e;color:#fff2d4;padding:0;border:1px solid #705071}
+.hkGame #close{display:none}.hkGame #panel{padding:0;display:block}.hkPlay{padding:12px;font:14px Arial;color:#fff2db}
+.hkHead,.hkTools{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.hkHead strong{font:bold 22px Georgia}.hkStats{color:#6beedd;white-space:pre;font-weight:bold}
+.hkStatus{margin:8px 0;min-height:32px}
+.hkPlay>canvas{display:block;width:100%;max-height:48dvh;object-fit:contain;margin:0 auto 10px}
+.hkPlay button{background:#932e50;color:white;min-height:44px;min-width:44px;border:1px solid #ff9e99;border-radius:7px;font:bold 14px Arial;touch-action:none;user-select:none;-webkit-touch-callout:none;padding:6px;cursor:pointer}
+.hkTools button{flex:1}.hkTools button:active{background:#08575f}.hkTools.hkMenu{display:grid;grid-template-columns:repeat(4,1fr)}
+.hkMenu button canvas{display:block;margin:auto;max-width:100%}
+@media(max-height:500px){.hkPlay{display:grid;grid-template-columns:55% 1fr;gap:6px}.hkHead,.hkStats{grid-column:1/-1}.hkStatus{grid-column:1/-1;margin:0;min-height:16px}.hkMenu button canvas{width:30px}.hkTools.hkMenu{grid-template-columns:repeat(2,1fr)}.hkMenu button{display:flex;align-items:center;font-size:11px;padding:1px}.hkPlay>canvas{max-height:54dvh}}

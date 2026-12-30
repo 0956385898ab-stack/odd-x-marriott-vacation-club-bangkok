@@ -7,6 +7,7 @@ const districts=[
  ['Little Japan',0,118.5,'🌸','Ramen · shrine · bullet train'],
  ['Little Taiwan',91.5,103.5,'🏮','Night market · Alishan'],
  ['The Witching World',-97.5,118.5,'🔮','Dragons · potions · pets'],
+ ['Little Hong Kong',211.5,3,'🌃','香港 · Taxi · Dim sum · Rooftops'],
  ['Our Office',0,0,'☕','Lounge · studio · coffee'],
  ['Fun Park',-67,0,'🎡','Pirate ship · pool · cars'],
  ['Zoo',59,0,'🦒','Animals · garden paths'],
@@ -15,7 +16,7 @@ const districts=[
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
 function places(){
- const list=[...districts]
+ const list=[...districts,['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Dim Sum Master',211.5,3,'🥟','Hong Kong'],['Rooftop Jump',232.5,3,'🌃','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])
  for(let [title,,x,z] of [...Object.values(jpSites),...Object.values(witchCfg.sites),...Object.values(window.exploreTW?.()||{})])list.push([title,x,z+2,'✦',x< -58?'Magic':x>58?'Taiwan':'Japan'])
  for(let [i,n] of window.shopNames.entries())list.push([n,()=>club.storeView(i),0,'◇','Shopping District'])

@@ -111,7 +111,7 @@ export async function world(self,input){
   requireOK(twOK&&(d.item===-1||w.tw.bag[me]?.includes(d.item)))
   if(d.item===-1)delete w.tw.gear[me];else w.tw.gear[me]=d.item
  }else if(action==='move'||action==='jump'){
- requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&d.x<=170&&d.z>=-26&&(d.z<=78||d.x<=-69&&d.x>=-339&&d.z<=144||d.x<=-55&&d.x>=-69&&Math.abs(d.z-118.5)<=3||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
+ requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&(d.x<=170||d.x<=267&&d.z<=31.5&&(d.x>=180||Math.abs(d.z)<=2))&&d.z>=-26&&(d.z<=78||d.x<=-69&&d.x>=-339&&d.z<=144||d.x<=-55&&d.x>=-69&&Math.abs(d.z-118.5)<=3||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
  if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
