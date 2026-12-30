@@ -21,7 +21,8 @@ test('Street rounds: spectator view, own controls, simultaneous play, stale inpu
  assert.ok((await run('p1','hkStart',{mode})).error)
  assert.equal((await run('p2','snapshot')).hk.p1.round,h.round)
  assert.ok((await run('p2','hkEnd',{round:h.round})).error)
- assert.equal((await run('p1','hkInput',{key:'left',round:h.round})).hk.p1.lane,-1)
+ if(mode===3){assert.equal(h.end-h.start,55000);assert.ok((await run('p1','hkInput',{key:'act',round:h.round})).error)}
+ else assert.equal((await run('p1','hkInput',{key:'left',round:h.round})).hk.p1.lane,-1)
  assert.equal((await run('p1','hkEnd',{round:h.round})).hk.p1,undefined)
  assert.ok((await run('p1','hkInput',{key:'act',round:h.round})).error)
  }
@@ -33,6 +34,7 @@ test('Street rounds: spectator view, own controls, simultaneous play, stale inpu
 })
 test('Twelve tower moves trigger the parachute, other games score once per beat',()=>{
  for(let m=0;m<5;m++){
+ if(m===3)continue
  const h=hkStart(m,0)
  for(let k=0;k<12;k++){
  const t=1100+400*k,{side}=hkBeat(h,t)

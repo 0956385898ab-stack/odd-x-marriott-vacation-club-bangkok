@@ -24,3 +24,6 @@
 #view .hkHud button:last-child{background:#973748}
 #view.hkActive :is(.berryPick,.hkPin,.xpMini,.xpStick){display:none!important}
 @media(max-height:520px){#view .hkHud:not([hidden]){bottom:5px;left:auto;right:5px;transform:none;min-width:260px}}
+#view .hkHud.cruise:not([hidden]){display:flex;align-items:center;justify-content:space-between;min-width:0;width:max-content;gap:14px;padding:5px 6px 5px 14px}
+#view .hkHud.cruise div+div{margin:0}
+#view .hkHud.cruise button{background:#166164;padding-inline:12px}

@@ -16,7 +16,7 @@ const districts=[
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['The Playground',-241.5,25.5,'🎢','Water park · zero gravity']]
 function places(){
- const list=[...districts,['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Shark Run',228,27,'🦈','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
+ const list=[...districts,['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])
  for(let [title,,x,z] of [...Object.values(jpSites),...Object.values(witchCfg.sites),...Object.values(window.exploreTW?.()||{})])list.push([title,x,z+2,'✦',x< -58?'Magic':x>58?'Taiwan':'Japan'])
  for(let [i,n] of window.shopNames.entries())list.push([n,()=>club.storeView(i),0,'◇','Shopping District'])

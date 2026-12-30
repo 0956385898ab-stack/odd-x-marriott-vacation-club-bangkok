@@ -2,7 +2,7 @@ import {hkBeat} from './service/hk.mjs'
 {
 const air=group(scene,0,0,0),peopleHK=[];const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
 const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
-const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['Police Chase','CHOOSE',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Shark Run','SPEEDBOAT',228,27],['Typhoon 10','HOLD ON',252,4.5]]
+const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['Police Chase','CHOOSE',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','HOLD ON',252,4.5]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
 const hkStop=quickCountries.find(([name])=>name==='Little Hong Kong')
@@ -12,6 +12,42 @@ for(const [parent,label] of [[stage.querySelector('.districts'),'🇭🇰 Hong K
  link.setAttribute('aria-label','Hong Kong 香港')
  if(parent===quick)quick.prepend(link)
  else parent.querySelector('[data-zone="0"]').after(link)
+}
+const flotilla=[]
+function boat(g,type){
+ const paint=[0x0b5265,0x942f38,0x213359,0x176e65][type],ivory=0xfff2cf,oak=0xa75532
+ const b=(...v)=>box(g,...v)
+ b(-.25,-.56,0,6.7,.85,2.42,paint,.36)
+ b(-.14,-.23,0,6.92,.12,2.5,tea)
+ b(-.17,-.09,0,6.99,.23,2.56,ivory,.1)
+ b(-.1,.04,0,6.67,.1,2.27,oak)
+ for(let j=0;j<4;j++)b(3.17+j*.28,-.26+j*.055,0,.48,.72-j*.08,2.35-j*.52,paint,.13)
+ for(const s of [-1,1]){
+  for(let j=-3;j<=3;j++)b(j,.33,s*1.18,.055,.64,.055,tea)
+  b(0,.65,s*1.18,6.38,.066,.066,ivory)
+  for(let j=0;j<6;j++)b(j-2.6,-.52,s*1.21,.24,.18,.07,0xa9ffea,.06)
+  b(2.12,.62,s*.9,.18,.18,.22,s>0?coral:cyan)
+ }
+ if(type===1){
+  for(const [x,h] of [[-.9,5.6],[1.65,3.8]]){
+   b(x,h/2,0,.1,h,.1,oak)
+   for(let j=0;j<6;j++){
+    const w=h*(.33+.09*Math.sin(j*.66))
+    b(x-.13*j,h*(.26+.112*j),0,w,h*.113,.16,0xd83035)
+    b(x-.13*j,h*(.31+.112*j),0,w+.12,.06,.2,0x712129)
+   }
+  }
+ }else{
+  const cab=type===0?-2.23:-.42,w=type===0?2.02:4.28
+  b(cab,.65,0,w,1.18,1.92,ivory,.15)
+  b(cab,1.52,0,w-.12,.8,1.83,0x19516a,.12)
+  b(cab,1.99,0,w+.4,.17,2.21,ivory)
+  for(let j=-1;j<=1;j++)b(cab+j*w*.32,1.51,.92,.068,.78,.055,tea)
+  b(cab,2.34,0,.08,.75,.08,ivory)
+  b(cab-.27,2.61,0,.59,.31,.09,coral)
+  b(1.46,.53,0,.45,.95,1.76,0x7ad5db,.12).rotation.z=.26
+  b(-.65,.37,0,.47,.76,1.34,paint,.12)
+ }
 }
 const paths=[]
 for(let x=163.5;x<=168;x+=1.5)for(let z=-3;z<=3;z+=1.5){
@@ -135,6 +171,7 @@ function city(){
   list.forEach((o,i)=>{o.updateMatrix();const {width,height,depth}=o.geometry.parameters;mesh.setMatrixAt(i,o.matrix.clone().scale(new T.Vector3(width,height,depth)));land.remove(o)})
   land.add(mesh)
  }
+ for(let j=0;j<3;j++){const vessel=group(land,0,0,0);boat(vessel,j+1);vessel.scale.setScalar(.78);flotilla.push(vessel)}
  // One water surface. All highlights are drawn below gameplay geometry.
  const water=new T.Mesh(new T.PlaneGeometry(100,41.5),new T.ShaderMaterial({
  uniforms:{clock:{value:0},ferry:{value:180}},
@@ -203,6 +240,11 @@ window.hkFrame=()=>{
  air.visible=t%95<20;air.position.set(171+t%95*5,11,22)
  peopleHK.forEach((g,i)=>{g.position.x=182+(i*13+t*1.4)%82;g.position.y=.11+.07*Math.sin(t*6+i);g.rotation.z=.06*Math.sin(t*5+i)})
  const hill=(1+Math.sin(t*.27))/2;traffic.tram.position.set(243+13*hill,.5+hill*3.15,-18);traffic.tram.rotation.z=.23;traffic.forEach((g,i)=>{const u=(t*(i===6?2:4)+Math.floor(i/2)*29)%87;g.position.x=i%2?267-u:180+u})
+ flotilla.forEach((v,j)=>{
+  const u=t*(.053+j*.007)+j*2.094
+  v.position.set(222+(j===1?20:37)*Math.sin(u),-.03+.072*Math.sin(t*1.6+j),j===1?37.6:55.5+j*.95+Math.cos(u))
+  v.rotation.y=Math.atan2(Math.sin(u),37*Math.cos(u));v.rotation.z=.026*Math.sin(t*1.6+j)
+ })
  land.tide.ferry.value=traffic[6].position.x
  if(!reduced&&!paused)land.tide.clock.value=t%4096
  beams.forEach((o,i)=>{o.visible=t%900<45;o.rotation.z=.72*Math.sin(t+i)})
@@ -299,8 +341,8 @@ const hud=add(view,'div','','hkHud'),info=add(hud,'div'),buttons=add(hud,'div')
 hud.hidden=true
 for(const e of ['pointerdown','pointerup','click','dblclick','wheel','touchstart'])hud.addEventListener(e,v=>v.stopPropagation())
 let current=null,choice=false,rounds={},visuals=new Map(),restoreHK=[],lastRound='',ending=false
-const verbs=['CATCH','DODGE','CLIMB','BOOST','GRAB']
-const modes=['Police','Fugitive','Tower Climb','Shark Run','Typhoon 10']
+const verbs=['CATCH','DODGE','CLIMB','','GRAB']
+const modes=['Police','Fugitive','Tower Climb','Harbour Cruise','Typhoon 10']
 function control(text,fn){return actionButton(buttons,text,fn)}
 function choose(){
  choice=true;hud.hidden=false;info.textContent='Police Chase · Choose your side'
@@ -324,7 +366,7 @@ async function startHK(mode){
  }finally{opening=false}
 }
 function input(key){
- if(!current||ending||current.finish)return
+ if(!current||current.mode===3||ending||current.finish)return
  command('hkInput','',{round:current.round,key})
 }
 function leaveHK(){
@@ -362,8 +404,7 @@ function makeScene(h){
   for(let j=-4;j<=4;j++)b(chute,j*.75,5.3-j*j*.065,0,.85,.66,2.3,[coral,tea,cyan,cream][(j+4)%4],.25)
   for(let s of [-1,1])b(chute,s*1.64,3,0,.06,3.8,.06,cream).rotation.z=-s*.67
  }else if(m===3){
-  b(rig,0,-.23,0,5.6,.85,2.16,coral,.42);b(rig,0,.13,0,5.18,.27,2.02,cream)
-  b(rig,1.91,.54,0,1.55,.65,1.92,cyan,.22);b(rig,-2.56,.06,0,.81,1.16,1.39,night)
+  boat(rig,0)
   b(npc,0,0,0,5.9,1.65,2,0x507693,.78);b(npc,.63,-.44,.13,4.5,.94,2,cream,.42)
   b(npc,-.44,1,0,1.14,1.85,.29,0x36536d).rotation.z=.49
   for(let s of [-1,1]){b(npc,-3,s*.6,0,.72,1.95,.35,0x446681).rotation.z=s*.69;b(npc,1.71,.29,s*.85,.29,.29,.18,ink)}
@@ -383,8 +424,8 @@ function makeScene(h){
 function endLocal(){
  const a=mineActor(),site=current.site
  if(a&&!a.liveRoom&&!a.manual&&!a.path?.length){cx=site[0];cy=1.4-site[1]*.6;zoom=68/(view.clientWidth<700?22:46);move(false)}
- club.toast(modes[current.mode]+' · '+current.score+' points')
- current=null;hud.hidden=true;view.classList.remove('hkActive')
+ club.toast(current.mode===3?'Welcome back · Victoria Harbour':modes[current.mode]+' · '+current.score+' points')
+ hud.classList.remove('cruise');current=null;hud.hidden=true;view.classList.remove('hkActive')
 }
 window.hkTick=dt=>{
  const now=nowLive(),uid=myUid()
@@ -398,13 +439,16 @@ window.hkTick=dt=>{
  if(lastRound!==h.round){
   stopCamera();lastRound=h.round;choice=false;hud.hidden=false;view.classList.add('hkActive')
   buttons.replaceChildren()
+  hud.classList.toggle('cruise',m===3)
+  if(m===3){info.textContent='維港 · Harbour Cruise';control('LEAVE 離船',leaveHK);return}
   if(m!==4)control('◀',()=>input('left'))
   control(verbs[m],()=>input('act'))
   if(m!==4)control('▶',()=>input('right'))
   control('EXIT',leaveHK)
  }
+ if(m===3)return
  let lane=['LEFT','MID','RIGHT'][side+1],hint=[
- 'Catch in '+lane,'Avoid '+lane,'Avoid '+lane+' · '+h.steps+'/12','Shark '+lane+' · dodge',u<.35?'Wait for gust':u<=.92?'GRAB NOW!':'Gust passing'][m]
+ 'Catch in '+lane,'Avoid '+lane,'Avoid '+lane+' · '+h.steps+'/12','',u<.35?'Wait for gust':u<=.92?'GRAB NOW!':'Gust passing'][m]
  if(m!==2&&h.beat===n)hint=h.good?'✓ Nice!':'Missed!'
  if(m!==4)hint=['L','M','R'][h.lane+1]+'  ·  '+hint
  if(h.finish)hint='Summit! Parachuting…'
@@ -432,9 +476,20 @@ window.hkPose=a=>{
   npc.position.set(230+side*2.45,Math.min(20,2.4+h.steps*1.65),-4.4+u*.7)
   bits[0].visible=!!h.finish;bits[0].position.set(x,y,z)
  }else if(m===3){
-  x=188+72*t/38;z=45+g.lane*3.5;y=.34+.28*Math.sin(t*5)+(hit?2.6*Math.sin(kick*Math.PI):0)
-  npc.position.set(x-6.4+u*4.5,.23+Math.max(0,u-.6)*3.8,45+side*3.5);npc.rotation.z=.55*u
-  bits.forEach((b,j)=>{let d=(t*6+j*.42)%6;b.position.set(x-2-d,.18+Math.sin(d*.53),z+(j%2?1:-1)*(.7+d*.27))})
+  const phase=2*Math.PI*t/((h.end-h.start)/1000)
+  const path=p=>[228+30*Math.sin(p),46-6*Math.cos(p)]
+  const heading=p=>Math.atan2(-6*Math.sin(p),30*Math.cos(p))
+  ;[x,z]=path(phase);y=.17+.085*Math.sin(t*2)
+  rig.rotation.y=heading(phase)
+  const q=phase-.11,dir=heading(q),[sx,sz]=path(q)
+  const gap=7.1+.28*Math.sin(t*1.8)
+  npc.position.set(sx-gap*Math.cos(dir),-.13+.19*Math.sin(t*2.35),sz+gap*Math.sin(dir)+0.56*Math.cos(t*.95))
+  npc.rotation.y=dir+.14*Math.sin(t*3.4);npc.rotation.z=.04*Math.sin(t*2)
+  bits.forEach((b,j)=>{
+   const d=(t*3+j*.42)%6,off=(j%2?1:-1)*(1+d*.24),a=rig.rotation.y
+   b.position.set(x-(3+d)*Math.cos(a)+off*Math.sin(a),-.49+.08*Math.sin(d*4),z+(3+d)*Math.sin(a)+off*Math.cos(a))
+   b.scale.setScalar(1-d/6)
+  })
  }else{
   const wind=(n%2?1:-1)*(hit?0:Math.sin(Math.PI*u)*5)
   x=252+wind;z=4.5;y+=Math.abs(wind)*.5;angle=-wind*.21
@@ -442,15 +497,15 @@ window.hkPose=a=>{
   bits.forEach((o,j)=>{o.position.set(252+(n%2?1:-1)*((t*14+j*5.71)%26-13),.4+j%8,2+j%6);o.rotation.z=j%3?.17:t*6})
  }
  rig.position.set(x,y,z)
- if(m===3&&hit)npc.rotation.z=-.17*Math.sin(t*6)
+
  if(m===4&&hit)npc.rotation.z=.035*Math.sin(t*9)
- const r=a.root;restoreHK.push([r,r.position.clone(),r.quaternion.clone(),a.body,a.body.quaternion.clone()]);r.position.set(x,y,z);r.rotation.set(0,0,angle);a.body.rotation.set(0,0,0)
- if(m===3){rig.rotation.z=kick*.17;rig.position.y-=.12}
+ const r=a.root;restoreHK.push([r,r.position.clone(),r.quaternion.clone(),a.body,a.body.quaternion.clone(),a.body.position.y,a.legs.map(l=>l.rotation.x)]);r.position.set(x,y,z);r.rotation.set(0,0,angle);a.body.rotation.set(0,0,0)
+ if(m===3){a.body.position.y-=.18*a.body.scale.y;a.legs.forEach(l=>l.rotation.x=-1.28);rig.rotation.z=.018*Math.sin(t*2);rig.position.y-=.08}
  if(m<2)rig.position.y+=.045
  if(id===myUid()){
- const f=.24;cx+=(x-(m===3?2:0)-cx)*f;cy+=((m===3?-29:y*.8-z*.6+1.6)-cy)*f;zoom+=(68/(view.clientWidth<700?23:Math.max(30,aspect*18))-zoom)*f;move(false)
+ const f=.24;cx+=(x-(m===3?3.8*Math.cos(rig.rotation.y):0)-cx)*f;cy+=((m===3?-z*.6-.2:y*.8-z*.6+1.6)-cy)*f;zoom+=(68/(view.clientWidth<700?(m===3?26:23):Math.max(30,aspect*18))-zoom)*f;move(false)
  }
 }
-window.hkRestore=()=>{for(const [r,p,q,b,bq] of restoreHK){r.position.copy(p);r.quaternion.copy(q);b.quaternion.copy(bq)}restoreHK=[]}
+window.hkRestore=()=>{for(const [r,p,q,b,bq,by,angles] of restoreHK){r.position.copy(p);r.quaternion.copy(q);b.quaternion.copy(bq);b.position.y=by;angles.forEach((v,i)=>b.children[i*2].rotation.x=v)}restoreHK=[]}
 }
 

@@ -2,7 +2,7 @@ const entries=[[211.5,4.5],[211.5,4.5],[229.5,4.5],[228,27],[252,4.5]]
 export function hkStart(mode,now){
  const site=entries[mode]
  if(!Number.isInteger(mode)||!site)throw Error('Choose a game')
- return {mode,start:now,end:now+[45000,45000,60000,38000,35000][mode],round:crypto.randomUUID(),seed:Math.floor(Math.random()*17),lane:0,steps:0,score:0,miss:0,beat:-1,site}
+ return {mode,start:now,end:now+[45000,45000,60000,55000,35000][mode],round:crypto.randomUUID(),seed:Math.floor(Math.random()*17),lane:0,steps:0,score:0,miss:0,beat:-1,site}
 }
 export function hkBeat(h,now){
  const ms=now-h.start,period=[3000,3000,2100,2500,2900][h.mode],n=Math.floor(ms/period)
@@ -10,6 +10,7 @@ export function hkBeat(h,now){
 }
 export function hkInput(h,key,now){
  if(!h||h.finish||now>=h.end)throw Error('Round finished')
+ if(h.mode===3)throw Error('Sightseeing only')
  const {n,u,side}=hkBeat(h,now)
  if(key==='left'||key==='right'){
  h.lane=Math.max(-1,Math.min(1,h.lane+(key==='left'?-1:1)))
