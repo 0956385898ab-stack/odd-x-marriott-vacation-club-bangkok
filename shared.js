@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  lastSnapshot=data.now;offset=data.now-Date.now()
- window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
+ window.berrySync?.(data.berries||{});window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
  const id=club.uid(a),room=data.rooms.find(r=>r.seats.some(p=>p.uid===id)),move=data.moves[id]
