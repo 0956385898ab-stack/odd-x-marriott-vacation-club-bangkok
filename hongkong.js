@@ -102,7 +102,6 @@ function city(){
  for(let x=181;x<268;x+=4){
   b(x,.55,31,.15,1.1,.15,tea);b(x,.9,30.9,4,.12,.1,cyan)
   if(x%8===5){plant(land,x,24);b(x,1.6,8,.15,3.2,.15,night);b(x,3.2,8,.6,.85,.6,tea)}
-  for(let j=0;j<5;j++)b(x+j%2,-.63,34+j*2.7+(x%3),.25+j*.17,.06,1.4,[0x25879c,0x42507d,0xa45660][x%3])
  }
  for(let i=0;i<13;i++){
   const x=182+i*7,h=4+i*7%12
@@ -136,6 +135,59 @@ function city(){
   list.forEach((o,i)=>{o.updateMatrix();const {width,height,depth}=o.geometry.parameters;mesh.setMatrixAt(i,o.matrix.clone().scale(new T.Vector3(width,height,depth)));land.remove(o)})
   land.add(mesh)
  }
+ // One water surface. All highlights are drawn below gameplay geometry.
+ const water=new T.Mesh(new T.PlaneGeometry(100,41.5),new T.ShaderMaterial({
+ uniforms:{clock:{value:0},ferry:{value:180}},
+ vertexShader:`varying vec2 sea;
+ void main(){sea=vec2(170.+uv.x*100.,32.5+(1.-uv.y)*41.5);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 sea;
+ uniform float clock,ferry;
+ float hash(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float swell(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ void main(){
+ float t=clock,x=sea.x-180.,z=sea.y-32.5;
+ float a=swell(vec2(.37*x+t*.22,z*1.65-t*.36));
+ float b=swell(vec2(x*.95-t*.35,z*4.2+t*.36));
+ float c=swell(vec2(x*1.8+t*.55,z*8.2-t*.66));
+ float rip=a*.46+b*.36+c*.18;
+ float bend=(a-.5)*2.9+(b-.5)*1.6+.24*sin(z*2.+t);
+ vec3 deep=vec3(.035,.092,.205),blue=vec3(.034,.275,.392);
+ vec3 col=mix(deep,blue,.38+.29*sin(.17*x+.31*z+a)+.28*a);
+ col+=vec3(.014,.085,.11)*(rip-.27)+vec3(.0,.125,.125)*exp(-z*.36);
+ float glint=smoothstep(.53,.79,rip)*(.44+.56*c);
+ col+=vec3(.08,.21,.28)*glint;
+ // Broken reflections line up with the illuminated windows on the far shore.
+ float pier=max(0.,34.-z),u=(x-2.+bend)/7.;
+ float line=abs(fract(u+.5)-.5)*7.;
+ float tower=floor(u+.5);
+ vec3 light=mix(vec3(.19,.86,1.),vec3(1.,.62,.22),mod(tower,2.));
+ float shards=smoothstep(.42,.73,b*.65+c*.35);
+ col+=light*exp(-line*.94-pier*.106)*(.20+1.46*shards);
+ // Close neon signs and amber pier lights, reflected in narrow moving bands.
+ float k=(x+1.+bend*.87)/6.;
+ vec3 neon=mix(vec3(1.,.22,.41),vec3(1.,.68,.27),mod(floor(k+.5),2.));
+ if(mod(floor(k+.5),3.)<.5)neon=vec3(.12,.91,.91);
+ float edge=abs(fract(k+.5)-.5)*6.;
+ col+=neon*exp(-edge*1.23-z*.14)*(.26+1.45*shards);
+ col+=vec3(.12,.63,.65)*exp(-z*2.5)*(.5+b);
+ float dx=ferry-sea.x,dz=abs(z-2.5);
+ float wave=abs(dz-.78-max(0.,dx)*.23+.25*(a-.5));
+ float wake=(1.-smoothstep(.03,.38,wave))*smoothstep(-4.,-1.,dx)*(1.-smoothstep(2.,15.,dx));
+ float hull=(1.-smoothstep(4.,5.7,abs(dx)))*(1.-smoothstep(.4,1.65,dz));
+ col=mix(col,vec3(.01,.10,.16),.8*hull);
+ col+=vec3(.57,.87,.86)*wake*(.25+.75*b);
+ col+=vec3(.15,.29,.35)*smoothstep(.81,.93,c)*smoothstep(.42,.66,a);
+ gl_FragColor=vec4(col,1.);
+ }`
+ }))
+ water.rotation.x=-Math.PI/2;water.position.set(220,-.675,53.25);land.add(water)
+ land.tide=water.material.uniforms
+
 }
 window.hkFrame=()=>{
  const visible=camera.right>169&&camera.top>-49
@@ -151,6 +203,8 @@ window.hkFrame=()=>{
  air.visible=t%95<20;air.position.set(171+t%95*5,11,22)
  peopleHK.forEach((g,i)=>{g.position.x=182+(i*13+t*1.4)%82;g.position.y=.11+.07*Math.sin(t*6+i);g.rotation.z=.06*Math.sin(t*5+i)})
  const hill=(1+Math.sin(t*.27))/2;traffic.tram.position.set(243+13*hill,.5+hill*3.15,-18);traffic.tram.rotation.z=.23;traffic.forEach((g,i)=>{const u=(t*(i===6?2:4)+Math.floor(i/2)*29)%87;g.position.x=i%2?267-u:180+u})
+ land.tide.ferry.value=traffic[6].position.x
+ if(!reduced&&!paused)land.tide.clock.value=t%4096
  beams.forEach((o,i)=>{o.visible=t%900<45;o.rotation.z=.72*Math.sin(t+i)})
 }
 let opening=false
