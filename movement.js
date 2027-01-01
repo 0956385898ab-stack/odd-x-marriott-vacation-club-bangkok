@@ -118,6 +118,13 @@ window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt)
  if(shopY>0&&shopY<100&&shopX>-25&&shopX<125&&bottom>line-30&&bottom<line+112){
   bottom=line>=124?line-31:line+116
  }
+ // Keep the invitation away from the player's drag target, including at close zoom.
+ const foot=v*view.clientHeight/100,mid=px*view.clientWidth/100
+ if(bottom>foot-110&&bottom<foot+108){
+  if(foot>205)bottom=foot-115
+  else if(view.clientWidth>330)bbqBubble.style.left=(mid<view.clientWidth/2?view.clientWidth-88:88)+'px'
+  else bottom=foot+115
+ }
  bbqBubble.style.top=bottom+'px'
  }
  if(a.liveRoom==="we")a.tag.hidden=true;window.niuPose?.(a);place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.monkeyHat?3.93:a.body.userData.rabbit?3.97:2.58)*(a.niuHeight||1)*a.body.scale.x+a.body.position.y),z)}
