@@ -7,9 +7,9 @@ function clearDress(body){body.getObjectByName("skyCloud")?.removeFromParent();b
 }
 function dress(body,look,birthday){
  clearDress(body)
- for(const part of body.children)if(part.name==='baseHair')part.visible=!Object.values(look).some(i=>i?.slot==='hair'&&i?.shop===6&&Number(i.id.split('-')[1])>=110)
+ for(const part of body.children)if(part.name==='baseHair')part.visible=!Object.values(look).some(i=>i?.slot==='hair'&&(i.edition!=null||i.shop===6&&Number(i.id.split('-')[1])>=110))
  if(body.getObjectByName('moonSkirt')){
- const shops=Object.values(look).filter(Boolean).map(o=>Number((o.base||o.id).slice(1).split('-')[0]))
+ const shops=Object.values(look).filter(Boolean).map(o=>o.edition!=null?({hair:6,top:0,bottom:1,shoes:2,suit:7})[o.slot]:Number((o.base||o.id).slice(1).split('-')[0]))
  body.getObjectByName('moonBow').visible=!shops.includes(0)&&!shops.includes(7)
  body.getObjectByName('moonSkirt').visible=!shops.includes(1)&&!shops.includes(7)
  body.getObjectByName('moonPony').visible=!shops.includes(6)
@@ -89,6 +89,7 @@ function dress(body,look,birthday){
   for(let j=0;j<3;j++)roundJP(cloud,.14*(j%2),-.12,-.87-j*.29,.19-j*.045,.12-j*.025,.19-j*.045,light)
   continue
  }
+ if(it.delivery&&it.edition!=null){parcelFashion(body,layer,rig,limbs,fx,it);continue}
  if(it.delivery){deliveryRig(layer,limbs,rig,fx,it);continue}
  let [shop,i]=(it.base||it.id).slice(1).split('-').map(Number),c=parseInt(it.color.slice(1),16),dark=0x24202a
  if(shop===2&&i===130){

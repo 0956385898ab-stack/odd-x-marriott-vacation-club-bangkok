@@ -68,3 +68,68 @@ function deliveryRig(root,limbs,rig,fx,it){
   if(j===9){b(0,1.35,0,.71,1,.41,c);b(0,.91,0,.72,.15,.42,mint);for(let k=-1;k<=1;k++)b(k*.21,1.55-.22*Math.abs(k),.23,.08,.13,.06,ink)}
  }
 }
+
+function parcelFashion(body,layer,rig,limbs,fx,it){
+ const k=it.edition,c=parseInt(it.color.slice(1),16),trim=[0xffc1df,0xffda76,0xafffea,0xffe072][k],white=0xfff4dd
+ const b=(...p)=>box(layer,...p),both=[-1,1]
+ function jewel(g,x,y,z,r){
+  if(k===0)for(let j=0;j<5;j++)roundJP(g,x+Math.sin(1.257*j)*r,y+Math.cos(1.257*j)*r,z,r*.65,r*.65,.045,trim)
+  else for(let j=0;j<k+1;j++)box(g,x,y,z,r*.54,r*2.8,.056,trim).rotation.z=Math.PI*j/(k+1)
+  roundJP(g,x,y,z+.04,r*.54,r*.54,.05,white)
+ }
+ if(it.slot==='hair'){
+  salonHair(layer,[3,1,5,2][k],c,fx)
+  for(const d of both){
+   jewel(layer,.47*d,2.03,.36,.14)
+   if(k===3||k===0)b(.62*d,1.61,.32,.095,.71,.07,trim).rotation.z=d*.21
+   if(k===1)for(let j=0;j<4;j++)roundJP(layer,d*(.08+.1*j),2.22-.02*j,.23,.068,.072,.07,white)
+  }
+  return
+ }
+ if(it.slot==='shoes'){
+  cuteWear(body,layer,rig,limbs,2,[1,9,6,7][k],c,fx)
+  for(let d of both)jewel(rig(limbs[d<0?0:2]),0,-.41,.49,.091)
+  return
+ }
+ const suit=it.slot==='suit'
+ if(it.slot==='bottom'||suit){
+  for(let d of both){
+   const leg=rig(limbs[d<0?0:2])
+   box(leg,0,-.21,0,.352,.525,.425,c)
+   box(leg,0,-.415,0,k===1?.51:.37,k===1?.22:.083,k===1?.54:.44,trim)
+   if(k===2)box(leg,d*.14,-.17,.11,.21,.22,.26,trim)
+   if(k===3)for(let j=0;j<2;j++)box(leg,d*.16,-.2,.18-j*.16,.06,.44,.07,white)
+   if(!k)jewel(leg,0,-.23,.24,.08)
+  }
+  b(0,.63,0,.77,.1,.54,trim)
+  if(!suit)return
+ }
+ b(0,.92,0,.78,.69,.57,c,.085)
+ b(0,.639,0,.805,.092,.59,trim)
+ for(let d of both){
+  const arm=rig(limbs[d<0?1:3])
+  box(arm,0,-.16,0,.28,.49,.402,k===3?white:c)
+  box(arm,0,-.36,0,.3,.09,.413,trim)
+  b(d*.16,1.11,.303,.087,.42,.06,trim).rotation.z=-d*(k===1?.96:.54)
+ }
+ jewel(layer,0,.91,.346,.105)
+ if(k===2)b(0,1.19,-.29,.98,.46,.6,trim,.17)
+ if(!suit)return
+ for(const d of both){
+  if(k===0||k===3){
+   const wing=group(layer,d*.28,1,-.4)
+   for(let j=0;j<5;j++)box(wing,d*(.31+j*.19),.05+j*.11,0,.27,1.05-j*.078,.16,j%2?trim:c,.08).rotation.z=d*(k===3?-.79:.6)
+   fx.push(t=>wing.rotation.y=d*.48*Math.sin(t*4))
+  }else if(k===1){
+   b(d*.45,1.24,0,.4,.22,.56,trim,.08)
+   b(d*.28,.84,-.42,.58,1.39,.14,c).rotation.z=d*.19
+  }else{
+   b(d*.57,1.8,0,.29,.64,.68,c,.12)
+   b(d*.57,1.87,.34,.22,.24,.08,trim)
+   b(d*.4,.86,-.45,.35,.82,.36,trim)
+  }
+ }
+ b(0,2.21,0,1.17,.21,1.02,c)
+ for(let j=-2;j<=2;j++)b(.215*j,2.37,.39,.13,.46-.11*Math.abs(j),.13,trim)
+ jewel(layer,0,2.28,.53,.13)
+}

@@ -56,3 +56,18 @@
 .clubPost .postActions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .clubPost .postActions button{flex:auto}
 
+
+#modal.giftArchive{width:min(94vw,700px);max-width:94vw;max-height:92dvh;overflow:auto}
+.giftLayout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 0;align-items:center}
+.giftList{display:grid;gap:5px;max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.giftItem{text-align:left;background:#fff9ef;color:#372720;border:0;cursor:pointer;font:600 14px system-ui}
+.giftItem[aria-pressed=true]{background:#752e40;color:white}
+.giftItem span{display:block;font:12px system-ui;opacity:.86;margin-top:3px}
+.giftDetail h3{margin:6px 0;font:22px Georgia}
+.giftDetail canvas{max-width:100%;height:auto}
+@media(max-width:620px){.giftLayout{grid-template-columns:1fr;gap:10px;margin-top:12px}.giftList{max-height:28dvh}.giftDetail canvas{max-width:16dvh}.giftDetail h3{font-size:18px}#modal.giftArchive #panel{padding:24px 12px 12px}}
+
+
+#modal.giftArchive button.giftItem[aria-pressed=true],#modal.giftArchive button.giftItem[aria-pressed=true] span{background:#752e40;color:#fff}
+@media(max-width:620px){#modal.giftArchive .giftDetail canvas{width:min(18dvh,162px)!important;max-width:100%;height:auto!important}#modal.giftArchive h2{font-size:24px;margin:10px 0}#modal.giftArchive .giftList{max-height:25dvh}}
+

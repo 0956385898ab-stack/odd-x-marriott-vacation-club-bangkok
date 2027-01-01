@@ -39,7 +39,7 @@
   const list=add(p,'div','','postList')
   for(const [title,copy] of [
    ['A new look on Shopping Street','Try 12 new styles at the Hair Studio, from waist-length hair to twin braids. Pair white tails with black frames, tuxedo trousers and flip-flops.'],
-   ['Mystery Delivery 2.0','Open Delivery every 24 hours for a free item. Look for Common, Rare, Epic and Legendary finds.'],
+   ['Mystery Delivery 2.0','20 new exclusives! Try hairstyles, tops, trousers, shoes and full outfits. Open My Delivery Collection to revisit past gifts.'],
    ['All aboard the Dragon Express','Board at any of the 13 stations. Choose Leave Express to get off near the closest stop.'],
    ['A different starting point','Your next visit may start in a different district. Tap Find Me to see where you landed.']
   ]){
@@ -96,7 +96,7 @@
     if(id===me&&letter.isConnected&&dialog.open)reveal(result)
    }finally{letter.classList.remove('opening')}
   },'primary')
-  letter.onclick=()=>open.click();btn(p,'Later',()=>dialog.close())
+  letter.onclick=()=>open.click();btn(p,'My Delivery Collection',collection);btn(p,'Later',()=>dialog.close())
  }
  function reveal(r){
   const data=r?.data||r,i=product(data?.item)
@@ -105,16 +105,16 @@
   const badge=add(p,'strong',({Common:'◆',Rare:'◆◆',Epic:'◆◆◆',Legendary:'♛'})[i.rarity]+' '+i.rarity.toUpperCase())
   badge.style.cssText='display:inline-block;padding:6px 13px;border-radius:18px;color:white;letter-spacing:.12em;background:'+({Common:'#52675c',Rare:'#226695',Epic:'#8340aa',Legendary:'#9a5805'})[i.rarity]
   const art=add(p,'div','','parcelArt')
-  avatar(art,id,{...wardrobe(id),[i.slot]:i},224)
+  previewGift(art,id,i)
   const total=inventory().filter(it=>it.delivery).length
-  add(p,'p',(data.repeat?'Already collected. ':'Saved to Backpack. ')+'Delivery collection · '+total+' / 50')
+  add(p,'p',(data.repeat?'Already collected. ':'Saved to Backpack. ')+'Delivery collection · '+total+' / '+window.deliveryGoods.length)
   btn(p,isOn(i)?'Put away':'Wear now',async()=>{
    if(id!==me)return
    const remove=isOn(i)
    await save('wear',{id:i.id,data:{remove}})
    dialog.close();toast((remove?'Stored · ':'Wearing · ')+i.name)
   },'primary')
-  btn(p,'Backpack',()=>backpack())
+  btn(p,'My Delivery Collection',collection)
   btn(p,'Close',()=>dialog.close())
   const timer=add(p,'small','','parcelTime')
   clearInterval(currentTimer)
@@ -124,6 +124,46 @@
    timer.textContent=left()?'Next letter in '+remaining():'Saved to your backpack'
   }
   currentTimer=setInterval(tick,1000);tick()
+ }
+ function previewGift(art,id,i){
+  const look=wardrobe(id)
+  if(i.slot==='suit'){delete look.top;delete look.bottom}
+  if(['top','bottom'].includes(i.slot))delete look.suit
+  look[i.slot]=i
+  const a=human(id)
+  if(a)window.paintAvatar(art,a,look,204,true)
+ }
+ function collection(){
+  if(!member())return
+  clearInterval(currentTimer)
+  const owner=me,p=panel('My Delivery Collection','MYSTERY DELIVERY  /  YOUR GIFTS','parcelView giftArchive')
+  const gifts=all('claim').filter(r=>r.recipient===owner&&product(r.data.item)?.delivery).sort((a,b)=>b.stamp-a.stamp)
+  add(p,'p',gifts.length+' / '+window.deliveryGoods.length+' collected · Newest first')
+  btn(p,'Back to Delivery',showLetter)
+  btn(p,'Close',()=>dialog.close())
+  if(!gifts.length){add(p,'p','Open your first letter to start your collection.');return}
+  const main=add(p,'div','','giftLayout'),card=add(main,'div','','giftDetail'),list=add(main,'div','','giftList')
+  const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'})
+  function choose(r){
+   if(owner!==me)return
+   const i=product(r.data.item)
+   for(const el of list.children)el.setAttribute('aria-pressed',String(el.dataset.gift===i.id))
+   card.replaceChildren()
+   add(card,'small',i.rarity+' · '+i.slot)
+   add(card,'h3',i.name)
+   previewGift(add(card,'div','','parcelArt'),owner,i)
+   btn(card,isOn(i)?'Put away':'Wear now',async()=>{
+    if(owner!==me)return
+    list.inert=true
+    try{await togglePin(i);if(card.isConnected&&me===owner)choose(r)}finally{list.inert=false}
+   },'primary')
+  }
+  for(const r of gifts){
+   const i=product(r.data.item),b=btn(list,i.name,()=>choose(r),'giftItem')
+   b.dataset.gift=i.id;b.style.borderLeft='5px solid '+i.color
+   add(b,'span',i.rarity+' · '+date.format(r.stamp))
+  }
+  choose(gifts[0])
  }
  entry.onclick=showLetter
 }
