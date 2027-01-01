@@ -154,6 +154,11 @@ function findMeNow(){
  $('follow').textContent='Follow ✓';$('follow').setAttribute('aria-pressed','true')
  move();a.tag.animate?.([{outline:'3px solid #ffce62'},{outline:'3px solid transparent'}],{duration:1100})
 }
+window.locatePerson=a=>{if(!a)return;if(a!==mineActor())return focus(a);findMeNow()
+ if(a.profile.giantBadge){
+  zoom=68/Math.max(30,aspect*30);cy+=5;move()
+ }
+}
 const locateMe=actionButton(view,'Find me',findMeNow);locateMe.id='findMeNow'
 const quit=actionButton(view,'Leave · 離開',()=>{let id=mineActor()?.liveRoom;if(id)command('leave',id)})
 quit.id='quitRide';quit.hidden=true

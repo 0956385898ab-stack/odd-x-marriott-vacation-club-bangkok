@@ -85,7 +85,7 @@ window.updateCast=()=>{
  if(![...dept.options].some(o=>o.value===r.data.department))dept.add(new Option(r.data.department,r.data.department))
  }
  for(let a of people){
- let id=club.uid(a),look=club.wardrobe(id);a.coinSet=look.regalia;a.coinEvent=club.all('coinMove').find(r=>r.id===id);let birthday=club.born(id),key=JSON.stringify([look,birthday])
+ let id=club.uid(a),look=club.wardrobe(id);a.monkeyHat=look.head?.polly;a.coinSet=look.regalia;a.coinEvent=club.all('coinMove').find(r=>r.id===id);let birthday=club.born(id),key=JSON.stringify([look,birthday])
  changeFace(a,club.one('expression',id)?.mood||'')
  if(a.lookKey!==key){a.fx=dress(a.body,look,birthday);a.cloud=a.body.getObjectByName("skyCloud");a.lookKey=key}
  if(id===club.current()&&club.unread()){a.envelope??=add(world,'button','','letter');a.envelope.textContent='✉ '+club.unread();a.envelope.onclick=()=>document.getElementById('mail').click()}else{a.envelope?.remove();a.envelope=null}

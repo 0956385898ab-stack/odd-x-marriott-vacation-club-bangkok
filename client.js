@@ -2,7 +2,7 @@ const endpoint=['localhost','127.0.0.1'].includes(location.hostname)?'http://127
 let access=new URLSearchParams(location.hash.slice(1)).get('access')
 if(access){history.replaceState(null,'',location.pathname+location.search)}
 if(access)sessionStorage.setItem('odd.access',access);else access=sessionStorage.getItem('odd.access')||''
-let me='',records=[],online=false,seq=0
+let pollyGift=false,me='',records=[],online=false,seq=0
 const shopNames=['The Clothing Store','The Bottoms Store','The Shoe Store','The Mask Shop','The Accessories Store','The Tech Store','The Hair Studio','The Costume House','The Elite Collection']
 window.shopNames=shopNames
 const uid=a=>a.profile.id||'p'+(a.i+1), all=k=>records.filter(r=>r.kind===k),one=(k,id)=>all(k).find(r=>r.id===id)?.data
@@ -37,7 +37,7 @@ function locked(p){if(p.querySelector('.notice'))return;add(p,'p',!online?'Membe
 async function sync(){
  let n=++seq,res
  try{res=await rpc('state');if(n!==seq)return;online=true}catch{if(n!==seq)return;online=false;res={me:'',rows:[]}}
- let before=records,was=me;me=res.me;records=res.rows
+ let before=records,was=me;me=res.me;pollyGift=!!res.pollyGift;records=res.rows
  if(was&&was!==me){if(online)sessionStorage.removeItem('odd.access');dialog.close();content.replaceChildren();get('feed').replaceChildren();cachePic.clear();channel?.close()}
  if(n>1&&was===me&&records.some(r=>r.kind==='msg'&&r.recipient===me&&!r.data.read&&!before.some(x=>x.id===r.id)))toast('New private message')
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){

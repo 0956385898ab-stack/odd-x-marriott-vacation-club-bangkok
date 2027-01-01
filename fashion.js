@@ -33,6 +33,7 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.polly){partyGift(it.slot,body,layer,fx);continue}
  if(it.coin){coinCostume(layer,rig,limbs,it,fx);continue}
  if(it.dusk){
  const black=0x141628,steel=0x343b58,trim=0x8574c4,brass=0xffbf49
@@ -225,5 +226,63 @@ function salonHair(layer,i,c,fx){
    bead(strand,x,-h*f,z,r,.19,r,j===7&&braid?gold:col)
   }
   fx.push(t=>strand.rotation.z=.045*Math.sin(t*2+k*.28))
+ }
+}
+
+const pearlColors=[0xff78c4,0x6deaff,0xbfa0ff,0xffcd55,0x8affc9,0xff9085]
+const pearlGlass=new Map()
+function partyGift(slot,body,layer,fx){
+ const ball=roundJP,g=group(layer,0,0,0),yellow=0xffd620,brown=0x854224,cream=0xffcf94
+ function pearl(p,x,y,z,r,i){
+  const color=pearlColors[i%6],b=ball(p,x,y,z,r,r,r,color)
+  if(!pearlGlass.has(color))pearlGlass.set(color,new T.MeshPhongMaterial({color,emissive:color,emissiveIntensity:.18,opacity:.46,transparent:true,depthWrite:false,shininess:95}))
+  b.material=pearlGlass.get(color)
+  ball(b,-.35,.58,.69,.22,.12,.12,0xffffff)
+  ball(b,.49,-.48,.69,.11,.1,.1,0xfff7cf)
+ }
+ if(slot==='back'){
+  for(let j=0;j<7;j++){
+   const orb=group(g,0,0,0),a=j*6.283/7
+   pearl(orb,0,0,0,.32+.095*(j%3),j)
+   const tick=t=>orb.position.set(1.86*Math.cos(a+t*.68),1.62+.89*Math.sin(a*2+t*1.3),1.46*Math.sin(a+t*.68))
+   tick(0);fx.push(tick)
+  }
+ }else if(slot==='top'){
+  box(g,0,1.03,0,.9,.69,.67,0xf789be)
+  for(let j=0;j<12;j++)pearl(g,(j%4-1.5)*.245,.84+.21*Math.floor(j/4),.36,.176,j)
+  for(const d of [-1,1])pearl(g,d*.59,1.25,0,.32,d+1)
+ }else if(slot==='bottom'){
+  ball(g,0,.53,0,.87,.36,.72,yellow)
+  for(let j=0;j<14;j++){
+   const a=j*Math.PI/7
+   ball(g,.72*Math.cos(a),.47,.62*Math.sin(a),.235,.29,.22,j%2?0xffed69:yellow)
+  }
+  ball(g,0,.758,0,.57,.094,.49,0xfca52f)
+  for(const d of [-1,1])ball(g,d*.15,.74,.54,.17,.1,.085,0xff669f)
+ }else if(slot==='cloud'){
+  const ride=group(body,0,-.11,0);ride.name='skyCloud'
+  for(let j=-11;j<=11;j++){
+   const u=j/11,r=.42-.23*u*u
+   ball(ride,u*1.74,.79*u*u-.16,0,.26,r,r,j%3?yellow:0xffe249)
+   ball(ride,u*1.74,.79*u*u-.17,r*.92,.18,.04,.036,0xffac14)
+  }
+  for(const d of [-1,1])box(ride,d*1.89,.83,0,.2,.38,.24,d===1?0x76a73f:brown).rotation.z=-d*.66
+ }else{
+  const head=group(g,0,2.89,-.08)
+  ball(head,0,0,0,.73,.65,.57,brown)
+  for(const d of [-1,1]){
+   ball(head,d*.69,.02,0,.29,.31,.17,brown)
+   ball(head,d*.71,.02,.1,.19,.2,.1,0xffa880)
+   ball(head,d*.227,.04,.42,.32,.36,.17,cream)
+   ball(head,d*.22,.08,.581,.075,.11,.05,0x251324)
+   ball(head,d*.22-.02,.12,.63,.025,.03,.02,0xffffff)
+   ball(g,d*.605,2.12,-.08,.19,.53,.33,brown)
+   ball(g,d*.515,2.02,.35,.19,.155,.145,cream)
+  }
+  ball(head,0,-.205,.49,.36,.225,.18,cream)
+  ball(head,0,-.15,.66,.094,.055,.05,brown)
+  for(let j=-3;j<=3;j++)ball(head,j*.042,-.30+j*j*.006,.646,.028,.022,.024,0x441621)
+  ball(head,.08,.6,0,.14,.2,.13,brown).rotation.z=-.58
+  fx.push(t=>head.rotation.z=.13*Math.sin(t*2))
  }
 }

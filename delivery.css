@@ -77,3 +77,6 @@
 .checkRow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #bdab944d}
 .checkRow span{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:640px){#stage #view #mapShortcuts #quickColleague{width:112px;font-size:12px}}
+
+#world .tag .nyRibbon{position:absolute;pointer-events:none;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:8px;padding:1px 5px;background:var(--festive);color:white;font:700 8px/12px Arial;letter-spacing:0;box-shadow:0 0 0 1px #fff9}
+.nyRibbon:before{content:"";position:absolute;width:55px;height:10px;bottom:100%;left:50%;transform:translateX(-50%);background:radial-gradient(ellipse at bottom,transparent 37%,#aa76fd 39% 46%,#60cfff 48% 56%,#63e89d 58% 66%,#ffeb72 68% 76%,#ff9c42 78% 86%,#ff6381 88% 96%,transparent 98%)}

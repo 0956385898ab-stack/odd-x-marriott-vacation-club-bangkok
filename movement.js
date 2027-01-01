@@ -92,7 +92,7 @@ function spawn(i,p){
  Object.assign(a,{cell:pick,home:pick,wait:i<6?i*2:12+Math.random()*95,path:[],speed:.88+Math.random()*.88,angle:Math.random()-.5,phase:Math.random()*6,profile:p});
  a.action='idle';a.icon=add(world,'span','','activity');
  if(seat){reserve(a,seat);arrive(a);a.wait=seat.kind==="sit"?40+Math.random()*135:22+Math.random()*70;pose(a,1)}
- a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=a.tag.onclick=()=>pickPerson(a);
+ a.tag.style.setProperty('--festive', ['#962656','#7242ae','#065784','#146966','#95331c','#40469d','#8c5305','#345d21','#a61d42','#573474'][i%10]);a.tag.tabIndex=-1;let btn=a.hit=add(world,'button','','hit'+(p.scale>1?' big':''));btn.setAttribute('aria-label',p.name||'Office character');btn.onclick=a.tag.onclick=()=>pickPerson(a);
  btn.onfocus=btn.onpointerenter=()=>{if(p.name)a.tag.classList.add('active')};btn.onblur=btn.onpointerleave=()=>a.tag.classList.remove('active');
 }
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,last=0;
@@ -111,11 +111,11 @@ function render(dt){
  bbqBubble.hidden=true;
 window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.dragonFrame?.();window.coinFrame?.();window.hkTick?.(dt);window.fzTick?.(dt);window.baliTick?.(dt);
  for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked)advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);window.baliPose?.(a);window.livePose?.(a);window.coinPose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
- if(bbqShow&&!(x>=-171&&x<=-101&&z>=-24&&z<=27)&&a===mineActor()&&!window.inBali?.(x,z)){
- const [px,py]=project(x,y+3.2,z)
+ if(bbqShow&&!(a.monkeyHat&&performance.now()<window.pollyRevealUntil)&&!(x>=-171&&x<=-101&&z>=-24&&z<=27)&&a===mineActor()&&!window.inBali?.(x,z)){
+ const [px,py]=project(x,y+(a.monkeyHat?19:3.2),z)
  bbqBubble.hidden=false;bbqBubble.style.left='clamp(86px,'+px+'%,calc(100% - 86px))';bbqBubble.style.top='max(88px,calc('+py+'% - 24px))'
  }
- window.niuPose?.(a);place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.body.userData.rabbit?3.97:2.58)*(a.niuHeight||1)*a.body.scale.x+a.body.position.y),z)}
+ window.niuPose?.(a);place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.monkeyHat?3.93:a.body.userData.rabbit?3.97:2.58)*(a.niuHeight||1)*a.body.scale.x+a.body.position.y),z)}
  if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{renderer.render(scene,camera)}finally{window.undoNiu?.();window.restoreCoinPose?.();window.restorePose?.();window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}
@@ -131,7 +131,8 @@ let prevLabel=0;
 function positionLabels(){
  if(!world.classList.contains('labels')||performance.now()-prevLabel<110)return;
  prevLabel=performance.now();
- const W=world.clientWidth,H=world.clientHeight,used=[],points=people.filter(a=>!a.tag.hidden).map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:a.tag.offsetWidth,h:a.tag.offsetHeight}));
+ for(const a of people)if(!a.tag.hidden&&a.name&&!a.tag.querySelector(".nyRibbon"))add(a.tag,"span","Happy New Year 2027","nyRibbon");
+ const W=world.clientWidth,H=world.clientHeight,used=[],points=people.filter(a=>!a.tag.hidden).map(a=>({a,x:parseFloat(a.tag.style.left)*W/100,y:parseFloat(a.tag.style.top)*H/100,w:Math.max(a.tag.offsetWidth,94),h:a.tag.offsetHeight+23}));
  for(let {a,x,y,w,h} of points.sort((a,b)=>a.y-b.y)){
   let l=Math.max(1,Math.min(W-w-1,x-w/2)),top=Math.max(1,y-h),best=Infinity;
   for(let dy of [0,-1,1,-2,2,-3,3,-4,4])for(let dx of [0,-.52,.52,-1,1]){
@@ -142,7 +143,7 @@ function positionLabels(){
    if(points.some(b=>b.x>X-W*.008&&b.x<X+w+W*.008&&b.y+W*.008>Y&&b.y+W*.008<Y+h))cost+=80;
    if(cost<best){l=X;top=Y;best=cost}
   }
-  used.push({l,t:top,r:l+w,b:top+h});a.tag.style.transform='translate('+(l-x)+'px,'+(top-y)+'px)';
+  used.push({l,t:top,r:l+w,b:top+h});a.tag.style.transform='translate('+(l-x+(w-a.tag.offsetWidth)/2)+'px,'+(top-y+23)+'px)';
  }
 }
 render(0);requestAnimationFrame(frame);

@@ -17,6 +17,21 @@
  function welcome(){
   const owner=me
   welcomed=owner
+  if(pollyGift){
+   const p=panel('A surprise for Polly','SPECIAL DELIVERY   /   2027','parcelView clubPost')
+   p.prepend(add(p,'div','✉','postSeal'))
+   add(p,'p','Happy New Year, Polly! A little monkey is here to give you a great big hug.','postHello')
+   add(p,'p','Open your gift to put on a bubble top, a sunny yellow puff skirt, giant rainbow bubbles and a monkey hug hat. Your giant banana ride is waiting, too!')
+   add(p,'p','All five pieces are yours forever. Change them separately in Backpack.')
+   btn(p,'Confirm & wear all five',async()=>{
+    if(owner!==me)return
+    await save('openPolly')
+    if(owner!==me)return
+    window.pollyRevealUntil=performance.now()+15000;holdUntil=Date.now()+15000
+    dialog.close();window.locatePerson(human(me));toast('All five gifts saved to Backpack!')
+   },'primary').id='acceptPolly'
+   return
+  }
   const p=panel('What’s new in our world?', 'ODD.   /   CLUB POST   ·   01','parcelView clubPost')
   const seal=add(p,'div','✉','postSeal')
   seal.setAttribute('aria-hidden','true')
