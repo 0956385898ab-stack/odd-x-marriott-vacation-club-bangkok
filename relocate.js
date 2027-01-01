@@ -171,7 +171,7 @@ $('follow').onclick=e=>{
 function trackCamera(dt){
  if(!tracking)return;
  let p=window.remotePosition?.(tracking)||tracking.root.position,f=Math.min(1,dt*6);
- cx+=(p.x-cx)*f;cy+=(-.6*p.z+.8*p.y+(tracking.profile?.giantBadge?6:0)-cy)*f;
+ cx+=(p.x-cx)*f;cy+=(-.6*p.z+.8*p.y+(tracking.profile?.giantBadge?2.8:0)-cy)*f;
  zoom+=(Math.max(zoom,1)-zoom)*f;move(false)
 }
 const trace=document.createElementNS('http://www.w3.org/2000/svg','svg');

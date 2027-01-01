@@ -62,7 +62,7 @@ window.dressTick=a=>{
  if(a.hero){const pony=a.body.getObjectByName('moonPony');if(pony)pony.rotation.z=.014*Math.sin(elapsed*3)}
  const giant=a.profile.giantBadge&&!a.play&&!a.seat&&!a.jpSuit&&!a.twHide
  if(a.profile.giantBadge)a.hit.classList.toggle('giantHit',!!giant)
- const riding=a.action!=='idle'&&!!a.seat,scale=giant?4.15:riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
+ const riding=a.action!=='idle'&&!!a.seat,scale=giant?2.075:riding?(a.action==='tuk'?1.02:1.22):a.profile.manager?1.78:1.5
  window.magicTick?.(a);if(a.play)a.body.position.y=(a.body.userData.lift||0)*scale*(a.play.size??1)*(a.magicScale||1);a.body.scale.setScalar(scale*(a.play?.size??1)*(a.magicScale||1));if(!a.play)a.body.position.y=(a.poseY||0)+(riding||a.action==="sleep"?0:(a.body.userData.lift||0)*a.body.scale.x);a.fx?.forEach(f=>f(elapsed))
  if(a.cloud){
   a.cloud.visible=!a.liveRoom&&!a.seat&&!a.play&&!a.jpSuit&&!a.twHide&&a.action==='idle'&&!a.leaving

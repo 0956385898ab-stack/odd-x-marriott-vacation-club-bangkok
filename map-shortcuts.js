@@ -26,6 +26,9 @@ addEventListener('DOMContentLoaded',()=>{
  search.id='quickColleague';search.textContent='Find Colleague'
  search.onclick=()=>{document.getElementById('dept').value='';document.getElementById('find').click()}
  bar.append(search)
+ const orbit=document.createElement('button')
+ orbit.type='button';orbit.id='viewMe';orbit.textContent='View Me';orbit.onclick=()=>window.viewSelf()
+ bar.append(orbit)
  window.refreshCheck=()=>{
   document.getElementById('alexCheck')?.remove()
   if(window.club?.current()!=='p49')return

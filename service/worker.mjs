@@ -36,16 +36,17 @@ export default {async fetch(req,env,ctx){
   return reply(await guestRSVP({op,id,d,sql,db:env.DB,admin,event,digest,ip:req.headers.get('CF-Connecting-IP')||'local',notify,check}))
  }
  const polly=me==='u-a4cc307c-f741-4e10-97ac-a0b1618f4c46'
- if(op==='openPolly'){
+ if(op==='openPolly'||op==='openDress'){
+  const dress=op==='openDress',receiptId=dress?me+'_dress':me
   check(polly&&await valid(me))
-  const now=Date.now(),nonce=crypto.randomUUID(),parts=catalog.filter(i=>i.polly)
-  check(parts.length===5)
+  const now=Date.now(),nonce=crypto.randomUUID(),parts=catalog.filter(i=>dress?i.pollyDress:i.polly)
+  check(parts.length===(dress?1:5))
   const once="EXISTS(SELECT 1 FROM records WHERE kind='giftReceipt' AND id=? AND body=?)"
-  const changes=[sql("INSERT OR IGNORE INTO records VALUES('giftReceipt',?,?,?, ?,?)",me,me,me,nonce,now),
-   sql("DELETE FROM records WHERE kind='outfit' AND author=? AND json_extract(body,'$.slot') IN ('suit','regalia') AND "+once,me,me,nonce)]
+  const changes=[sql("INSERT OR IGNORE INTO records VALUES('giftReceipt',?,?,?, ?,?)",receiptId,me,me,nonce,now),
+   sql("DELETE FROM records WHERE kind='outfit' AND author=? AND "+(dress?"(json_extract(body,'$.slot') IN ('top','bottom','regalia') OR json_extract(body,'$.item') LIKE 'polly-%')":"json_extract(body,'$.slot') IN ('suit','regalia')")+" AND "+once,me,receiptId,nonce)]
   for(const i of parts){
-   changes.push(sql("INSERT OR IGNORE INTO records SELECT 'claim',?,?,?,?,? WHERE "+once,me+'_'+i.id,me,me,JSON.stringify({item:i.id}),now,me,nonce),
-   sql("INSERT OR REPLACE INTO records SELECT 'outfit',?,?,?,?,? WHERE "+once,me+'_'+i.slot,me,me,JSON.stringify({slot:i.slot,item:i.id}),now,me,nonce))
+   changes.push(sql("INSERT OR IGNORE INTO records SELECT 'claim',?,?,?,?,? WHERE "+once,me+'_'+i.id,me,me,JSON.stringify({item:i.id}),now,receiptId,nonce),
+   sql("INSERT OR REPLACE INTO records SELECT 'outfit',?,?,?,?,? WHERE "+once,me+'_'+i.slot,me,me,JSON.stringify({slot:i.slot,item:i.id}),now,receiptId,nonce))
   }
   const [receipt]=await env.DB.batch(changes)
   if(receipt.meta.changes){
@@ -86,7 +87,7 @@ export default {async fetch(req,env,ctx){
  const {results:counts}=await sql("SELECT recipient,count(*) AS n FROM records WHERE kind IN ('rsvp','guest') AND ?=1 GROUP BY recipient",1).all()
  for(const row of counts)results.push({kind:'attendance',id:row.recipient,body:JSON.stringify({count:row.n})})
  }
- return reply({me:me||'',pollyGift:polly&&!results.some(r=>r.kind==='claim'&&r.id===me+'_polly-0'),serverTime:Date.now(),rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
+ return reply({me:me||'',dressGift:polly&&!results.some(r=>r.kind==="claim"&&r.id===me+"_lemon-pleats"),pollyGift:polly&&!results.some(r=>r.kind==='claim'&&r.id===me+'_polly-0'),serverTime:Date.now(),rows:results.map(({body,...r})=>{let data=JSON.parse(body);if(r.kind==='rsvp'&&!admin&&r.author!==me)delete data.arrival;return {...r,data}})})
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
  if(!me)return reply({error:'Open your personal link to continue.'},401)
@@ -147,7 +148,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -193,7 +194,7 @@ if(op==='expression'){
  if(!d.remove)check((await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:'suit'}})})).ok)
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
- if(it.polly)check(polly&&await get("claim",me+"_"+id))
+ if(it.polly||it.pollyDress)check(polly&&await get("claim",me+"_"+id))
  if(it.coin)check(await get("claim",me+"_"+id),"Redeem this set first")
  if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")
  if(it.dusk)check(await get("claim",me+"_"+id))

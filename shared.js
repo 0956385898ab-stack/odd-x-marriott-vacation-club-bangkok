@@ -156,7 +156,7 @@ function findMeNow(){
 }
 window.locatePerson=a=>{if(!a)return;if(a!==mineActor())return focus(a);findMeNow()
  if(a.profile.giantBadge){
-  zoom=68/Math.max(30,aspect*30);cy+=5;move()
+  zoom=68/Math.max(22,aspect*16);cy+=1.45;move()
  }
 }
 const locateMe=actionButton(view,'Find me',findMeNow);locateMe.id='findMeNow'
@@ -209,7 +209,7 @@ function landAt(a,m){
  const point=s?dest:cell
  a.root.position.set(point.x,deckY(point.x,point.z),point.z)
  if(a===mineActor()){
- stopCamera();chosen=null;targetPerson=a;if(m.jump&&a.pendingDrop&&dist(a.pendingDrop,m)<.01){render(0);return}cx=point.x;cy=(a.profile.giantBadge?6:1.4)-point.z*.6;zoom=68/Math.max(a.profile.giantBadge?Math.max(30,aspect*27):0,document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
+ stopCamera();chosen=null;targetPerson=a;if(m.jump&&a.pendingDrop&&dist(a.pendingDrop,m)<.01){render(0);return}cx=point.x;cy=(a.profile.giantBadge?2.8:1.4)-point.z*.6;zoom=68/Math.max(a.profile.giantBadge?Math.max(22,aspect*15):0,document.body.classList.contains('mobileWorld')?22:46);move(false);render(0)
  }
 }
 

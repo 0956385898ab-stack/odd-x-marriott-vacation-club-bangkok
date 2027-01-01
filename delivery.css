@@ -84,3 +84,19 @@
 .eggTray{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}
 .eggTray button.chip{flex:1;min-width:76px;min-height:125px;padding:8px 3px;color:white;background:#292145;border-radius:16px;white-space:normal}
 .eggTray button:before{content:'✦';display:grid;place-items:center;margin:4px auto 14px;width:48px;height:65px;background:radial-gradient(circle at 33% 25%,white,var(--egg) 34%,#301e5c 110%);border-radius:50% 50% 46% 46% / 65% 65% 35% 35%;box-shadow:0 0 15px var(--egg);font-size:22px}
+#stage #world .hit.giantHit{width:calc(2.05 * var(--unit));height:calc(4.45 * var(--unit))}
+#stage #view #mapShortcuts #viewMe{position:absolute;bottom:calc(100% + 5px);left:138px;min-height:44px;width:90px;background:#442d59;color:#fff6da;border-color:#ffdb95;font-size:13px}
+#view.inOrbit #world>:not(canvas),#view.inOrbit>:not(#world):not(.orbitHUD){visibility:hidden!important;pointer-events:none!important}
+#view .orbitHUD:not([hidden]){position:absolute;inset:0;z-index:140;touch-action:none;user-select:none;display:flex;align-items:flex-end;justify-content:center;padding:7px;overflow:hidden}
+.orbitPad{position:absolute;inset:0;cursor:grab;touch-action:none}
+.orbitPad:active{cursor:grabbing}
+#view .orbitNav{display:flex;position:relative;gap:2px;max-width:100%;padding:3px;background:#261934ee;border:1px solid #ffe2af88;border-radius:14px}
+#view .orbitHUD button{position:static;pointer-events:auto;color:#fff4e4;font:700 13px Arial;min-height:44px;padding:0 13px;min-width:44px;border-radius:10px;border:0;background:transparent;touch-action:manipulation;cursor:pointer}
+#view .orbitHUD button[aria-pressed=true]{background:#ffdb93;color:#291c30}
+#view .orbitHUD .orbitExit{position:absolute;top:9px;right:9px;background:#342234ed;border:1px solid #ffe6ab}
+.orbitNote{position:absolute;top:13px;left:10px;background:#261934d9;color:white;padding:9px;font:12px Arial;border-radius:8px;pointer-events:none}
+@media(max-width:640px){#stage #view #mapShortcuts #viewMe{left:117px;width:77px}#view .orbitHUD button{padding:0 4px;font-size:12px;min-width:0;flex:1}#view .orbitNav{width:100%}.orbitNote{max-width:52%;font-size:11px}#view .orbitHUD .orbitExit{padding:0 12px}}
+
+#view .orbitHUD .orbitFace{position:absolute;top:9px;left:9px;background:#342234ed;border:1px solid #ffe6ab;padding:0 12px}
+#view .orbitNote{left:50%;transform:translateX(-50%);width:max-content;max-width:44%;text-align:center}
+@media(max-height:500px){#view .orbitNote{display:none}}

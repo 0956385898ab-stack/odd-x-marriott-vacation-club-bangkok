@@ -1,7 +1,7 @@
 // Clothing is attached to the moving body, hands and feet. Previews use detached clones.
 window.cast=people
 const club=window.club
-function clearDress(body){body.getObjectByName("skyCloud")?.removeFromParent();body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
+function clearDress(body){for(const j of [1,3]){const sleeve=body.children[j].children[0];if(sleeve.userData.bare){sleeve.material=mats[sleeve.userData.bare];delete sleeve.userData.bare}}body.getObjectByName("skyCloud")?.removeFromParent();body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
  let old=[];body.traverse(o=>{if(o.name==='garment')old.push(o)})
  for(let o of old)o.removeFromParent()
 }
@@ -33,6 +33,7 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.pollyDress){buttercream(body,layer,rig,limbs,fx);continue}
  if(it.polly){partyGift(it.slot,body,layer,fx);continue}
  if(it.coin){coinCostume(layer,rig,limbs,it,fx);continue}
  if(it.dusk){
@@ -285,4 +286,35 @@ function partyGift(slot,body,layer,fx){
   ball(head,.08,.6,0,.14,.2,.13,brown).rotation.z=-.58
   fx.push(t=>head.rotation.z=.13*Math.sin(t*2))
  }
+}
+
+let gatheredHem
+function buttercream(body,layer,rig,limbs,fx){
+ const ivory=0xffefbf
+ for(const d of [-1,1]){
+  const arm=limbs[d===1?3:1],sleeve=arm.children[0]
+  sleeve.userData.bare=sleeve.material.color.getHex();mats[sleeve.userData.bare]??=sleeve.material
+  sleeve.material=arm.children[1].material
+  box(layer,d*.311,1.18,.15,.068,.084,.51,ivory,.024).rotation.x=.41
+ }
+ box(layer,0,.962,0,.743,.537,.591,ivory,.11)
+ box(layer,0,.771,0,.774,.104,.601,0xffe7ac,.045)
+ if(!gatheredHem){
+  const points=[],indices=[],colors=[],N=240
+  const bands=[[.78,.377,.294,.005],[.735,.421,.34,.028],[.66,.505,.401,.048],[.47,.617,.49,.046],[.34,.65,.533,.033],[.284,.626,.504,.023],[.247,.564,.45,.017],[.27,.29,.236,0]]
+  bands.forEach(([y,w,z,depth],j)=>{
+   for(let i=0;i<N;i++){
+    const a=i*2*Math.PI/N,fold=Math.cos(30*a+.52*Math.sin(6*a)+j*.045),r=depth*fold
+    points.push((w+r)*Math.sin(a),y+(j>3?.018*Math.cos(10*a):0),(z+r)*Math.cos(a))
+    const tint=1-(1-fold)*depth*1.53
+    colors.push(tint,tint,tint)
+    const u=j*N+i,v=j*N+(i+1)%N
+    if(j)indices.push(u,v,u-N,v,v-N,u-N)
+   }
+  })
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals()
+  gatheredHem=new T.Mesh(geo,new T.MeshStandardMaterial({color:ivory,vertexColors:true,side:T.DoubleSide,roughness:.7}))
+ }
+ const hem=gatheredHem.clone();layer.add(hem);fx.push(t=>hem.rotation.y=.03*Math.sin(3*t))
 }

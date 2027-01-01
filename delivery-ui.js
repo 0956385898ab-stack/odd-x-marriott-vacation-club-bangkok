@@ -17,6 +17,20 @@
  function welcome(){
   const owner=me
   welcomed=owner
+  if(dressGift&&!pollyGift){
+   const p=panel('For Polly, with love','SPECIAL DELIVERY   /   № 02','parcelView clubPost')
+   p.prepend(add(p,'div','✉','postSeal'))
+   add(p,'p','A little sunshine, just for you.','postHello')
+   add(p,'p','Your buttercream halter dress has a softly gathered waist and a full skirt with tiny pleats. Your monkey hat, bubbles and banana ride will stay in Backpack.')
+   btn(p,'Confirm & wear my dress',async()=>{
+    if(owner!==me)return
+    await save('openDress')
+    if(owner!==me)return
+    holdUntil=Date.now()+20000
+    dialog.close();window.locatePerson(human(me));window.viewSelf()
+   },'primary').id='acceptDress'
+   return
+  }
   if(pollyGift){
    const p=panel('A surprise for Polly','SPECIAL DELIVERY   /   2027','parcelView clubPost')
    p.prepend(add(p,'div','✉','postSeal'))
@@ -28,7 +42,7 @@
     await save('openPolly')
     if(owner!==me)return
     window.pollyRevealUntil=performance.now()+15000;holdUntil=Date.now()+15000
-    dialog.close();window.locatePerson(human(me));toast('All five gifts saved to Backpack!')
+    dialog.close();window.locatePerson(human(me));toast('All five gifts saved to Backpack!');if(dressGift)welcomed=''
    },'primary').id='acceptPolly'
    return
   }
