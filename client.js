@@ -8,7 +8,8 @@ window.shopNames=shopNames
 const uid=a=>a.profile.id||'p'+(a.i+1), all=k=>records.filter(r=>r.kind===k),one=(k,id)=>all(k).find(r=>r.id===id)?.data
 const human=id=>window.cast?.find(a=>uid(a)===id),nameOf=id=>human(id)?.name||'Member',member=()=>!!me&&me!=='admin'
 const items=()=>goods.concat(window.deliveryGoods,all('item').map(r=>r.data)),product=id=>items().find(i=>i.id===id)
-const wardrobe=id=>Object.fromEntries(all('outfit').filter(r=>r.author===id&&r.data.item).map(r=>[r.data.slot,product(r.data.item)]))
+const rawWardrobe=id=>Object.fromEntries(all('outfit').filter(r=>r.author===id&&r.data.item).map(r=>[r.data.slot,product(r.data.item)]))
+const wardrobe=id=>{const w=rawWardrobe(id);return w.regalia?{regalia:w.regalia,...(w.cloud?{cloud:w.cloud}:{})}:w}
 const localDay=()=>new Date(Date.now()+25200000).toISOString().slice(0,10)
 const born=id=>one('profile',id)?.birthday===localDay().slice(5)
 function toast(s){let n=get('toast')||add(dialog.open?dialog:document.body,'div','','toast');n.id='toast';(dialog.open?dialog:document.body).append(n);n.textContent=s;clearTimeout(n.timer);n.timer=setTimeout(()=>n.remove(),4400)}
@@ -130,7 +131,7 @@ function inventory(){
  const owned=new Set(all('claim').filter(r=>r.recipient===me).map(r=>r.data.item))
  return [...items().filter(i=>owned.has(i.id)),...(window.magicInventory?.()||[])]
 }
-function maskedBySwimwear(id,i){return ['top','bottom','suit'].includes(i.slot)&&!!window.beachSuitName?.(human(id))}
+function maskedBySwimwear(id,i){return ['top','bottom','suit','regalia'].includes(i.slot)&&!!window.beachSuitName?.(human(id))}
 function isOn(i){return i.magic?i.worn:!maskedBySwimwear(me,i)&&wardrobe(me)[i.slot]?.id===i.id}
 async function togglePin(i){
  if(!member())return
@@ -152,7 +153,7 @@ function backpack(initial='All'){
  if(i.displayOnly&&/yukata|coat/i.test(i.name))return 'Outfits'
  if(i.displayOnly&&/buddy|neko/i.test(i.name))return 'Pets'
  if(i.magic)return /hat|crown|mask/i.test(i.name)?"Head":/pet|cat|owl|fox|ghost|rabbit/i.test(i.name)?'Pets':/robe|dress|outfit|costume|fashion/i.test(i.name)?'Outfits':/boots/i.test(i.name)?'Shoes':'Accessories'
- return ({top:'Tops',bottom:'Bottoms',suit:'Outfits',feet:'Shoes',shoes:'Shoes',pet:'Pets',hair:'Head',head:'Head',mask:'Head',eyes:'Head'})[i.slot]||'Accessories'
+ return ({regalia:'Outfits',top:'Tops',bottom:'Bottoms',suit:'Outfits',feet:'Shoes',shoes:'Shoes',pet:'Pets',hair:'Head',head:'Head',mask:'Head',eyes:'Head'})[i.slot]||'Accessories'
  }
  const groups=['All','Tops','Bottoms','Outfits','Shoes','Head','Accessories','Pets','Wearing']
  let filter=groups.includes(initial)?initial:'All'
@@ -184,6 +185,7 @@ function backpack(initial='All'){
 }
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
+ if(k===8)btn(p,'Coin Shop · Limited Sets',()=>window.coinShop(),'primary')
  if(member())btn(p,'Backpack',backpack)
  btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
@@ -194,7 +196,7 @@ function storeView(k){
  function preview(i,apply=false){
  if(saving)return
  for(const el of right.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.item===i.id))
- left.replaceChildren();let look=wardrobe(id),worn=!maskedBySwimwear(id,i)&&look[i.slot]?.id===i.id
+ left.replaceChildren();let look=wardrobe(id);if(look.regalia&&apply&&!i.coin)look={};let worn=!maskedBySwimwear(id,i)&&look[i.slot]?.id===i.id
  if(apply||!instant){if(i.slot==='suit'){delete look.top;delete look.bottom}else if(['top','bottom'].includes(i.slot))delete look.suit;look[i.slot]=i}
  const actor=human(id);if(actor)window.paintAvatar(left,actor,look,204,true);add(left,'h3',instant&&!apply&&!worn?'Current outfit':i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
  if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}

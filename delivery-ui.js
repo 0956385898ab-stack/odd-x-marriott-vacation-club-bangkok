@@ -38,6 +38,7 @@
   }
   const list=add(p,'div','','postList')
   for(const [title,copy] of [
+   ['New · ODD. Coin Club','Find TAKE COIN HERE in the Office. Collect 10 Coins every 24 hours and visit the Coin Shop at The Elite Collection for 20 full outfits with signature moves.'],
    ['A new look on Shopping Street','Try 12 new styles at the Hair Studio, from waist-length hair to twin braids. Pair white tails with black frames, tuxedo trousers and flip-flops.'],
    ['Mystery Delivery 2.0','20 new exclusives! Try hairstyles, tops, trousers, shoes and full outfits. Open My Delivery Collection to revisit past gifts.'],
    ['All aboard the Dragon Express','Board at any of the 13 stations. Choose Leave Express to get off near the closest stop.'],
@@ -165,5 +166,6 @@
   }
   choose(gifts[0])
  }
+ window.deferLetter=()=>{holdUntil=Date.now()+60000}
  entry.onclick=showLetter
 }

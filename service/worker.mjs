@@ -1,3 +1,4 @@
+import {wallet,coinSets} from './coins.mjs'
 import {guestRSVP} from './guest.mjs'
 import {openDelivery,prizeById} from './delivery.mjs'
 import {world} from './world.mjs'
@@ -48,7 +49,7 @@ export default {async fetch(req,env,ctx){
  if(me&&!admin&&await valid(me)&&!await sql("SELECT 1 FROM records WHERE kind='claim' AND recipient=? AND id LIKE '%_cloud-%'",me).first()){
   await sql("INSERT OR IGNORE INTO records(kind,id,author,recipient,body,stamp) SELECT 'claim',?||'_'||item,'club',?,json_object('item',item),? FROM (SELECT 'cloud-'||(count(*)%10) item FROM records WHERE kind='claim' AND id LIKE '%_cloud-%') WHERE NOT EXISTS(SELECT 1 FROM records WHERE kind='claim' AND recipient=? AND id LIKE '%_cloud-%')",me,me,Date.now(),me).run()
  }
- let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery','declined') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
+ let {results}=await sql("SELECT * FROM records WHERE (kind IN ('shortcut','delivery','declined') AND author=?) OR kind IN ('event','person','item') OR (kind='msg' AND (author=? OR recipient=?)) OR (kind IN ('claim','grant','mystery','japan') AND (recipient=? OR ?=1)) OR (kind IN ('coinMove','expression','magic','outfit','profile','post','comment','like','wall','rsvp') AND ?=1) ORDER BY stamp DESC",me||'',me||'',me||'',me||'',+admin,+!!me).all()
  if(me){
  const {results:guests}=await sql("SELECT id,recipient,stamp,body FROM records WHERE kind='guest' AND ?=1",1).all()
  for(const g of guests){const {name,arrival}=JSON.parse(g.body);results.push({...g,kind:'guest',author:'',body:JSON.stringify({name,arrival:admin?arrival:undefined})})}
@@ -60,6 +61,19 @@ export default {async fetch(req,env,ctx){
  }
  if(op==='photo'&&!me){let photo=await sql("SELECT src FROM photos WHERE id=? AND EXISTS(SELECT 1 FROM records WHERE kind='event' AND json_extract(body,'$.image')=?)",id,'asset:'+id).first();return reply({src:photo?.src})}
  if(!me)return reply({error:'Open your personal link to continue.'},401)
+ if(['wallet','collectCoins','redeemCoins'].includes(op)){
+  check(!admin&&await valid(me))
+  const result=await wallet(env.DB,me,op,id)
+  if(result.changed)notify([me])
+  return reply(result)
+ }
+ if(op==='coinMove'){
+  check(!admin&&await valid(me)&&coinSets.some(it=>it.id===id))
+  const now=Date.now()
+  const res=await sql("INSERT INTO records SELECT 'coinMove',?,?,?,?,? WHERE EXISTS(SELECT 1 FROM records WHERE kind='outfit' AND author=? AND json_extract(body,'$.item')=?) ON CONFLICT(kind,id) DO UPDATE SET body=excluded.body,stamp=excluded.stamp WHERE records.stamp<=?",me,me,'',JSON.stringify({item:id}),now,me,id,now-4500).run()
+  check(res.meta.changes,'Wait a moment before performing again.')
+  notify([]);return reply({now})
+ }
  if(op==='openDelivery'){
   check(!admin&&await valid(me))
   const result=await openDelivery(env.DB,me)
@@ -104,7 +118,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -145,11 +159,12 @@ if(op==='expression'){
  if(d.remove){changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",key,me,i.id))}
  else changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",key,me,me,JSON.stringify({slot:i.slot,item:i.id}),Date.now()))
  }
- if(!d.remove)for(const slot of ['suit','head','hair'])changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",me+'_'+slot,me))
+ if(!d.remove)for(const slot of ['suit','head','hair','regalia'])changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",me+'_'+slot,me))
  await env.DB.batch(changes)
  if(!d.remove)check((await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:'suit'}})})).ok)
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
+ if(it.coin)check(await get("claim",me+"_"+id),"Redeem this set first")
  if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")
  if(it.dusk)check(await get("claim",me+"_"+id))
  if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
@@ -159,6 +174,7 @@ if(op==='expression'){
  const changes=[]
  if(d.remove)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",keyFor(it.slot),me,id))
  else{
+ if(!it.coin&&['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
  const conflicts=it.slot==='suit'?['top','bottom']:['top','bottom'].includes(it.slot)?['suit']:[]
  for(const slot of conflicts)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",keyFor(slot),me))
  changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",keyFor(it.slot),me,me,JSON.stringify({slot:it.slot,item:id}),Date.now()))
@@ -166,7 +182,7 @@ if(op==='expression'){
  function keyFor(slot){return me+'_'+slot}
  await env.DB.batch(changes)
  if(!d.remove){
- const response=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:it.slot}})})
+ const response=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:it.coin?'suit':it.slot}})})
  check(response.ok,'Please refresh your wardrobe')
  }
  }else if(op==='rsvp'){

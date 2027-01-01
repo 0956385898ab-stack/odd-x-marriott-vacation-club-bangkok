@@ -1,0 +1,23 @@
+#world button.coinStation,#world button.coinStore,#world button.coinAction{min-height:44px;max-width:180px;border:2px solid #ffda73;border-radius:9px;background:#182727;color:#ffe585;font:bold 13px/1.2 system-ui;white-space:nowrap;z-index:26}
+#world button.coinStation{font-size:15px;letter-spacing:.05em;padding:10px 14px;box-shadow:0 0 14px #ffb02d,inset 0 0 8px #ee8b2d;text-shadow:0 0 6px #ff9d00;color:#fff5ac}
+#world button.coinAction{background:#692540;color:white;min-height:40px;font-size:12px}
+#modal.coinPage{width:min(92vw,720px);max-width:94vw;max-height:90dvh;text-align:center;border:2px solid #b99755;background:#fff8e9;color:#362719}
+#modal.coinPage #panel{padding:32px 20px 22px}
+#modal.coinPage h2{font:normal clamp(32px,5vw,48px)/1.1 Georgia;margin:10px 0}
+#modal.coinPage h3{font:normal 24px/1.1 Georgia;margin:12px 0}
+.coinBalance{background:#173832;color:#ffe191;font:bold 22px Georgia;padding:14px;margin:12px auto;width:fit-content;min-width:175px;border-radius:30px}
+.coinRules{max-width:460px;margin:16px auto;line-height:1.5}
+.coinSeal{background:#ffd16b;margin:auto;border:5px double #96591c;border-radius:50%;width:74px;height:74px;font:bold 34px/64px Georgia;color:#753919}
+.coinTime{font-variant-numeric:tabular-nums}
+.coinLayout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.coinList{display:grid;gap:5px;overflow:auto;max-height:48dvh;overscroll-behavior:contain}
+#modal.coinPage .coinRow{font:600 14px system-ui;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;border:0;background:#eee1ca;color:#3a251b;min-height:48px;cursor:pointer;padding:8px 10px}
+#modal.coinPage .coinRow[aria-pressed=true]{background:#173832;color:white}
+.coinRow span{white-space:nowrap}
+.coinStage{align-self:center}
+.coinMirror{background:radial-gradient(ellipse at center,#fffbee,#ead6ad);border:1px solid #d5ba88;border-radius:48% 48% 5px 5px;max-width:248px;margin:auto}
+.coinMirror canvas{display:block;width:100%;max-height:29dvh;object-fit:contain}
+#modal.coinPage button:not(#close){min-height:44px}
+@media(max-width:640px){.coinLayout{grid-template-columns:1fr;gap:10px}.coinList{max-height:27dvh}.coinMirror{max-width:155px}.coinMirror canvas{max-height:18dvh}#modal.coinPage #panel{padding:22px 13px}#modal.coinPage h3,.coinStage p,.coinBalance{margin:6px auto}.coinStage p{font-size:13px}.coinBalance{font-size:18px;padding:8px}}
+
+@media(max-width:640px){#world button.coinStation{font-size:12px;padding:7px 10px}#world button.coinAction{font-size:11px;min-height:44px}}

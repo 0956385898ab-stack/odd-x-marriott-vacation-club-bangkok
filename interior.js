@@ -5,6 +5,7 @@ function place(node,x,y,z){let [u,v]=project(x,y,z);node.style.left=u+'%';node.s
 function solid(x,z,w,d){obs.push([x,z,w/2,d/2])}
 B(0,-.5,4,68,1,56,wood);
 for(let i=0;i<48;i++)B(0,0,i-23.5,60,.05,.995,[0xe5c5a1,0xe9cba9,0xe2bf97][i%3],0);
+solid(7,-10,7.2,4);
 const hour=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',timeZone:'Asia/Bangkok'}).format(new Date()),night=hour>=19||hour<6;
 B(0,2,-22,68,5,.5,0x564033);
 for(let x=-32.5;x<34;x+=5){B(x,2.45,-21.65,4.8,4.3,.15,night?0x34394a:hour>16?0xf2bc94:0xb7d9dc);

@@ -33,6 +33,7 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.coin){coinCostume(layer,rig,limbs,it,fx);continue}
  if(it.dusk){
  const black=0x141628,steel=0x343b58,trim=0x8574c4,brass=0xffbf49
  if(it.slot==='mask'){
