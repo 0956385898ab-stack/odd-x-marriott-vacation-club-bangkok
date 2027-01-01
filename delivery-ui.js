@@ -26,7 +26,7 @@
     if(owner!==me)return
     await save('openDress')
     if(owner!==me)return
-    holdUntil=Date.now()+20000
+    welcomed='';holdUntil=Date.now()+20000
     dialog.close();window.locatePerson(human(me));window.viewSelf()
    },'primary').id='acceptDress'
    return
@@ -42,15 +42,15 @@
     await save('openPolly')
     if(owner!==me)return
     window.pollyRevealUntil=performance.now()+15000;holdUntil=Date.now()+15000
-    dialog.close();window.locatePerson(human(me));toast('All five gifts saved to Backpack!');if(dressGift)welcomed=''
+    dialog.close();window.locatePerson(human(me));toast('All five gifts saved to Backpack!');welcomed=''
    },'primary').id='acceptPolly'
    return
   }
-  const p=panel('What’s new in our world?', 'ODD.   /   CLUB POST   ·   01','parcelView clubPost')
+  const p=panel('What’s new in our world?', 'ODD.   /   CLUB POST   ·   02','parcelView clubPost')
   const seal=add(p,'div','✉','postSeal')
   seal.setAttribute('aria-hidden','true')
   p.prepend(seal)
-  add(p,'p','Hi '+nameOf(owner)+'! Here are a few things to try today.','postHello')
+  add(p,'p','Hi '+nameOf(owner)+'! Happy New Year 2027! Meet your dance partners, try an animal form or hatch a second companion.','postHello')
   const gift=inventory().find(it=>it.cloud)
   if(gift){
    const card=add(p,'div','','postGift')
@@ -67,17 +67,22 @@
   }
   const list=add(p,'div','','postList')
   for(const [title,copy] of [
-   ['New · ODD. Coin Club','Find TAKE COIN HERE in the Office. Collect 10 Coins every 24 hours and visit the Coin Shop at The Elite Collection for 20 full outfits with signature moves.'],
-   ['A new look on Shopping Street','Try 12 new styles at the Hair Studio, from waist-length hair to twin braids. Pair white tails with black frames, tuxedo trousers and flip-flops.'],
-   ['Mystery Delivery 2.0','20 new exclusives! Try hairstyles, tops, trousers, shoes and full outfits. Open My Delivery Collection to revisit past gifts.'],
-   ['All aboard the Dragon Express','Board at any of the 13 stations. Choose Leave Express to get off near the closest stop.'],
-   ['A different starting point','Your next visit may start in a different district. Tap Find Me to see where you landed.']
+   ['One minute, one dance','After a minute online, Mei Juan or Ya Zhu will lift you up for a dance once per visit. Busy playing? Finish first. Tap anywhere to leave. For an encore, double-tap either dancer and choose DANCE.'],
+   ['10 new animal forms · 100 Coins each','Become a snake, corgi, cat, rabbit, red panda, tiger, elephant, penguin, axolotl or moon fox. Try the move beside your character. Switch back in Backpack → Outfits.'],
+   ['30 outfits · Two Coin Shops','Collect 10 Coins every 24 hours at TAKE COIN HERE in the Office. Shop next door or at The Elite Collection in the Shopping District. Sets cost 50–100 Coins.'],
+   ['Room for two magical pets','Everyone, including managers, can hatch a second companion. Look for 10 new creatures at the Magical Creature Hatchery in The Witching World.'],
+   ['Tap to walk · Drag to teleport','Tap or double-tap open ground to walk. Drag your character to move instantly. Go To takes you to a district. Find Me locates you, and Find Colleague helps you spot a friend.'],
+   ['View Me · A closer look','Drag to rotate, pinch to zoom or choose 360° to spin. Tap Stop to pause the spin or Reset · Exit to return to the map.'],
+   ['Mystery Delivery · 20 new gifts','Discover new hair, tops, trousers, shoes and outfits. Open My Delivery Collection to see past deliveries.'],
+   ['Beachwear & holiday details','Your regular outfit returns when you leave Bali. Check your new look in Profile. Look out for New Year rainbows and smaller manager characters.'],
+   ...(owner==='p49'?[['Check · Your shortcut','Use Check beside Find Me to review player visits and interactions in the last 24 hours.']]:[])
   ]){
    const line=add(list,'div')
    add(line,'strong',title);add(line,'p',copy)
   }
   const actions=add(p,'div','','postActions')
-  btn(actions,'Try new hairstyles',()=>{if(owner===me)storeView(6)},'primary')
+  if(gift)p.append(p.querySelector('.postGift'))
+  btn(actions,'Open Coin Shop',()=>{if(owner===me)window.coinShop()},'primary')
   btn(actions,'Visit Shopping District',()=>{if(owner!==me)return;dialog.close();const go=get('go');go.value='Shopping District';go.onchange()})
   btn(actions,'Back to the world',()=>dialog.close())
   dialog.addEventListener('close',()=>{holdUntil=Date.now()+6000},{once:true})
@@ -98,7 +103,7 @@
   const key=me+'-'+(current()?.stamp||0)
   if(worldReady!==me||Date.now()<holdUntil)return
   if(welcomed!==me&&!guestInvite){
-   if(!dialog.open&&!document.hidden&&!human(me)?.liveRoom&&human(me))welcome()
+   if(!dialog.open&&!document.hidden&&!human(me)?.liveRoom&&human(me)&&!get('view')?.matches('.inOrbit,.duoScene'))welcome()
    return
   }
   if(ready&&!document.fullscreenElement&&key!==lastShown&&!dialog.open&&!human(me)?.liveRoom&&!document.hidden){

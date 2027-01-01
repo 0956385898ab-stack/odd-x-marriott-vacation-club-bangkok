@@ -71,10 +71,24 @@ window.duoSync=data=>{
  blocked=!!(data.pairs?.some(v=>v.host===id||v.guest===id)||data.bali?.play?.[id]||data.hk?.[id]||data.fz?.[id]?.jail||data.magic?.fx?.[id]||data.forms?.[id])
  
 }
+const letterOpen=()=>dialog.open&&dialog.classList.contains('parcelView')
+let showing=false
+function present(on){
+ if(showing===on)return
+ showing=on
+ dialog.classList.toggle('danceIntermission',on&&letterOpen())
+ if(on){
+  if(!visible&&letterOpen())view.scrollIntoView({block:'center'})
+  if(!reduced)view.animate([{filter:'brightness(1)'},{filter:'brightness(1.65) saturate(1.45)',offset:.22},{filter:'brightness(1)'}],{duration:550})
+ }else{
+  notice.hidden=true;view.classList.remove('duoScene');window.duoFocus=null
+  if(paused)render(0)
+ }
+}
 function dismiss(){
  const v=current()
  if(!active(v))return
- ignored=v.start;notice.hidden=true;view.classList.remove('duoScene');window.duoFocus=null
+ ignored=v.start;present(false)
  command('danceEnd','',{start:v.start})
 }
 for(const ev of ['pointerdown','keydown','click','wheel'])document.addEventListener(ev,e=>{
@@ -86,10 +100,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()})
 setInterval(async()=>{
  const a=mineActor(),t=performance.now()
  if(!a||document.hidden||!navigator.onLine)return
- if(active(current())){if(dialog.open||a.liveRoom||paused)dismiss();return}
- if(due<=0||requesting||nowLive()<due||retry>t||blocked||dialog.open||paused||!visible||view.classList.contains('inOrbit')||a.liveRoom||a.play||fingers.size||!a.root.visible||!a.body.visible)return
+ if(active(current())){
+  if(dialog.open&&!letterOpen()||a.liveRoom){dismiss();return}
+  present(true)
+  if(paused)render(0)
+  return
+ }
+ present(false)
+ if(due<=0||requesting||nowLive()<due||retry>t||blocked||(!letterOpen()&&(dialog.open||!visible))||a.liveRoom||a.play||fingers.size||!a.root.visible||!a.body.visible)return
  requesting=true;retry=t+3500
- try{await command('danceStart')}finally{requesting=false}
+ try{await command('danceStart');if(active(current()))present(true)}finally{requesting=false}
 },500)
 window.duoPose=()=>{
  window.duoFocus=null
@@ -99,7 +119,7 @@ window.duoPose=()=>{
   const dancing=a&&!a.liveRoom&&a.root.visible
   const sec=dancing?(now-entry[1].start)/1000:now/1000+i*3
   const t=reduced?0:sec,beat=t*(dancing?6:2),sway=sin(beat),spin=dancing?.52*sin(t*2.25)+Math.PI*2*Math.max(0,Math.min(1,(t-4)/2)):sin(t*.74)*.48
-  const lift=dancing?Math.min(1,sec*1.7,(12-sec)*1.7):0
+  const lift=dancing?Math.max(0,Math.min(1,sec*2.6,(12-sec)*1.7)):0
   const p=dancing?a.root.position:null
   const other=dancing&&Object.entries(dances).find(([,v])=>v.host!==i&&active(v))
   const near=other&&actorFor(other[0])?.root.position
@@ -113,7 +133,7 @@ window.duoPose=()=>{
    h.arms[j].rotation.x=dancing?-1.38-.12*lift:-.36+.28*sway*d
    h.arms[j].rotation.z=dancing?.54+.31*d:.46*d
   }
-  h.spark.forEach((o,k)=>{o.visible=!!dancing;if(dancing){o.position.set(1.38*sin(t*2+k*2.4),.25+(t*.85+k*.58)%2.75,1.15*cos(t*2+k*2.4));o.rotation.z=t+k}})
+  h.spark.forEach((o,k)=>{o.visible=!!dancing;if(dancing){o.position.set(1.38*sin(t*2+k*2.4),.25+(t*.85+k*.58)%2.75,1.15*cos(t*2+k*2.4));o.rotation.z=t+k;o.scale.setScalar(1+5*Math.max(0,1-sec))}})
   const [u,v]=project(x,y+8.35,z)
   h.tag.hidden=!h.root.visible||u<0||u>100||v<0||v>100
   h.hit.hidden=h.tag.hidden||!!dancing
@@ -127,8 +147,9 @@ window.duoPose=()=>{
   a.root.rotation.set(0,spin,0);a.body.rotation.set(0,0,(-.34+.12*sway)*lift)
   limbs.forEach((o,j)=>o.rotation.set(j<2?-.65:-.96+.38*sin(beat+j),0,j<2?(j?1:-1)*(1.5+.34*sway):0))
   if(a===mineActor()){
+   present(true)
    window.duoFocus={host:h.root,player:a,center:new T.Vector3(x+.6,y+4.45,z+.5),angle:-.22,tilt:.19}
-   const text=h.name+'  ·  Tap anywhere or press any key to leave'
+   const text=sec<1.6?h.name+' is here! Let’s dance!':h.name+'  ·  Tap anywhere or press any key to leave'
    if(notice.textContent!==text)notice.textContent=text
   }
  }

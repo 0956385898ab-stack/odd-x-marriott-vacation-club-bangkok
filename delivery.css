@@ -86,7 +86,7 @@
 .eggTray button:before{content:'✦';display:grid;place-items:center;margin:4px auto 14px;width:48px;height:65px;background:radial-gradient(circle at 33% 25%,white,var(--egg) 34%,#301e5c 110%);border-radius:50% 50% 46% 46% / 65% 65% 35% 35%;box-shadow:0 0 15px var(--egg);font-size:22px}
 #stage #world .hit.giantHit{width:calc(2.05 * var(--unit));height:calc(4.45 * var(--unit))}
 #stage #view #mapShortcuts #viewMe{position:absolute;bottom:calc(100% + 5px);left:138px;min-height:44px;width:90px;background:#442d59;color:#fff6da;border-color:#ffdb95;font-size:13px}
-#view.inOrbit #world>:not(canvas),#view.inOrbit>:not(#world):not(.orbitHUD){visibility:hidden!important;pointer-events:none!important}
+#view.inOrbit #world>:not(canvas),#view.inOrbit>:not(#world):not(.orbitHUD):not(.danceNotice){visibility:hidden!important;pointer-events:none!important}
 #view .orbitHUD:not([hidden]){position:absolute;inset:0;z-index:140;touch-action:none;user-select:none;display:flex;align-items:flex-end;justify-content:center;padding:7px;overflow:hidden}
 .orbitPad{position:absolute;inset:0;cursor:grab;touch-action:none}
 .orbitPad:active{cursor:grabbing}
@@ -108,3 +108,5 @@
 #world .duoTarget{width:clamp(32px,calc(3 * var(--unit)),128px);height:clamp(42px,calc(5 * var(--unit)),200px);border:0;background:transparent;padding:0}
 #world .duoName{pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #world .duoGo{background:#8c1951;color:white;min-height:44px;border:2px solid #ffe392;border-radius:20px;z-index:12;padding:6px 14px;font-weight:bold}
+
+#modal.danceIntermission,#modal.danceIntermission::backdrop{opacity:0!important;pointer-events:none!important}
