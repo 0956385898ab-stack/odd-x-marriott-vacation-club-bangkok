@@ -103,3 +103,8 @@
 #world .duoName{position:absolute;transform:translate(-50%,-100%);z-index:4;pointer-events:none;background:#ab285d;color:white;border:1px solid #ffe59c;border-radius:8px;padding:3px 7px;font:700 12px Arial;white-space:nowrap}
 #view.duoScene #world>:not(canvas),#view.duoScene>:not(#world):not(.danceNotice){visibility:hidden!important;pointer-events:none!important}
 #view .danceNotice:not([hidden]){position:absolute;z-index:160;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:93%;min-height:44px;padding:8px 18px;background:#682146ef;color:#fff8e9;border:1px solid #ffdc84;border-radius:26px;cursor:pointer;font:700 14px/1.25 Arial}
+
+#world .duoTarget,#world .duoGo{position:absolute;z-index:5;pointer-events:auto;touch-action:manipulation;transform:translate(-50%,-50%);cursor:pointer}
+#world .duoTarget{width:clamp(32px,calc(3 * var(--unit)),128px);height:clamp(42px,calc(5 * var(--unit)),200px);border:0;background:transparent;padding:0}
+#world .duoName{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#world .duoGo{background:#8c1951;color:white;min-height:44px;border:2px solid #ffe392;border-radius:20px;z-index:12;padding:6px 14px;font-weight:bold}

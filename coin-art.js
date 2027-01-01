@@ -1,3 +1,58 @@
+function animalForm(body,layer,it,fx){
+ const n=Number(it.id.slice(5))-20,c=parseInt(it.color.slice(1),16),white=0xfff6e7,ink=0x241e32,pink=0xff87a3,gold=0xffab25
+ for(const o of body.children)if(o!==layer&&o.name!=='skyCloud'){o.userData.beforeAnimal=o.visible;o.visible=false}
+ const g=group(layer,0,0,0),head=group(g,0,n===0?1.57:n===7?1.62:1.27,n===0?0:.38)
+ g.name='animalForm'
+ const oval=(p,x,y,z,w,h,d,k)=>roundJP(p,x,y,z,w,h,d,k)
+ const part=(p,x,y,z,w,h,d,k)=>box(p,x,y,z,w,h,d,k,.06)
+ const legs=[],coils=[]
+ if(n===0){
+  for(let j=0;j<15;j++)coils.push(oval(g,0,.24,0,.29,.245,.29,j%3?c:0xd6ef67))
+  part(head,0,-.24,.67,.064,.05,.41,0xf24662)
+ }else{
+  oval(g,0,n===7?.81:.72,-.13,.62,n===7?.78:.52,.79,c)
+  oval(g,0,.73,.39,.49,.49,.32,white)
+  for(const d of [-1,1]){
+   for(const z of n===7?[.36]:[-.58,.42])legs.push(part(g,d*.34,.24,z,.32,.46,.4,n===7?gold:n===4?ink:white))
+   if(n===7)oval(g,d*.64,.91,0,.16,.54,.23,c).rotation.z=d*.38
+  }
+  if(n!==7){
+   const tail=group(g,0,.76,-.76)
+   for(let j=0;j<5;j++)oval(tail,0,j*.13,-j*.14,n===3?.24:n===9?.3:.16,.19,.21,n===4||n===5?j%2?ink:c:j===4?white:c)
+   fx.push(t=>tail.rotation.y=.48*Math.sin(t*5))
+  }
+ }
+ part(head,0,0,0,1.24,.91,.94,c)
+ oval(head,0,-.2,.405,.49,.253,.177,n===0?0xbef381:white)
+ for(const d of [-1,1]){
+  if(n===6){
+   oval(head,d*.72,.04,0,.43,.51,.16,c)
+   oval(head,d*.78,.04,.14,.29,.38,.07,pink)
+  }else if(n===8){
+   for(let j=-1;j<=1;j++)part(head,d*.74,.26*j,0,.49,.12,.16,0xef447e).rotation.z=d*j*.52
+  }else if(n!==0&&n!==7){
+   const h=n===3?.85:n===4||n===5?.33:.5
+   const ear=group(head,d*.415,.4,0);ear.rotation.z=-d*(n===1?.47:.19)
+   oval(ear,0,h*.36,0,.205,h*.68,.16,c)
+   oval(ear,0,h*.36,.117,.113,h*.46,.064,pink)
+  }
+  if(n===4||n===7)oval(head,d*.276,.03,.46,.24,.28,.054,white)
+  if(n===5)for(let j=0;j<3;j++)part(head,d*.54,.34-j*.21,.48,.19,.069,.055,ink).rotation.z=d*.3
+  if(n===2||n===9)for(let j=0;j<2;j++)part(head,d*.54,-.17-j*.1,.51,.47,.025,.036,n===2?white:ink).rotation.z=d*(.15-j*.32)
+  oval(head,d*.285,.025,.522,.09,.126,.065,ink)
+  oval(head,d*.26,.069,.579,.03,.04,.02,white)
+ }
+ if(n===6)for(let j=0;j<6;j++)oval(head,0,-.16-j*.11,.58+j*j*.013,.145,.15,.14,c)
+ else if(n===7)part(head,0,-.13,.62,.39,.16,.32,gold)
+ else if(n!==0)oval(head,0,-.13,.583,.115,.076,.065,[2,3,8].includes(n)?pink:ink)
+ fx.push(t=>{
+  head.rotation.z=.07*Math.sin(t*3+n)
+  g.position.y=Math.abs(Math.sin(t*(n===3?5:3)))*(n===3?.24:.052)
+  legs.forEach((l,j)=>l.rotation.x=.23*Math.sin(t*6+j*3))
+  coils.forEach((o,j)=>o.position.set(j<9?.61*Math.sin(j*.68+t*.46):.12*Math.sin(t*3+j*.7),j<9?.25:.26+(j-8)*.19,j<9?.46*Math.cos(j*.68+t*.46):0))
+ })
+ fx.at(-1)(0)
+}
 function coinCostume(layer,rig,limbs,it,fx){
  const n=Number(it.id.slice(5)),c=parseInt(it.color.slice(1),16),gold=0xffcd52,white=0xfff7df,black=0x211e32,red=0xcf2535,ice=0x81edff
  const sides=[-1,1],b=(...p)=>box(layer,...p),ball=(x,y,z,r,col)=>roundJP(layer,x,y,z,r,r,r,col)
@@ -174,7 +229,7 @@ window.coinPose=a=>{
   if(a.showFx){a.showFx.removeFromParent();a.showFx=null}
   return
  }
- const n=+it.id.slice(5),t=age/4,c=colors[n]
+ const n=+it.id.slice(5),t=age/4,c=colors[n]??parseInt(it.color.slice(1),16)
  if(!a.showFx){
   const g=a.showFx=group(a.root,0,0,0)
   for(let j=0;j<(it.price===100?30:17);j++){
@@ -206,7 +261,14 @@ window.coinPose=a=>{
  }
  if(n===5||n===9)a.body.traverse(o=>{if(o.name==='coinWing'){const old=o.rotation.y;o.rotation.y=amp*Math.sin(f)*.98;coinUndo.push(()=>o.rotation.y=old)}})
  const b=a.body,rot=b.rotation.clone(),pos=b.position.clone(),arm=a.arms[1],old=arm.rotation.clone()
- if(n===4||n===16){b.rotation[n===4?'x':'y']+=t*Math.PI*(n===4?2:6);b.position.y+=amp*(n===4?4.5:.8)}
+ if(it.animal){
+  const k=n-20
+  b.rotation.y+=k===0||k===4?t*6.283:Math.sin(f)*amp*.39
+  b.rotation.z+=amp*Math.sin(f*(1+k*.13))*(k===7?.48:.18)
+  b.position.y+=amp*(k===3||k===9?3.4:1.2)*Math.abs(Math.sin(t*Math.PI*(1+k%3)))
+  b.rotation.x+=amp*[.3,-.36,.55,.1,.12,-.75,-.5,.1,.3,-.25][k]
+ }
+ else if(n===4||n===16){b.rotation[n===4?'x':'y']+=t*Math.PI*(n===4?2:6);b.position.y+=amp*(n===4?4.5:.8)}
  else if(n===11){b.rotation.x+=.62*amp;arm.rotation.x=-2.6*amp}
  else if(n===15){arm.rotation.x=-1.5;arm.rotation.z=Math.sin(f)}
  else if(n===14||n===17){b.rotation.y+=Math.sin(f)*.8;arm.rotation.z=1.8}

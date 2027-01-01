@@ -91,6 +91,7 @@ export async function world(self,input){
  if(advanceF(w,now))changed=true
  w.dances??={}
  w.danceDue??={}
+ if(me&&me!=='admin'&&action!=='snapshot'&&(!w.seen[me]||w.danceDue[me]==null||w.danceDue[me]>now+60000))w.danceDue[me]=now+60000
  for(const [uid,v] of Object.entries(w.dances)){
   if(v.until<=now||find(w,uid)||!w.seen[uid]||w.pairs.some(p=>p.host===uid||p.guest===uid)){delete w.dances[uid];changed=true}
  }
@@ -125,10 +126,10 @@ export async function world(self,input){
  }else if(action==='danceStart'){
   const due=w.danceDue[me]||0
   const taken=Object.values(w.dances).map(v=>v.host)
-  const first=w.nextDancer||0,host=taken.includes(first)?1-first:first
-  if(!r&&!pairOf(me)&&!w.hk[me]&&!w.bali.play[me]&&!w.fz[me]?.jail&&now>=due&&!taken.includes(host)){
+  const manual=d.partner===0||d.partner===1,first=w.nextDancer||0,host=manual?d.partner:taken.includes(first)?1-first:first
+  if(!r&&!pairOf(me)&&!w.hk[me]&&!w.bali.play[me]&&!w.fz[me]?.jail&&!w.dances[me]&&(manual||due>0&&now>=due)&&!taken.includes(host)){
    w.dances[me]={host,start:now,until:now+12000}
-   w.nextDancer=1-host;w.danceDue[me]=now+300000
+   w.nextDancer=1-host;w.danceDue[me]=-1
   }
  }else if(action==='streetWear'){
  const slot=d.slot,g=w.bali.gear[me],m=w.magic.gear[me]

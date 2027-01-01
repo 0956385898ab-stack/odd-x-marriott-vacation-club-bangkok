@@ -8,7 +8,7 @@ test('Coin club: server clock, balance, member isolation, duplicate and overdraf
  s.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
  const db={prepare:q=>({bind:(...args)=>()=>q.startsWith('SELECT')?{results:s.prepare(q).all(...args)}:{meta:s.prepare(q).run(...args)}}),batch:xs=>xs.map(x=>x())}
  const t=1900000000000
- assert.equal(coinSets.length,20)
+ assert.equal(coinSets.length,30)
  assert.equal((await wallet(db,'a','wallet','',t)).balance,30)
  const claim=now=>wallet(db,'a','collectCoins','',now)
  assert.equal((await claim(t)).balance,40)

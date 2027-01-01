@@ -1,7 +1,8 @@
 // Clothing is attached to the moving body, hands and feet. Previews use detached clones.
 window.cast=people
 const club=window.club
-function clearDress(body){for(const j of [1,3]){const sleeve=body.children[j].children[0];if(sleeve.userData.bare){sleeve.material=mats[sleeve.userData.bare];delete sleeve.userData.bare}}body.getObjectByName("skyCloud")?.removeFromParent();body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
+function clearDress(body){for(const o of body.children)if(o.userData.beforeAnimal!==undefined){o.visible=o.userData.beforeAnimal;delete o.userData.beforeAnimal}
+for(const j of [1,3]){const sleeve=body.children[j].children[0];if(sleeve.userData.bare){sleeve.material=mats[sleeve.userData.bare];delete sleeve.userData.bare}}body.getObjectByName("skyCloud")?.removeFromParent();body.userData.lift=0;body.userData.shoe=-1;for(let j of [0,2])body.children[j].children[1].visible=!body.children[j].getObjectByName("moonBoot");
  let old=[];body.traverse(o=>{if(o.name==='garment')old.push(o)})
  for(let o of old)o.removeFromParent()
 }
@@ -35,6 +36,7 @@ function dress(body,look,birthday){
  if(!it)continue
  if(it.pollyDress){buttercream(body,layer,rig,limbs,fx);continue}
  if(it.polly){partyGift(it.slot,body,layer,fx);continue}
+ if(it.animal){animalForm(body,layer,it,fx);continue}
  if(it.coin){coinCostume(layer,rig,limbs,it,fx);continue}
  if(it.dusk){
  const black=0x141628,steel=0x343b58,trim=0x8574c4,brass=0xffbf49

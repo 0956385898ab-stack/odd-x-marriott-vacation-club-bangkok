@@ -41,10 +41,27 @@ function dancer(name,index){
  O(.4,2.27,.47,.098,.098,.061,gold)
  for(let i=0;i<9;i++)spark.push(box(root,0,0,0,.05,.11,.05,i%2?gold:swim))
  const tag=add(world,'span',name,'duoName')
- return {root,body,arms,legs,tag,spark,name}
+ const hit=add(world,'button','','duoTarget'),go=add(world,'button','DANCE','duoGo')
+ hit.type=go.type='button';hit.setAttribute('aria-label',name+' · double-tap to dance')
+ hit.hidden=go.hidden=true
+ let at=-1000
+ for(const el of [hit,tag,go]){
+  for(const ev of ['pointerdown','pointerup','pointermove','dblclick'])el.addEventListener(ev,e=>e.stopPropagation())
+  if(el!==go)el.onclick=e=>{
+   if(e.detail===0||e.timeStamp-at<600){for(const h of hosts)h.go.hidden=true;go.hidden=false;at=-1000}else at=e.timeStamp
+  }
+ }
+ go.onclick=async()=>{
+  if(!mineActor())return club.toast('Open your personal link to dance.')
+  if(blocked||mineActor().liveRoom)return club.toast('Leave your activity first.')
+  go.hidden=true
+  await command('danceStart','',{partner:index})
+  if(!active(current()))club.toast(name+' is busy. Try again shortly.')
+ }
+ return {root,body,arms,legs,tag,spark,name,hit,go}
 }
 hosts.push(dancer('Mei Juan',0),dancer('Ya Zhu',1))
-let dances={},due=0,blocked=false,who='',spent=0,previous=performance.now(),retry=0,ignored=0,requesting=false
+let dances={},due=0,blocked=false,retry=0,ignored=0,requesting=false
 const current=()=>dances[myUid()]
 const active=v=>v&&v.until>nowLive()&&v.start!==ignored
 window.dancingNow=a=>!!active(dances[club.uid(a)])
@@ -52,12 +69,12 @@ window.duoSync=data=>{
  dances=data.dances||{};due=data.danceDue||0
  const id=myUid()
  blocked=!!(data.pairs?.some(v=>v.host===id||v.guest===id)||data.bali?.play?.[id]||data.hk?.[id]||data.fz?.[id]?.jail||data.magic?.fx?.[id]||data.forms?.[id])
- if(active(current()))spent=0
+ 
 }
 function dismiss(){
  const v=current()
  if(!active(v))return
- ignored=v.start;spent=0;notice.hidden=true;view.classList.remove('duoScene');window.duoFocus=null
+ ignored=v.start;notice.hidden=true;view.classList.remove('duoScene');window.duoFocus=null
  command('danceEnd','',{start:v.start})
 }
 for(const ev of ['pointerdown','keydown','click','wheel'])document.addEventListener(ev,e=>{
@@ -65,19 +82,14 @@ for(const ev of ['pointerdown','keydown','click','wheel'])document.addEventListe
  if(e.cancelable)e.preventDefault()
  e.stopImmediatePropagation();dismiss()
 },true)
-document.addEventListener('visibilitychange',()=>{previous=performance.now();if(document.hidden)dismiss()})
-const key=()=> 'odd.dance.elapsed.'+who
-function remember(){if(who)try{sessionStorage.setItem(key(),String(spent))}catch{}}
-addEventListener('pagehide',remember)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()})
 setInterval(async()=>{
- const a=mineActor(),t=performance.now(),delta=t-previous;previous=t
+ const a=mineActor(),t=performance.now()
  if(!a||document.hidden||!navigator.onLine)return
- if(who!==myUid()){who=myUid();spent=0;try{spent=Math.min(300000,Number(sessionStorage.getItem(key()))||0)}catch{}}
- if(active(current())){spent=0;remember();if(dialog.open||a.liveRoom||paused)dismiss();return}
- spent+=Math.min(delta,1500)
- if(spent<300000||requesting||nowLive()<due||retry>t||blocked||dialog.open||paused||!visible||view.classList.contains('inOrbit')||a.liveRoom||a.play||a.seat||a.next||a.path?.length||fingers.size||!a.root.visible||!a.body.visible)return
+ if(active(current())){if(dialog.open||a.liveRoom||paused)dismiss();return}
+ if(due<=0||requesting||nowLive()<due||retry>t||blocked||dialog.open||paused||!visible||view.classList.contains('inOrbit')||a.liveRoom||a.play||fingers.size||!a.root.visible||!a.body.visible)return
  requesting=true;retry=t+3500
- try{await command('danceStart');if(active(current())){spent=0;remember()}}finally{requesting=false}
+ try{await command('danceStart')}finally{requesting=false}
 },500)
 window.duoPose=()=>{
  window.duoFocus=null
@@ -104,7 +116,9 @@ window.duoPose=()=>{
   h.spark.forEach((o,k)=>{o.visible=!!dancing;if(dancing){o.position.set(1.38*sin(t*2+k*2.4),.25+(t*.85+k*.58)%2.75,1.15*cos(t*2+k*2.4));o.rotation.z=t+k}})
   const [u,v]=project(x,y+8.35,z)
   h.tag.hidden=!h.root.visible||u<0||u>100||v<0||v>100
-  if(!h.tag.hidden)place(h.tag,x,y+8.35,z)
+  h.hit.hidden=h.tag.hidden||!!dancing
+  if(h.hit.hidden)h.go.hidden=true
+  if(!h.tag.hidden){place(h.tag,x,y+8.35,z);place(h.hit,x,y+4,z);place(h.go,x,y+1,z)}
   if(!dancing)continue
   const pos=p.clone(),q=a.root.quaternion.clone(),rot=a.body.quaternion.clone(),limbs=[...a.arms,...a.legs],before=limbs.map(o=>o.quaternion.clone())
   undo.push(()=>{p.copy(pos);a.root.quaternion.copy(q);a.body.quaternion.copy(rot);limbs.forEach((o,j)=>o.quaternion.copy(before[j]))})
