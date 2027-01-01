@@ -147,6 +147,7 @@ if(op==='expression'){
  }
  if(!d.remove)for(const slot of ['suit','head','hair'])changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",me+'_'+slot,me))
  await env.DB.batch(changes)
+ if(!d.remove)check((await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:'suit'}})})).ok)
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
  if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")

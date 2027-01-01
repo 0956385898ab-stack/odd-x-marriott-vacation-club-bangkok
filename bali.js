@@ -147,7 +147,7 @@ function menu(mode){
  add(content,'small','MARRIOTT   /   BALI NUSA DUA')
  add(content,'h2',{shop:'Bali Exclusive Boutique',bag:'Bali Collection',ride:'Choose your float',wear:'Beachwear'}[mode])
  const shelf=mode==='shop'||mode==='bag'
- add(content,'p',shelf?'Free forever · Equip from your Backpack to wear across all maps.':'Just for this beach visit · Your usual outfit stays saved.')
+ add(content,'p',shelf?'Free forever · Swimwear chosen here lasts for this visit. Equip it outside Bali to wear it everywhere.':'Just for this beach visit · Your usual outfit stays saved.')
  const leave=actionButton(content,mode==='shop'?'LEAVE SHOP':'Close',()=>dialog.close())
  leave.className='chip'
  if(mode==='shop')dialog.addEventListener('close',closeShop,{once:true})
@@ -157,7 +157,7 @@ function menu(mode){
  const all=mode==='ride'?rideChoices:mode==='wear'?suitChoices:mode==='bag'?state.bag:baliItems.map((_,i)=>i)
  if(!all.length)add(list,'p','Collect free pieces at the Bali Exclusive Boutique.')
  for(const i of all){
- const row=add(list,'div','','baliItem'),have=state.bag.includes(i),on=state.gear[myUid()]?.[baliSlot(i)]===i
+ const row=add(list,'div','','baliItem'),have=state.bag.includes(i),on=beachOn(i)
  add(row,'strong',baliItems[i])
  const b=actionButton(row,shelf?have?on?'Unequip':'Equip':'Collect free':mode==='ride'?'Ride':'Wear',async()=>{
  b.disabled=true
@@ -170,7 +170,7 @@ function menu(mode){
  }
  update()
 }
-window.beachItems=()=>state.bag.map(i=>({name:baliItems[i],slot:baliSlot(i),worn:state.gear[myUid()]?.[baliSlot(i)]===i,toggle:()=>send('equip',i)}))
+window.beachItems=()=>state.bag.map(i=>({name:baliItems[i],slot:baliSlot(i),worn:beachOn(i),toggle:()=>send('equip',i)}))
 window.baliBag=()=>menu('bag')
 const chairs=Array.from({length:6},(_,i)=>{
  const el=actionButton(world,'Relax',()=>send('relax',i))
@@ -311,12 +311,35 @@ function dressBeach(a,g,suit,gear,drink,ride){
  if(ride!=null){const m=group(g,0,.38,0);m.scale.setScalar(.74);mount(m,ride)}
  return limbs
 }
+// The beach look is a temporary layer. Only a suit equipped off the beach travels.
+function suitFor(a){
+ if(!a)return
+ const id=club.uid(a),pt=a.root.position
+ const suit=beach(pt.x,pt.z)?state.style?.[id]??5:state.gear[id]?.suit
+ return suit===-1?undefined:suit
+}
+function beachOn(i){
+ return (baliSlot(i)==='suit'?suitFor(mineActor()):state.gear[myUid()]?.[baliSlot(i)])===i
+}
+window.restoreStreet=()=>send('street')
+window.beachSuitName=a=>baliItems[suitFor(a)]
+window.beachPortrait=(a,b)=>{
+ const id=club.uid(a),gear=state.gear[id]||{},suit=suitFor(a)
+ if(suit==null&&!Object.keys(gear).length)return
+ const g=group(b,0,0,0);g.name='baliLook';g.userData.swim=suit!=null
+ dressBeach({legs:[b.children[0],b.children[2]]},g,suit,gear,false,gear.float)
+ return g
+}
 window.baliPose=a=>{
  const id=club.uid(a),pt=a.root.position,here=beach(pt.x,pt.z),p=state.play[id],gear=state.gear[id]||{}
- if(!here&&!Object.keys(gear).length&&!ward.has(a))return
+ if(!here&&!Object.keys(gear).length&&!ward.has(a)&&a.lastSwim==null)return
  const water=here&&pt.z<shore(pt.x)&&!(Math.abs(pt.x+334)<1.65||Math.abs(pt.x+287)<1.65)&&!(Math.abs(pt.x+306)<8&&pt.z>=-12)
  const ride=a.play||a.seat||p?.key==='relax'?null:p?.key==='ride'?p.item:gear.float
- const suit=here?state.style?.[id]??5:gear.suit
+ const suit=suitFor(a)
+ if(a.lastSwim!==suit){
+  a.lastSwim=suit
+  if(dialog.open&&content.querySelector('.facePreview')?.dataset.portraitOwner===id)queueMicrotask(()=>window.refreshPanel?.())
+ }
  const look={...gear};if(p?.key==='relax')look.eyes??=0
  const key=JSON.stringify([look,suit,p?.key,ride])
  let r=ward.get(a)

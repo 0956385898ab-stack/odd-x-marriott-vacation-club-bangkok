@@ -15,12 +15,21 @@ export function resetBali(w){
 export function baliAction(w,id,d,now){
  const {bag,gear,play}=w.bali,i=d.item,k=d.key
  const check=(v,msg='Invalid beach choice')=>{if(!v)throw Error(msg)}
+ if(k==='street'){
+  if(gear[id])delete gear[id].suit
+  if(beach(w.moves[id]?.x,w.moves[id]?.z))(w.bali.style??={})[id]=-1
+  return
+ }
  if(k==='equip'||k==='claim'){
  check(Number.isInteger(i)&&!!baliItems[i])
  if(k==='claim'){bag[id]??=[];if(!bag[id].includes(i))bag[id].push(i);return}
  check(bag[id]?.includes(i))
  const slot=baliSlot(i),g=gear[id]??={}
- if(slot==='suit'&&beach(w.moves[id]?.x,w.moves[id]?.z))(w.bali.style??={})[id]=g[slot]===i?5:i
+ if(slot==='suit'&&beach(w.moves[id]?.x,w.moves[id]?.z)){
+  const styles=w.bali.style??={}
+  styles[id]=(styles[id]??5)===i?-1:i
+  return
+ }
  if(k==='equip'&&g[slot]===i)delete g[slot];else g[slot]=i
  return
  }

@@ -99,6 +99,12 @@ function expressionPanel(p,id,own){
  draw()
  window.refreshPanel=()=>{if(wrap.isConnected&&(!own||me===id))draw()}
 }
+function streetButton(p,after){
+ const owner=me
+ return btn(p,'Wear my regular clothes',async()=>{
+  if(me===owner&&await window.restoreStreet()&&me===owner)after()
+ },'chip')
+}
 function profile(a){
  let id=uid(a),info=one('profile',id)||{},p=panel(a.name+(a.profile.giantBadge?' · 管理員':''),a.profile.department),own=id===me
  if(!own&&member())window.offerCarry?.(p,id)
@@ -106,7 +112,15 @@ function profile(a){
  if(info.status)add(p,'blockquote',info.status)
  if(info.bio)add(p,'p',info.bio)
  if(info.birthday)add(p,'p','Birthday · '+info.birthday+(born(id)?'  🎂 Happy birthday!':''))
- add(p,'p','Wearing · '+(Object.values(wardrobe(id)).map(i=>i.name).join(', ')||'Original outfit'))
+ const label=add(p,'p',''),refreshFace=window.refreshPanel
+ const restore=own?streetButton(p,()=>window.refreshPanel?.()):null
+ function updateWearing(){
+  const names=Object.values(wardrobe(id)).filter(i=>i&&!maskedBySwimwear(id,i)).map(i=>i.name)
+  const swim=window.beachSuitName?.(a);if(swim)names.unshift(swim);if(restore)restore.hidden=!swim
+  label.textContent='Wearing · '+(names.join(', ')||'Original outfit')
+ }
+ updateWearing()
+ window.refreshPanel=()=>{refreshFace?.();updateWearing()}
  if(info.display?.length)add(p,'p','Collection · '+info.display.map(i=>product(i)?.name).join(' · '))
  if(own)myTools(p)
  else btn(p,'Send Message',()=>member()?conversation(id):locked(p),'primary')
@@ -131,7 +145,8 @@ function inventory(){
  const owned=new Set(all('claim').filter(r=>r.recipient===me).map(r=>r.data.item))
  return [...items().filter(i=>owned.has(i.id)),...(window.magicInventory?.()||[])]
 }
-function isOn(i){return i.magic?i.worn:wardrobe(me)[i.slot]?.id===i.id}
+function maskedBySwimwear(id,i){return ['top','bottom','suit'].includes(i.slot)&&!!window.beachSuitName?.(human(id))}
+function isOn(i){return i.magic?i.worn:!maskedBySwimwear(me,i)&&wardrobe(me)[i.slot]?.id===i.id}
 async function togglePin(i){
  if(!member())return
  if(i.magic)await window.toggleMagic(i)
@@ -143,6 +158,7 @@ function backpack(initial='All'){
  if(!member())return locked(p)
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
  const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
+ const restore=streetButton(preview,()=>backpack(initial))
  btn(preview,'Face & Body',()=>window.niuStudio(false));btn(preview,'Expressions',faces);btn(preview,'My Pet',()=>window.showPet())
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
@@ -168,6 +184,7 @@ function backpack(initial='All'){
  }
  for(let name of groups)btn(nav,name,()=>{filter=name;draw()})
  function draw(){
+  restore.hidden=!window.beachSuitName?.(human(me))
   rack.replaceChildren()
   for(let b of nav.children)b.setAttribute('aria-pressed',b.textContent===filter)
   const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems(),...window.jpItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&i.name.toLowerCase().includes(search.value.toLowerCase()))
@@ -192,7 +209,7 @@ function storeView(k){
  function preview(i,apply=false){
  if(saving)return
  for(const el of right.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.item===i.id))
- left.replaceChildren();let look=wardrobe(id),worn=look[i.slot]?.id===i.id
+ left.replaceChildren();let look=wardrobe(id),worn=!maskedBySwimwear(id,i)&&look[i.slot]?.id===i.id
  if(apply||!instant){if(i.slot==='suit'){delete look.top;delete look.bottom}else if(['top','bottom'].includes(i.slot))delete look.suit;look[i.slot]=i}
  const actor=human(id);if(actor)window.paintAvatar(left,actor,look,204,true);add(left,'h3',instant&&!apply&&!worn?'Current outfit':i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
  if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}
@@ -212,7 +229,7 @@ function storeView(k){
  },'primary')
  left.insertBefore(button,note)
  if(instant&&apply&&!worn)button.click()
- if(window.inBali?.(actor?.root.position.x,actor?.root.position.z))add(left,'small','Beachwear stays on in Bali. Your outfit appears when you leave.')
+
  }
  }
  for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}

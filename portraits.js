@@ -7,8 +7,11 @@ function model(a,look,street=false){
  let b=a.body.clone();b.visible=true;b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
  dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift
- const bali=b.getObjectByName('baliLook')
- if(street)bali?.removeFromParent();else if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
+ b.getObjectByName('baliLook')?.removeFromParent()
+ for(const leg of [b.children[0],b.children[2]])leg.getObjectByName('baliShoe')?.removeFromParent()
+
+ const bali=street?null:window.beachPortrait?.(a,b)
+ if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
  return b
 }
 window.paintAvatar=(p,a,look,size,street=false)=>{
