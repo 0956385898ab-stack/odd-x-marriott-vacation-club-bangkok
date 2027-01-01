@@ -35,6 +35,16 @@ export default {async fetch(req,env,ctx){
   check(raw.length<2048)
   return reply(await guestRSVP({op,id,d,sql,db:env.DB,admin,event,digest,ip:req.headers.get('CF-Connecting-IP')||'local',notify,check}))
  }
+ if(op==='visit'){
+  check(me&&!admin&&await valid(me))
+  await sql("INSERT INTO records VALUES('visit',?,?,'','{}',?) ON CONFLICT(kind,id) DO UPDATE SET stamp=excluded.stamp WHERE records.stamp<excluded.stamp-30000",me,me,Date.now()).run()
+  return reply({ok:true})
+ }
+ if(op==='checkVisits'){
+  if(me!=='p49')return reply({error:'Not permitted'},403)
+  const {results}=await sql("SELECT id,stamp FROM records WHERE kind='visit' AND stamp>? ORDER BY stamp DESC",Date.now()-86400000).all()
+  return reply({visits:results})
+ }
  if(op==='identity')return reply({me:me||''})
  if(op==='arena'){
  const action=d.action

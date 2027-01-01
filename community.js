@@ -58,6 +58,7 @@ async function sync(){
  if(n===1||was!==me||JSON.stringify(before)!==JSON.stringify(records)){
  window.updateCast?.();nextActivity();feedView();if(dialog.open)window.refreshPanel?.()
  }
+ if(was!==me){lastVisit=0;recordVisit();window.refreshCheck?.()}
  window.memberChanged?.(was,me);window.deliveryTime?.(res.serverTime);get('bells').textContent='Notifications'+(unread()?' · '+unread():'');get('mail').textContent='My Messages'+(unread()?' ('+unread()+')':'');get('mine').textContent=me==='admin'?'Admin':me?nameOf(me)+(unread()?' · '+unread():''):'My Space'
 }
 const cachePic=new Map()
@@ -237,7 +238,34 @@ function storeView(k){
  for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment.find(isOn)||assortment[0]);else add(left,'p','No items collected yet.')
 }
-window.club={isOn,togglePin,faces,backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
+let lastVisit=0
+function recordVisit(){
+ if(!member()||document.hidden||Date.now()-lastVisit<60000)return
+ lastVisit=Date.now()
+ rpc('visit').catch(()=>{lastVisit=0})
+}
+for(const ev of ['pointerdown','keydown','wheel','visibilitychange'])document.addEventListener(ev,e=>{if(e.isTrusted)recordVisit()},{capture:true,passive:true})
+async function showVisits(){
+ if(me!=='p49')return
+ window.deferLetter?.()
+ const p=panel('Last 24 hours','CHECK   /   BANGKOK TIME')
+ add(p,'p','Last personal link visit or interaction. Automatic character movement is excluded.')
+ const block=add(p,'div')
+ btn(p,'Refresh',showVisits)
+ block.textContent='Loading…'
+ try{
+  const {visits}=await rpc('checkVisits')
+  if(me!=='p49'||!block.isConnected)return
+  block.textContent=''
+  add(block,'b',visits.length+' players')
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+  for(const v of visits){
+   const row=add(block,'div','','checkRow')
+   add(row,'strong',nameOf(v.id));add(row,'span',fmt.format(v.stamp))
+  }
+ }catch{block.textContent='Unable to load visits. Please refresh.'}
+}
+window.club={showVisits,isOn,togglePin,faces,backpack,member,save,rpc,toast,sync,current:()=>me,unread:()=>unread(),profile,storeView,uid,wardrobe,born,one,all}
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 

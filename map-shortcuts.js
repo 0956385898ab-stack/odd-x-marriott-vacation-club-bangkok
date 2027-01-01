@@ -22,4 +22,16 @@ addEventListener('DOMContentLoaded',()=>{
  pack.type='button';pack.id='quickPack';pack.textContent='Backpack'
  pack.onclick=()=>window.club.backpack()
  bar.append(pack)
+ const search=document.createElement('button')
+ search.id='quickColleague';search.textContent='Find Colleague'
+ search.onclick=()=>{document.getElementById('dept').value='';document.getElementById('find').click()}
+ bar.append(search)
+ window.refreshCheck=()=>{
+  document.getElementById('alexCheck')?.remove()
+  if(window.club?.current()!=='p49')return
+  const b=document.createElement('button')
+  b.id='alexCheck';b.textContent='Check';b.onclick=window.club.showVisits
+  bar.append(b)
+ }
+ window.refreshCheck()
 })
