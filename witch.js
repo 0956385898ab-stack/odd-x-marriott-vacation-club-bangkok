@@ -1,7 +1,7 @@
 import witchCfg from './witch.json'
 {
 const {sites:S,goods,pets}=witchCfg,root=group(scene,0,0,0),B=box,G=group,O=roundJP,pi=Math.PI,tau=2*pi,si=Math.sin,co=Math.cos
-const gold=0xffce65,pink=0xff5da9,blue=0x56eafa,indigo=0x302451,violet=0x814cdc,white=0xfff1da,jade=0x34dcad,dark=0x181332,red=0xef554e,pal=[red,blue,violet,jade,pink,gold,white],petColors=[red,blue,pink,0xff9237,white,0xc589ff,jade,0xccedff,0x87ceff,0xcd9376,violet,red,gold,0xffc7db,0x7463ac,0xffed91]
+const gold=0xffce65,pink=0xff5da9,blue=0x56eafa,indigo=0x302451,violet=0x814cdc,white=0xfff1da,jade=0x34dcad,dark=0x181332,red=0xef554e,pal=[red,blue,violet,jade,pink,gold,white],petColors=[red,blue,pink,0xff9237,white,0xc589ff,jade,0xccedff,0x87ceff,0xcd9376,violet,red,gold,0xffc7db,0x7463ac,0xffed91,jade,0xff9eb9,0xcc874f,red,white,gold,violet,0xe49336,0x88c456,indigo]
 const dragons=['Fire','Ice','Rainbow','Thunder','Shadow','Golden'],spells=['Duck','Bubble','Banana Rain','Ball','Tornado','Tiny','Big Head','Dance','Flying Chair']
 const loop=[],rows={},models={},clamp=n=>Math.min(1,Math.max(0,n)),shop=id=>/^w[0-3]$/.test(id),mobile=()=>view.clientWidth<760||view.clientHeight<430
 let built=false,time=0,state={pets:{},gear:{},bag:[],fx:{}},busy=false,live=false,ctx,lastChime=-1
@@ -27,7 +27,57 @@ function face(g,c,n=2){
  for(let j=0;j<n;j++){let x=(j-(n-1)/2)*.62/(n-1);B(g,x,.65,.48,.135,.22,.08,dark);B(g,x,.707,.53,.056,.065,.03,white)}
  B(g,0,.42,.49,.18,.06,.045,indigo)
 }
+function rareBuddy(g,i){
+ const c=petColors[i],sides=[-1,1],black=0x231533,cream=0xffdbac
+ const orb=(...args)=>O(g,...args),block=(...args)=>B(g,...args)
+ const eyes=(y,z,w=.29,r=.085)=>{for(const d of sides){orb(d*w,y,z,r,r*1.3,r,black);orb(d*w-.022,y+.035,z+r,.024,.024,.018,white)}}
+ if(i===16){
+  face(g,jade);g.flap=wings(g,red)
+  for(const d of sides){cone(g,.39*d,1.34,0,.14,.69,gold).rotation.z=-.32*d;orb(d*.58,.42,.58,.47,.04,.04,gold).rotation.z=d*.28}
+  orb(0,.37,.55,.42,.19,.26,cream)
+  for(let j=0;j<7;j++)orb(.34*si(j*.8),.37,-.46-j*.21,.32-j*.028,.32-j*.028,.3,j%2?jade:gold)
+  orb(0,.07,.88,.18,.22,.18,red)
+ }else if(i===17){
+  orb(0,.72,0,1.05,.81,.72,c);eyes(.86,.65,.44,.103)
+  orb(0,.58,.694,.42,.255,.145,0xff6999)
+  for(const d of sides){cone(g,d*.68,1.4,0,.31,.57,0xff76a4).rotation.z=-d*.45;orb(.15*d,.58,.83,.057,.09,.035,black);orb(.48*d,.03,0,.17,.18,.18,0xec678f)}
+ }else if(i===18){
+  block(0,.65,0,1.06,1.23,.93,0xeab573,.19);block(0,1.29,0,1.24,.16,1.06,white,.07);block(.21,1.55,0,.15,.75,.15,pink).rotation.z=-.33
+  for(let j=0;j<8;j++)orb((j%4-1.5)*.235,.16+.22*(j>>2),.46,.105,.105,.085,black)
+  eyes(.85,.48);orb(0,.69,.47,.09,.049,.04,red)
+ }else if(i===19){
+  const devil=G(g,0,.39,0);face(devil,red);g.flap=wings(devil,indigo)
+  for(const d of sides){cone(g,.38*d,1.61,0,.2,.54,black).rotation.z=-d*.4;block(.32*d,.35,0,.22,.45,.24,red);block(.32*d,.19,.14,.33,.18,.65,pink,.07).rotation.x=.32;block(.32*d,.095,-.11,.065,.29,.08,gold)}
+ }else if(i===20){
+  orb(0,.91,0,.69,.66,.53,white);block(0,.38,.21,.78,.4,.52,white,.09);eyes(.94,.484,.26,.182)
+  for(let j=-1;j<=1;j++)block(j*.16,.32,.485,.032,.18,.04,dark)
+  const jets=[]
+  for(const d of sides){block(.68*d,.54,-.2,.28,.86,.38,0x999adc);cone(g,.68*d,1.11,-.2,.21,.37,red);const flame=cone(g,.68*d,-.16,-.2,.14,.66,gold);flame.rotation.z=pi;jets.push(flame)}
+  g.pulse=t=>jets.forEach(o=>o.scale.y=.58+.24*si(t*17))
+ }else if(i===21){
+  block(0,.22,0,2.45,.23,1.28,0x985133);block(0,.41,0,2.38,.21,1.22,white,.09)
+  orb(-.75,.61,0,.52,.22,.54,cream);orb(-.69,.93,0,.43,.43,.43,0xffc28b)
+  for(const d of sides)block(-.69+d*.17,.97,.38,.14,.035,.04,dark)
+  block(.4,.72,0,1.42,.57,1.15,0xff941e,.16);block(-.13,.74,0,.12,.61,1.18,gold)
+  ring(g,-.69,1.49,0,.4,gold,true)
+ }else if(i===22){
+  orb(0,.86,0,.75,.65,.65,c);block(0,.94,.58,1.22,.26,.13,black);block(-.19,.97,.66,.4,.08,.052,blue)
+  for(let j=0;j<8;j++){let a=j*pi/4;orb(.67*si(a),.29,.67*co(a),.21,.28,.21,j%2?pink:c)}
+  ring(g,0,1.36,0,.52,gold,true)
+ }else if(i===23){
+  for(let j=-4;j<=4;j++)orb(.23*j,.89-.038*j*j,0,.34,.54-.08*Math.abs(j),.43,j%2?0xf1a335:0xffca69).rotation.z=-j*.27
+  eyes(.92,.43);g.flap=wings(g,white)
+ }else if(i===24){
+  block(0,.64,0,.92,1.26,.83,c,.25);eyes(.7,.41);block(0,1.25,0,1.86,.12,1.3,0xaa5828);block(0,1.48,0,1,.41,.88,0xcd7a2e,.13);block(0,1.35,0,1.04,.13,.93,red)
+  for(const d of sides){block(.67*d,.44,0,.55,.21,.29,c);orb(.85*d,.69,0,.155,.34,.16,c)}
+ }else{
+  orb(0,.91,0,.6,.69,.57,black);orb(0,.89,.36,.49,.49,.26,white);eyes(1,.596,.19);orb(0,.83,.64,.14,.065,.1,gold)
+  orb(0,.38,0,1.19,.25,.88,0x8895cb);ring(g,0,.38,0,1.06,blue,true)
+  for(let j=-2;j<=2;j++)orb(j*.37,.4,.87-.05*j*j,.09,.09,.09,pal[j+2])
+ }
+}
 function creature(g,i){
+ if(i>=16)return rareBuddy(g,i)
  const c=petColors[i],ds=[-1,1]
  face(g,c,i===6?3:2)
  if([0,1,2,3,5,9,12].includes(i))g.flap=wings(g,i===2?blue:c)
@@ -490,11 +540,11 @@ const button=(el,label,fn)=>{const b=actionButton(el,label,fn);b.className='chip
 function panel(title){openPanel();add(content,'small','THE WITCHING WORLD   ✦   Where Magic Has No Limits.');add(content,'h2',title)}
 function focus(id){dialog.close();$('office').scrollIntoView();const [,,x,z]=S[id];travel(x,(id==='wc'?9:5)-z*.6,mobile()?Math.max(32,aspect*22):id==='wc'?83:62,true)}
 function atlas(){
- panel('The Witching World');add(content,'p','One magical companion, for life. Visit the Creature Hatchery to choose an egg.')
+ panel('The Witching World');add(content,'p','Up to two permanent companions. Visit the Creature Hatchery to choose an egg.')
  button(content,'Cross the bridge',()=>{dialog.close();$('office').scrollIntoView();travel(-63,-67,36,true)})
  button(content,'Overview',()=>{dialog.close();travel(-204,-65,272,true)})
  button(content,sound?'Sound on':'Sound off',()=>{sound=!sound;if(sound){ctx??=new AudioContext();ctx.resume();chime()}atlas()})
- for(const [id,[title]] of Object.entries(S))button(content,title,()=>focus(id))
+ for(const [id,[title]] of Object.entries(S))button(content,title,()=>id==='we'&&mineActor()?play(id):focus(id))
 }
 $('witchGate').onclick=atlas
 const compass=actionButton(view,'✦ Witching World',atlas);compass.className='jpTitle witchAtlas';compass.hidden=true
@@ -504,8 +554,8 @@ function chime(){
  for(let i=0;i<4;i++){const t=ctx.currentTime+i*.13,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=[392,494,587,784][i];g.gain.setValueAtTime(.046,t);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.6)}
 }
 
-function petTools(p,a){
- const care=async(item,hat)=>{if(await command('petCare','',{item,hat})){dialog.close();if(item===6)focus('we');if(item===5||item===6){tracking=mineActor();following=true;move()}}}
+function petTools(p,a,petSlot){
+ const care=async(item,hat)=>{if(await command('petCare','',{item,hat,petSlot})){dialog.close();window.locatePerson(mineActor());club.toast((a.name||pets[a.type])+' · '+['Snack time!','♥','Dance!','Zzz','New look','Giant ride','Home','Restored','Evolved'][item])}}
  ;['Feed','Pet ♥','Dance','Nap','Dress up','Giant ride','Pet house','Stop'].forEach((n,i)=>button(p,n,()=>i===4?choose('Dress up',['Bare','Crown','Wizard hat','Blossom'],h=>care(i,h)):care(i)))
  if(a.evolved)add(p,'p','✦ Evolved')
  else if(a.at+86400000<=nowLive())button(p,'Evolve ✦',()=>care(8))
@@ -519,9 +569,10 @@ function reveal(s){
 const bar=add(view,'div','','magicTools')
 bar.style.cssText='position:absolute;top:99px;right:6px;z-index:19;max-width:62%;text-align:right;pointer-events:auto'
 const pattern=button(bar,'Formation',()=>choose('Mini Me',['Follow','Circle','Dance','Sit','Army'],item=>command('cloneMode','',{item})))
-const restore=button(bar,'Restore',()=>state.fx[myUid()]?.end>nowLive()?command('restoreW',''):command('petCare','',{item:7}))
+const restore=button(bar,'Restore',()=>state.fx[myUid()]?.end>nowLive()?command('restoreW',''):command('petCare','',{item:7,petSlot:ridingSlot(myUid())}))
+function ridingSlot(uid){const act=state.secondPets?.[uid]?.act;return act?.i===5&&act.end>nowLive()?1:0}
 function updateTools(now){
- let uid=myUid(),f=state.fx[uid],r=state.pets[uid]?.act
+ let uid=myUid(),f=state.fx[uid],r=(ridingSlot(uid)?state.secondPets:state.pets)[uid]?.act
  if(!uid||mineActor()?.liveRoom){bar.hidden=true;return}
  let x=f?.end>now?f:r?.i===5&&r.end>now?r:null
  bar.hidden=!x;if(!x)return
@@ -567,10 +618,12 @@ function copies(m,b,fx,t,pos){
 }
 
 window.petInfo=(p,id,own)=>{
- const a=state.pets[id];if(!a?.at)return
+ for(const [petSlot,a] of [state.pets[id],state.secondPets?.[id]].entries()){
+ if(!a?.at)continue
  add(p,'h3','✦ '+(a.name||pets[a.type]));add(p,'p',pets[a.type]+' · '+new Date(a.at).toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok'}))
- if(own){petTools(p,a);let input=add(p,'input');input.maxLength=24;input.placeholder='Companion name';input.value=a.name
- button(p,'Save pet name',async()=>{if(input.value.trim()&&await command('namePet','',{name:input.value.trim()})){club.toast('Companion name saved');dialog.close()}})}
+ if(own){petTools(p,a,petSlot);let input=add(p,'input');input.maxLength=24;input.placeholder='Companion name';input.value=a.name
+ button(p,'Save pet name',async()=>{if(input.value.trim()&&await command('namePet','',{petSlot,name:input.value.trim()})){club.toast('Companion name saved');dialog.close()}})}
+}
 }
 function shopPanel(slot,bag=false){
  panel(bag?'Magic Collection':S['w'+slot][0])
@@ -584,22 +637,42 @@ function shopPanel(slot,bag=false){
  button(content,'LEAVE',()=>dialog.close())
 }
 window.witchBag=p=>{window.petInfo(p,myUid(),true);button(p,'✦ Magic Collection · '+state.bag.length,()=>shopPanel(0,true))}
-window.showPet=()=>{if(!mineActor())return $('mine').click();if(state.pets[myUid()])companion();else focus('we')}
+window.showPet=()=>{if(!mineActor())return $('mine').click();play('we')}
 window.witchBagPage=()=>{panel('Magic & Pet');window.witchBag(content);button(content,'Backpack',()=>club.backpack())}
 window.magicInventory=()=>state.bag.map(key=>{const [k,i]=key.split(':').map(Number);return {magic:true,id:'magic:'+key,name:goods[k]?.[i],slot:'Magic',k,i,worn:state.gear[myUid()]?.[k]===i}}).filter(it=>it.name)
 window.toggleMagic=it=>command('equipMagic','w'+it.k,{slot:it.k,item:it.worn?-1:it.i})
-function companion(){panel('Your Magical Companion');window.petInfo(content,myUid(),true);button(content,'LEAVE HATCHERY',()=>dialog.close())}
+function companion(){panel('My Magical Companions')
+ if(!state.secondPets?.[myUid()])button(content,'HATCH MY SECOND PET',()=>eggs(1)).classList.add('primary')
+ else add(content,'p','2 / 2 companions · Both are yours for life.')
+ window.petInfo(content,myUid(),true);button(content,'LEAVE HATCHERY',()=>dialog.close())}
+function eggs(petSlot){
+ window.deferLetter?.()
+ panel('Choose your '+(petSlot?'second':'first')+' egg')
+ add(content,'p','Each egg gives you one permanent companion. Choose carefully — no re-rolls.')
+ const tray=add(content,'div','','eggTray')
+ ;['Rose Quartz','Jade','Sunstone'].forEach((label,item)=>{
+  const b=button(tray,label,async()=>{
+   if(busy)return
+   const a=mineActor()
+   if(!a)return club.toast('Open your personal link to hatch.')
+   if(a.liveRoom){if(!confirm('Leave your current activity?'))return;if(!await command('leave',a.liveRoom))return}
+   dialog.close();window.deferLetter?.();await play('we',{item,petSlot})
+  })
+  b.style.setProperty('--egg',['#ff86c0','#40cfac','#ffb535'][item])
+ })
+ button(content,'Cancel',()=>dialog.close())
+}
 function choose(title,list,fn){panel(title);list.forEach((v,i)=>button(content,v,()=>{dialog.close();fn(i)}));button(content,'Cancel',()=>dialog.close())}
 async function play(id,d){
  const a=mineActor();if(!a)return club.toast('Use your personal link to play')
- if(busy)return
- if(id==='we'&&state.pets[myUid()])return companion()
+ if(busy)return club.toast('Finishing your last action…')
+ if(id==='we'&&!d)return state.pets[myUid()]?companion():eggs(0)
  if(!d){
   if(sound){ctx??=new AudioContext();ctx.resume()}
   if(a.liveRoom){if(!confirm('Leave your current game?'))return;if(!await command('leave',a.liveRoom))return}
   if(shop(id)){const [,,x,z]=S[id];if(await command('jump','',{x,z:z+2}))shopPanel(+id[1]);return}
   if(id==='wt'&&state.spin?.day===Math.floor((nowLive()+25200000)/86400000))return reveal(state.spin)
-  if(id==='we')return choose('One egg, one permanent companion',['Rose Quartz','Jade','Sunstone'],item=>play(id,{item}))
+
   if(id==='wd')return choose('Choose a dragon',dragons,item=>play(id,{item}))
   if(id==='wb'&&!confirm('Join the arena? Other participants can cast temporary spells on you until you leave.'))return
   if(id==='wk'){
@@ -612,8 +685,13 @@ async function play(id,d){
  }
  busy=true
  try{if(await command('play',id,d||{consent:id==='wb'})){if(id==='wt'){chime();const s=state.spin;setTimeout(()=>{if(s&&!dialog.open)reveal(s)},3050);return}
+ if(id==='we'){
+ window.eggRevealUntil=performance.now()+8000
+ const owner=myUid(),stamp=(d.petSlot?state.secondPets:state.pets)?.[owner]?.at
+ setTimeout(()=>{if(myUid()===owner&&stamp&&Math.abs(a.root.position.x-S.we[2])<12&&Math.abs(a.root.position.z-S.we[3])<12&&!dialog.open&&(!a.liveRoom||a.liveRoom==='we')&&(d.petSlot?state.secondPets:state.pets)?.[owner]?.at===stamp)companion()},7200)
+ }
  if(id==='wp')club.toast('Welcome · '+state.destination)
- stopCamera();tracking=a;following=true;zoom=68/(mobile()?24:46);trackCamera(1);move();chime()}}finally{busy=false}
+ stopCamera();tracking=a;following=true;zoom=68/(mobile()?24:46);trackCamera(1);move();try{chime()}catch{}}}finally{busy=false}
 }
 window.witchSite=id=>S[id]
 let expiration
@@ -635,7 +713,7 @@ for(const [id,[title,txt,x,z]] of Object.entries(S)){
 
  if(id==='wb')actionButton(tools,'Cast spell',()=>choose(title,spells,act))
  if(id==='wd')for(let [i,n] of [[-1,'◀'],[0,'Boost'],[1,'▶']])actionButton(tools,n,()=>act(i))
- const pin=actionButton(world,title,()=>focus(id));pin.className='jpRow witchPin';pin.hidden=true
+ const pin=actionButton(world,title,()=>id==='we'&&mineActor()?play(id):focus(id));pin.className='jpRow witchPin';pin.hidden=true
  rows[id]={row,name,go,tools,exit,pin}
 }
 const nodes=[]
@@ -664,7 +742,7 @@ window.witchFrame=dt=>{
  for(let [id,{row,name,go,tools,exit,pin}] of Object.entries(rows)){
   let [title,txt,x,z]=S[id],r=classic[id]?.room,on=mine===id,[u,v]=project(x,0,z+1)
   const own=mineActor()?.root.position
-  if(!on&&own&&Math.abs(own.x-x)<6&&Math.abs(own.z-z)<8)v-=Math.min(23,12500/view.clientHeight)
+  if(!on&&own&&Math.abs(own.x-x)<6&&Math.abs(own.z-z)<8)v=id==='we'?22:v-Math.min(23,12500/view.clientHeight)
   row.hidden=!on&&(!show||u<0||u>100||v<0||v>100||68/zoom>(mobile()?56:158))
   pin.hidden=!row.hidden||!show||!!my||u<0||u>100||v<0||v>100||view.clientWidth*zoom/68<4.6
   const nearFind=u*view.clientWidth<18400
@@ -676,7 +754,7 @@ window.witchFrame=dt=>{
   row.style.bottom=on?(mobile()?'63px':'15px'):'auto'
   if(id==='we'&&!state.pets[myUid()])go.textContent=txt
   const captured=id==='we'&&state.pets[myUid()]
-  if(captured)go.textContent='YOUR MAGICAL COMPANION'
+  if(captured)go.textContent=state.secondPets?.[myUid()]?'MY COMPANIONS · 2/2':'MY PET · HATCH SECOND'
   let text=title+(r?' · '+r.seats.length+'/12':'')
   if(on&&r){let p=r.seats.find(s=>s.uid===myUid())
    if(p){let label=({wd:dragons,we:p.until-now<3500?pets:[]})[id]?.[p.type]
@@ -696,28 +774,28 @@ function battle(g,i){
 }
 function display(g,id,n,a,p){
  if(id==='wd'){const mount=g.mount=G(g,0,-1.1,2.45);dragon(mount,n);mount.scale.setScalar(1.95)}
- if(id==='we'){g.egg=G(g,0,0,1.3);for(let d of [-1,1])O(g.egg,d*.42,1.4,0,.77,1.52,1,pal[1+p.egg*2]);gem(g.egg,0,1.6,1,.15,.71,white);starfield(g,66,5,5)}
+ if(id==='we'){g.egg=G(g,0,0,1.3);g.egg.scale.setScalar(1.42);for(let d of [-1,1])O(g.egg,d*.42,1.4,0,.77,1.52,1,[pink,jade,gold][p.egg]);gem(g.egg,0,1.6,1,.15,.71,white);starfield(g,66,5,5)}
  if(id==='wb'){if(n>=0)battle(g,n);if(p.dummy?.until>nowLive())battle(G(g,3,0,0),p.dummy.i)}
 
 
 
 }
-function follower(a,pet,dt,hidden){
+function follower(a,pet,dt,hidden,slot=0){
  if(!pet)return
  const t=reduced?0:elapsed,i=pet.type,pos=a.root.position
- if(!a.familiar){const f=a.familiar=G(scene,pos.x,pos.y,pos.z);creature(f,i);f.scale.setScalar(.91);gem(f,0,1.82,0,.1,.22,petColors[i])}
- const f=a.familiar
+ const key=slot?'twinFamiliar':'familiar';if(!a[key]){const f=a[key]=G(scene,pos.x,pos.y,pos.z);creature(f,i);f.scale.setScalar(.91);gem(f,0,1.82,0,.1,.22,petColors[i])}
+ const f=a[key]
  f.visible=!hidden&&a.root.visible
  if(!f.visible)return
- const target=V(pos.x+1.97*Math.max(1,a.niuHeight||1),pos.y+.8+.32*si(t*(2+i*.1)+i),pos.z+.41)
+ const target=V(pos.x+(slot?-1:1)*Math.max(2.35,a.body.scale.x*1.32,2*(a.niuHeight||1)),pos.y+.8+.32*si(t*(2+i*.1)+i),pos.z+.41)
  const d=f.position.distanceTo(target)
  f.position.lerp(target,d>9||!dt?1:Math.min(1,dt*(4+d)))
- f.rotation.y=.37*si(t+i);f.rotation.z=.11*si(t*3+i)
+ f.pulse?.(t);f.rotation.y=.37*si(t+i);f.rotation.z=.11*si(t*3+i)
  f.flap?.forEach((o,j)=>o.rotation.z=(j?1:-1)*(.53+.51*si(t*6)))
 }
 window.witchPose=(a,dt)=>{
  const uid=club.uid(a),id=S[a.liveRoom]?a.liveRoom:'',p=classic[id]?.room?.seats.find(s=>s.uid===uid),pos=a.root.position,now=nowLive(),b=a.body
- const gear=state.gear[uid],pet=state.pets[uid],fx=state.fx[uid]
+ const gear=state.gear[uid],first=state.pets[uid],second=state.secondPets?.[uid],ridden=ridingSlot(uid),pet=ridden?second:first,fx=state.fx[uid]
  const inside=pos.x<=-58&&pos.z>=81&&(!a.liveRoom||id),fly=!!p||inside
  if(!fly&&!pet&&!gear&&!a.witchData&&!fx)return
  const m=a.witchData??={}
@@ -779,15 +857,24 @@ window.witchPose=(a,dt)=>{
 
  if(id==='wk'){a.arms[1].rotation.x=-Math.min(t,2.5);m.group.position.y=clamp(t/2)*.85}
 
- if(id==='we'&&m.group.egg) m.group.egg.position.y=.3*Math.sin(t*4)
+ if(id==='we'&&m.group.egg) m.group.egg.position.y=4.3+.3*Math.sin(t*4)
  if(m.group.mount){m.group.mount.rotation.z=.11*si(t*(n+1));m.group.mount.position.y=-1.1+.21*si(t*3)}
  if(id==='wb'&&n===2)m.group.position.y=2-(t*5)%6
  if(id==='wb'&&n===4)m.group.rotation.y=t*8
 
 
- if(id==='we'&&t>=3.6&&!m.hatched){m.hatched=true;if(a===mineActor()){chime();club.toast('Welcome · '+pets[n])}}
+ if(id==='we'&&t>=3.6&&!m.hatched){m.hatched=true;if(a===mineActor()){club.toast('Welcome · '+pets[n]);try{chime()}catch{}}}
  if(id!=='we')m.hatched=false
- follower(a,pet,dt,!!a.liveRoom&&(!p||id==='we'&&t<3.5))
- if(pet&&a.familiar?.visible)petStyle(a.familiar,pet,sec,pos,carry)
+ for(let k=0;k<2;k++){
+  const buddy=k?second:first
+  if(!buddy)continue
+  const hatching=id==='we'&&(p?.petSlot||0)===k
+  follower(a,buddy,dt,!!a.liveRoom&&(!p||hatching&&t<3.5),k)
+  const f=k?a.twinFamiliar:a.familiar
+  if(f.visible){
+   petStyle(f,buddy,sec,pos,carry&&ridden===k)
+   if(hatching){f.position.set(pos.x,pos.y+5.6,pos.z+1.6);f.scale.setScalar(.05+1.6*clamp((t-3.5)*1.6))}
+  }
+ }
 }
 }

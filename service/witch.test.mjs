@@ -12,13 +12,25 @@ test('Witching World: ownership, persistence, timers and multiplayer',async t=>{
  const [a,b,c]=['p1','p2','p3']
  assert.ok((await play('','we',{item:0})).error)
  let pet=(await play(a,'we',{item:0})).magic.pets[a]
- assert.ok(pet&&pet.type>=0&&pet.type<16)
+ assert.ok(pet&&pet.type>=0&&pet.type<cfg.pets.length)
  assert.ok((await play(a,'we',{item:1})).error)
  await exit(a,'we')
  assert.ok((await play(a,'we',{item:2})).error)
  assert.ok((await req(b,'','namePet',{name:'fake'})).error)
  await req(a,'','namePet',{name:'星'})
  assert.deepEqual((await req(b)).magic.pets[a],{...pet,name:'星'})
+ const twin=(await play(a,'we',{item:2,petSlot:1})).magic.secondPets[a]
+ assert.notEqual(twin.type,pet.type)
+ await exit(a,'we')
+ assert.ok((await play(a,'we',{item:1,petSlot:1})).error)
+ assert.ok((await play(a,'we',{item:1,petSlot:2})).error)
+ assert.ok((await play(b,'we',{item:1,petSlot:1})).error)
+ await req(a,'','namePet',{name:'Moon',petSlot:1})
+ await req(a,'','petCare',{item:4,hat:2,petSlot:1})
+ const buddies=(await req(b)).magic
+ assert.equal(buddies.secondPets[a].name,'Moon')
+ assert.equal(buddies.secondPets[a].hat,2)
+ assert.equal(buddies.pets[a].name,'星')
  assert.ok((await play(a,'wb')).error)
  await play(a,'wb',{consent:true});await play(b,'wb',{consent:true});await play(c,'wd',{item:3})
  const rooms=(await req(a,'wb','interact',{item:6})).rooms

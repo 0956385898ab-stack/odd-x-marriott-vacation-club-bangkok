@@ -6,7 +6,9 @@ function check(ok,msg='Unavailable'){if(!ok)throw Error(msg)}
 const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n
 function earn(bag,k){if(!bag.includes(k))bag.push(k)}
 export function magic(w,me,action,id,d,now,r,add,remove){
- const m=w.magic,bag=m.bags[me]??=[],pet=m.pets[me]
+ const m=w.magic,bag=m.bags[me]??=[],slot=d.petSlot??0
+ check(valid(slot,2))
+ const second=m.secondPets??={},pet=slot?second[me]:m.pets[me]
  if(action==='namePet'){
   check(pet&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=24)
   pet.name=d.name.trim();return
@@ -18,7 +20,7 @@ export function magic(w,me,action,id,d,now,r,add,remove){
   check(!r,'Leave your ride first')
   if(d.item===6){w.moves[me]={x:-175.5,z:118.5,jump:true,stamp:now};return}
   if(d.item===8){check(pet.at+86400000<=now);pet.evolved=true;return}
-  if(d.item===5)delete m.fx[me]
+  if(d.item===5){delete m.fx[me];const other=(slot?m.pets:second)[me];if(other?.act?.i===5)delete other.act}
   pet.act={i:d.item,at:now,end:now+(d.item===5?120000:15000)};return
  }
  if(action==='restoreW'){delete m.fx[me];return}
@@ -54,21 +56,21 @@ export function magic(w,me,action,id,d,now,r,add,remove){
     const [name,x,z]=pool[pick(pool.length)]
     w.moves[me]={x,z,jump:true,stamp:now};delete m.fx[me];m.portal[me]=name;return
    }
-   if(pet?.act?.i===5)delete pet.act
+   for(const p of [m.pets[me],second[me]])if(p?.act?.i===5)delete p.act
    const type=id==='wk'?(pick(100)<13?20+pick(8):pick(20)):id==='wg'?pick(18):5+pick(6)
    m.fx[me]={kind:id,type,at:now,end:now+(id==='wk'?180000:120000),mode:0}
    w.moves[me]={x:sites[id][2],z:sites[id][3]+4,jump:true,stamp:now};return
   }
   check(sites[id][4])
   let type=0
-  if(id==='we'){check(!pet,'Your companion has already hatched');check(valid(d.item,3));type=pick(16)}
+  if(id==='we'){check(!pet&&(!slot||m.pets[me]),'This egg slot is already filled or unavailable');check(valid(d.item,3));type=pick(cfg.pets.length-(slot?1:0));if(slot&&type>=m.pets[me].type)type++}
   if(id==='wd'){check(valid(d.item,6));type=d.item}
   if(id==='wb')check(d.consent===true,'Confirm battle participation')
   add(w,me,id)
   const room=w.rooms[id];room.start||=now
   const seat=room.seats.at(-1)
   Object.assign(seat,{at:now,until:now+sites[id][4]*1000,type})
-  if(id==='we'){seat.egg=d.item;m.pets[me]={type,at:now,since:now,name:''}}
+  if(id==='we'){seat.egg=d.item;seat.petSlot=slot;(slot?second:m.pets)[me]={type,at:now,since:now,name:''}}
   return
  }
  check(r?.id===id)

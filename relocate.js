@@ -159,7 +159,8 @@ function visitCountry([name,x,z]){
  const a=mineActor()
  if(!a)return travel(x,1-z*.6,46)
  if(a.liveRoom&&!confirm('Leave your current activity and go to '+name+'?'))return
- sendTo(a,{dest:{x,z}})
+ stopCamera();pendingWalk=null;a.pendingDrop=null;clearPick();if(paused)$('pause').click()
+ command('jump','',{x,z}).then(ok=>{if(ok&&mineActor()===a)club.toast(name)})
 }
 const stops=[...quickCountries,['Office',0,0],['Shopping District',-136,0],['Coffee Corner',-22,-15],['Swimming Pool','pool'],['Pirate Ship','ship'],['Roller Coaster','coaster'],['Bumper Cars','cars'],['Zoo',59,0],['Chinatown',136,8],['Night Market',135,66],['Tuk-tuk','tuk'],['Riverside',0,35],['River Boat','boat'],['Music Room',18,25.5],['Nap Room',-19.5,24],['Garden Walk',-190.5,-3],['Riverwalk Bridge',-102,31.5],['Shopping Arcade',-135,25.5],['Playground Bridge',-169.5,25.5],['Games Boulevard',-241.5,25.5],['Dino Express','dino'],['Japan Bridge',13.5,45],['Food Street',-35,97],['Festival',35,118.5]];
 $('follow').onclick=e=>{

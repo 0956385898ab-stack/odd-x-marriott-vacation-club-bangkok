@@ -80,3 +80,7 @@
 
 #world .tag .nyRibbon{position:absolute;pointer-events:none;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:8px;padding:1px 5px;background:var(--festive);color:white;font:700 8px/12px Arial;letter-spacing:0;box-shadow:0 0 0 1px #fff9}
 .nyRibbon:before{content:"";position:absolute;width:55px;height:10px;bottom:100%;left:50%;transform:translateX(-50%);background:radial-gradient(ellipse at bottom,transparent 37%,#aa76fd 39% 46%,#60cfff 48% 56%,#63e89d 58% 66%,#ffeb72 68% 76%,#ff9c42 78% 86%,#ff6381 88% 96%,transparent 98%)}
+
+.eggTray{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}
+.eggTray button.chip{flex:1;min-width:76px;min-height:125px;padding:8px 3px;color:white;background:#292145;border-radius:16px;white-space:normal}
+.eggTray button:before{content:'✦';display:grid;place-items:center;margin:4px auto 14px;width:48px;height:65px;background:radial-gradient(circle at 33% 25%,white,var(--egg) 34%,#301e5c 110%);border-radius:50% 50% 46% 46% / 65% 65% 35% 35%;box-shadow:0 0 15px var(--egg);font-size:22px}

@@ -28,6 +28,7 @@ goMenu.onchange=()=>{
 }
 const quickMenu=goMenu.cloneNode(true)
 quickMenu.id='quickRegions'
+for(const menu of [quickMenu,goMenu]){menu.style.minHeight='44px';menu.addEventListener('pointerdown',e=>e.stopPropagation());menu.addEventListener('keydown',e=>e.stopPropagation())}
 quickMenu.onchange=()=>{goMenu.value=quickMenu.value;quickMenu.selectedIndex=0;goMenu.onchange()}
 quick.prepend(quickMenu)
 function places(){
