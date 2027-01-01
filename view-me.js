@@ -33,6 +33,7 @@ function leave(){
  prevLabel=-200
 }
 window.viewSelf=()=>{
+ if(actor&&!hud.hidden)return
  const a=mineActor()
  if(!a)return club.toast('Open your personal link to use View Me.')
  faceMode=false;faceBtn.textContent="Face";actor=a;yaw=0;pitch=.24;mag=1;spin=false;last=performance.now();fadeAt=0

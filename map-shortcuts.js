@@ -29,6 +29,22 @@ addEventListener('DOMContentLoaded',()=>{
  const orbit=document.createElement('button')
  orbit.type='button';orbit.id='viewMe';orbit.textContent='View Me';orbit.onclick=()=>window.viewSelf()
  bar.append(orbit)
+ // Keep shortcut taps out of both the map pan and character drag listeners.
+ for(const event of ['pointerdown','pointermove','pointerup','pointercancel','dblclick']){
+  bar.addEventListener(event,e=>e.stopPropagation())
+ }
+ let tap
+ orbit.addEventListener('pointerdown',e=>{
+  tap=e.isPrimary&&e.button===0?e:null
+ })
+ orbit.addEventListener('pointercancel',()=>{tap=null})
+ orbit.addEventListener('pointerup',e=>{
+  const start=tap;tap=null
+  if(!start||start.pointerId!==e.pointerId||Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>19)return
+  const rect=orbit.getBoundingClientRect()
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return
+  if(e.pointerType==='touch')window.viewSelf()
+ })
  window.refreshCheck=()=>{
   document.getElementById('alexCheck')?.remove()
   if(window.club?.current()!=='p49')return
