@@ -56,7 +56,10 @@ function play(){ $('pause').textContent=paused?'Play':'Pause'}play();$('pause').
 $('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else{stage.classList.toggle('expanded');$('full').textContent=stage.classList.contains('expanded')?'Exit':'Fullscreen'}layout()};
 document.onfullscreenchange=()=>{layout();$('full').textContent=document.fullscreenElement?'Exit':'Fullscreen'};
 const fingers=new Map();let dragged=false;
-view.onpointerdown=e=>{if(e.target.closest('#mapShortcuts,select,option')){dragged=false;return}if(e.target.closest('.baliPin,.fzBtn,.hkPin,.twExplore,.jpRow,.jpTitle,.boutique,.rideStrip')){dragged=false;return}if(e.target.closest('#findMeNow,#quitRide')){dragged=false;return}dragged=fingers.size>0;if(dragged)grab=null;fingers.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId)};
+function resetMapPointers(){fingers.clear();grab=null;tapPoint=null;dragged=false;marker.hidden=true;hideLanding()}
+window.addEventListener('blur',resetMapPointers)
+document.addEventListener('visibilitychange',resetMapPointers)
+view.onpointerdown=e=>{if(e.isPrimary&&fingers.size)resetMapPointers();if(e.target.closest('#mapShortcuts,select,option')){dragged=false;return}if(e.target.closest('.baliPin,.fzBtn,.hkPin,.twExplore,.jpRow,.jpTitle,.boutique,.rideStrip')){dragged=false;return}if(e.target.closest('#findMeNow,#quitRide')){dragged=false;return}dragged=fingers.size>0;if(dragged)grab=null;fingers.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId)};
 view.onpointermove=e=>{let prev=fingers.get(e.pointerId);if(!prev)return;let dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY;
  if(!dragged&&Math.hypot(dx,dy)<(e.pointerType==='touch'?11:6))return;dragged=true;if(grab&&fingers.size===1){stopCamera();let r=world.getBoundingClientRect();marker.hidden=false;marker.style.left=e.clientX-r.left+'px';marker.style.top=e.clientY-r.top+'px';marker.textContent=grab.name;return}let other=[...fingers.values()].find(a=>a!==prev);
  if(other){let d=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY),b=view.getBoundingClientRect();scale(zoom*d(e)/Math.max(1,d(prev)),(e.clientX+other.clientX)/2-b.left,(e.clientY+other.clientY)/2-b.top)}
@@ -67,7 +70,7 @@ view.onpointerup=e=>{
  if(!active||dragged||fingers.size||e.button!==0||e.target.closest('button,a,input,select,.tag,.jpRow,.twTools,.xpStick,.xpMini,.rideStrip,.magicTools')){tapPoint=null;return}
  if(window.pickSushi?.(e)){tapPoint=null;return}
  if(hitsRex(e)){tapPoint=null;directRide('dino');return}
- groundTap(e)
+ if(e.target===view||e.target===world||e.target===renderer.domElement)groundTap(e)
 }
 view.onpointercancel=e=>{fingers.delete(e.pointerId);tapPoint=null;dragged=true}
 view.addEventListener('lostpointercapture',e=>{if(fingers.delete(e.pointerId)){grab=null;tapPoint=null;dragged=true}})

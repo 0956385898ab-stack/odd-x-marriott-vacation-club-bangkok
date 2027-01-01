@@ -163,11 +163,15 @@ const locateMe=actionButton(view,'Find me',findMeNow);locateMe.id='findMeNow'
 const quit=actionButton(view,'Leave · 離開',()=>{let id=mineActor()?.liveRoom;if(id)command('leave',id)})
 quit.id='quitRide';quit.hidden=true
 let tapPoint,rideBusy=false
+function repeatGroundTap(prev,e){
+ return prev&&e.timeStamp-prev.timeStamp<550&&Math.hypot(e.clientX-prev.clientX,e.clientY-prev.clientY)<(e.pointerType==='touch'?30:16)
+}
 function groundTap(e){
- const point={x:e.clientX,y:e.clientY,t:performance.now()}
- if(tapPoint&&point.t-tapPoint.t<(e.pointerType==='touch'?570:510)&&Math.hypot(point.x-tapPoint.x,point.y-tapPoint.y)<(e.pointerType==='touch'?30:20)){
- tapPoint=null;let a=mineActor();if(!a)return club.toast('Use your personal link to walk');if(a)sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
- }else tapPoint=point
+ if(repeatGroundTap(tapPoint,e)){tapPoint=null;return}
+ tapPoint=e
+ const a=mineActor()
+ if(!a)return club.toast('Use your personal link to walk')
+ sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
 }
 function updateExit(){
  const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id]||!!(window.twSite?.(id)||window.witchSite?.(id));refreshSigns()

@@ -1,5 +1,5 @@
 
-const hint=stage.querySelector('.caption span'),normalHint='Double-tap to walk · Drag to teleport · Drop on a ride to play';
+const hint=stage.querySelector('.caption span'),normalHint='Tap to walk · Drag to teleport · Drop on a ride to play';
 let timer;
 function say(text){clearTimeout(timer);hint.textContent=text;timer=setTimeout(()=>hint.textContent=chosen?chosen.name+' · Select a destination':normalHint,7500)}
 hint.textContent=normalHint;

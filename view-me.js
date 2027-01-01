@@ -50,7 +50,7 @@ window.viewSelf=()=>{
  if(actor&&!hud.hidden)return
  const a=mineActor()
  if(!a)return club.toast('Open your personal link to use View Me.')
- faceMode=false;faceBtn.textContent="Face";actor=a;free=false;yaw=0;pitch=.24;mag=1;spin=false;last=performance.now();fadeAt=0
+ resetMapPointers();faceMode=false;faceBtn.textContent="Face";actor=a;free=false;yaw=0;pitch=.24;mag=1;spin=false;last=performance.now();fadeAt=0
  hud.hidden=false;view.classList.add('inOrbit');window.deferLetter?.();update()
  if(!paused)render(0)
 }
@@ -63,11 +63,16 @@ function zoomBy(k){mag=clamp(mag*k,.36,3.5);update()}
 for(const [label,k] of [['−',.8],['+',1.25]])actionButton(nav,label,()=>zoomBy(k)).setAttribute('aria-label',k>1?'View closer':'View wider')
 const faceBtn=actionButton(hud,'Face',()=>{faceMode=!faceMode;faceBtn.textContent=faceMode?'Full body':'Face';mag=1;pitch=.16;fadeAt=0;update()})
 faceBtn.className='orbitFace'
-add(hud,'div','Drag to rotate · Double-tap to walk','orbitNote')
+add(hud,'div','Drag to rotate · Tap to walk','orbitNote')
 function walkAt(e){
- if(!actor||actor.liveRoom||actor.play)return
+ if(!actor||actor!==mineActor())return
+ if(actor.liveRoom||actor.play)return club.toast('Leave your activity before walking')
  const rect=pad.getBoundingClientRect(),p=new T.Vector3((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2,0).unproject(lens)
- p.addScaledVector(axis,(actor.root.position.y-p.y)/axis.y)
+ const origin=actor.root.position
+ p.addScaledVector(axis,(origin.y-p.y)/axis.y)
+ // Keep near-horizontal taps within the visible neighbourhood.
+ const range=Math.hypot(p.x-origin.x,p.z-origin.z)
+ if(range>14)p.lerp(origin,1-14/range)
  const cell=walkTargets(p)[0]
  if(!cell||Math.hypot(p.x-cell.x,p.z-cell.z)>5)return club.toast('Choose an open path')
  if(paused)$('pause').click()
@@ -95,13 +100,13 @@ for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','dblcli
   if(ev==='pointerdown'){if(pointers.size>=2)return;try{pad.setPointerCapture(e.pointerId)}catch{};pointers.set(e.pointerId,e);start=pointers.size===1?e:null;if(!start)tap=null;return}
   const old=pointers.get(e.pointerId)
   if(!old)return
-  if(ev==='pointerup'||ev==='pointercancel'){if(start&&ev==='pointerup'&&e.button===0&&performance.now()-start.timeStamp<440){
-    if(tap&&e.timeStamp-tap.timeStamp<400&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<24){tap=null;walkAt(e)}
-    else tap=e
+  if(ev==='pointerup'||ev==='pointercancel'){if(start&&ev==='pointerup'&&e.button===0&&e.timeStamp-start.timeStamp<750){
+    if(repeatGroundTap(tap,e))tap=null
+    else{tap=e;walkAt(e)}
    }
    start=null;pointers.delete(e.pointerId);return}
   if(ev!=='pointermove')return
-  if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<4)return
+  if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<(e.pointerType==="touch"?11:5))return
   if(!e.buttons&&e.pointerType==='mouse'){clearGesture();return}
   start=null;tap=null
   unlock();spin=false
