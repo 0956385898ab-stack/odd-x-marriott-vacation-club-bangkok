@@ -90,6 +90,35 @@ for(const d of [-1,1]){
  disc(coin,0,0,d*.27,1.97,.1,0xb96613,36).rotation.x=Math.PI/2
  for(let j=1;j<12;j++){let t=j*.524;box(coin,-d*1.13*Math.cos(t),1.13*Math.sin(t),d*.37,.57,.48,.17,0xffeb85,.12)}
 }
+// Office boutique shares the district catalogue and server wallet.
+const boutique=group(scene,-1.5,0,-10),rose=0x8c2844,silk=0xffebcf
+const tile=(...args)=>box(boutique,...args)
+tile(0,.2,0,7.6,.38,4.5,brass)
+tile(0,2,-.4,7.1,3.6,3.1,rose)
+tile(0,3.88,0,7.55,.31,4.5,brass)
+tile(0,4.12,0,7.32,.26,4.25,rose)
+tile(0,1.76,1.19,1.82,3.04,.17,inkBlue)
+for(const side of [-1,1]){
+ tile(side*2.2,1.86,1.24,2.14,2.8,.19,silk)
+ tile(side*3.44,1.91,1.95,.22,3.3,.26,brass)
+ tile(side*.22,1.8,1.38,.09,.55,.09,brass)
+ const rack=group(boutique,side*2.2,.58,1.68)
+ box(rack,0,.09,0,1.84,.16,.79,brass)
+ box(rack,0,1,0,.14,1.82,.15,inkBlue)
+ box(rack,0,1.63,0,1.02,.94,.47,side<0?inkBlue:rose,.12)
+ for(const d of [-1,1]){
+  box(rack,d*.58,1.62,0,.35,.66,.46,side<0?inkBlue:rose).rotation.z=d*.4
+  box(rack,d*.14,1.89,.25,.16,.51,.08,side<0?silk:brass).rotation.z=d*.46
+ }
+ if(side>0)for(let j=0;j<4;j++)box(rack,0,1.23-j*.25,0,1.06+j*.24,.29,.6,j===3?brass:rose)
+}
+for(let j=-5;j<=5;j++)tile(j*.66,3.51,2.05,.67,.22,1.58,j%2?rose:silk).rotation.x=.38
+const crest=group(boutique,0,4.39,0)
+box(crest,0,.42,0,3,.68,.88,brass)
+for(let j=-1;j<=1;j++)box(crest,j*1.04,1,0,.8,.8,.78,brass).rotation.z=.785
+box(crest,0,.6,.49,.51,.51,.18,rose).rotation.z=.785
+const outlet=actionButton(world,'◉ Coin Shop',()=>window.coinShop())
+outlet.className='baliPin coinStore officeBoutique'
 const station=actionButton(world,'TAKE COIN HERE',()=>window.coinOffice())
 station.className='baliPin coinStation'
 const shop=actionButton(world,'◉ Coin Shop',()=>window.coinShop())
@@ -108,7 +137,16 @@ function pin(el,x,y,z){
 }
 window.coinFrame=()=>{
  coin.rotation.y=elapsed*1.25;coin.position.y=6.58+Math.sin(elapsed*2)*.23
- pin(station,7,1.1,-5.1);pin(shop,-116.5,1.45,21)
+ pin(outlet,-1.5,1.1,-5.1);pin(station,7,1.1,-5.1);
+ if(!station.hidden&&!outlet.hidden){
+  const gap=8.5*view.clientWidth*zoom/68
+  const mid=Math.max(68,Math.min(view.clientWidth-80,project(2.75,1.1,-5.1)[0]*view.clientWidth/100))
+  if(gap<166||mid+gap/2>view.clientWidth-80||mid-gap/2<62){
+   const x=Math.max(110,Math.min(view.clientWidth-150,mid))
+   outlet.style.left=(x-54)+'px';station.style.left=(x+76)+'px'
+  }
+ }
+ pin(shop,-116.5,1.45,21)
  act.hidden=true
 }
 window.coinPreview=(p,a,i)=>{

@@ -772,7 +772,7 @@ window.coinOffice=async()=>{
  add(rules,'div','10','coinSeal')
  add(rules,'h3','10 free Coins every 24 hours')
  add(rules,'p','Start with 30 welcome Coins, once per player. Each time you collect 10 Coins, the next 24-hour countdown begins. Your balance never expires.')
- add(rules,'p','Visit The Elite Collection in the Shopping District and choose Coin Shop. Redeem 20 limited outfits for 50–100 Coins each. Performance awards have separate eligibility rules.')
+ add(rules,'p','Choose Coin Shop next door in the Office or at The Elite Collection in the Shopping District. Redeem 20 limited outfits for 50–100 Coins each. Performance awards have separate eligibility rules.')
  if(!member()){bal.textContent='Visitor preview';locked(p);return}
  const claim=btn(p,'Collect 10 Coins',async()=>{
   if(id!==me)return
@@ -782,6 +782,7 @@ window.coinOffice=async()=>{
  },'primary')
  claim.disabled=true
  const line=add(p,'p','','coinTime')
+ btn(p,'Open Office Coin Shop',()=>window.coinShop(),'primary')
  btn(p,'Go to Elite · Coin Shop →',async()=>{
   if(id!==me)return
   const a=human(id)

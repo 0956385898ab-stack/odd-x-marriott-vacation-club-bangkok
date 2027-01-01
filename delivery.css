@@ -100,3 +100,6 @@
 #view .orbitHUD .orbitFace{position:absolute;top:9px;left:9px;background:#342234ed;border:1px solid #ffe6ab;padding:0 12px}
 #view .orbitNote{left:50%;transform:translateX(-50%);width:max-content;max-width:44%;text-align:center}
 @media(max-height:500px){#view .orbitNote{display:none}}
+#world .duoName{position:absolute;transform:translate(-50%,-100%);z-index:4;pointer-events:none;background:#ab285d;color:white;border:1px solid #ffe59c;border-radius:8px;padding:3px 7px;font:700 12px Arial;white-space:nowrap}
+#view.duoScene #world>:not(canvas),#view.duoScene>:not(#world):not(.danceNotice){visibility:hidden!important;pointer-events:none!important}
+#view .danceNotice:not([hidden]){position:absolute;z-index:160;bottom:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:93%;min-height:44px;padding:8px 18px;background:#682146ef;color:#fff8e9;border:1px solid #ffdc84;border-radius:26px;cursor:pointer;font:700 14px/1.25 Arial}

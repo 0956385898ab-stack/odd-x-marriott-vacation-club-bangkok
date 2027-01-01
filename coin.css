@@ -21,3 +21,7 @@
 @media(max-width:640px){.coinLayout{grid-template-columns:1fr;gap:10px}.coinList{max-height:27dvh}.coinMirror{max-width:155px}.coinMirror canvas{max-height:18dvh}#modal.coinPage #panel{padding:22px 13px}#modal.coinPage h3,.coinStage p,.coinBalance{margin:6px auto}.coinStage p{font-size:13px}.coinBalance{font-size:18px;padding:8px}}
 
 @media(max-width:640px){#world button.coinStation{font-size:12px;padding:7px 10px}#world button.coinAction{font-size:11px;min-height:44px}}
+
+#world button.officeBoutique{background:#872644;color:#fff2ca;box-shadow:0 0 9px #ffcc70;font-size:13px;width:106px;padding:5px}#world button.coinStation{font-size:12px;padding:6px;width:142px}
+
+#world button.officeBoutique,#world button.coinStation{z-index:33}

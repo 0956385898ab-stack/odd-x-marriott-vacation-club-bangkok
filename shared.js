@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  const initial=lastSnapshot<0
- window.poseSnapshot?.(data);lastSnapshot=data.now;offset=data.now-Date.now()
+ window.duoSync?.(data);window.poseSnapshot?.(data);lastSnapshot=data.now;offset=data.now-Date.now()
  window.baliSync?.(data.bali);window.fzSync?.(data.fz||{});window.hkSync?.(data.hk||{});window.berrySync?.(data.berries||{});window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){

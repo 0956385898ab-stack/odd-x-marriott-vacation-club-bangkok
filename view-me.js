@@ -9,12 +9,12 @@ function fade(a,unit){
  faded.clear()
  scene.updateMatrixWorld()
  function visit(o){
-  if(!o.visible||o===a.root||o===a.familiar||o===a.twinFamiliar)return
+  if(!o.visible||o===window.duoFocus?.host||o===a.root||o===a.familiar||o===a.twinFamiliar)return
   if(o.isMesh&&o.material?.isMaterial&&!o.material.transparent){
    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
    sphere.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld)
    const v=sphere.center.sub(center),r=sphere.radius,d=v.dot(axis)
-   if(d>.24*unit&&d<unit*3.6+r&&v.lengthSq()-d*d<(r+unit*.83)**2)faded.add(o)
+   if(d>(window.duoFocus ? .04 : .24)*unit&&d<unit*3.6+r&&v.lengthSq()-d*d<(r+unit*.83)**2)faded.add(o)
   }
   for(const child of o.children)visit(child)
  }
@@ -93,7 +93,7 @@ document.addEventListener('keydown',e=>{if(actor&&e.key==='Escape'&&!dialog.open
 for(const id of ['fit','go','quickRegions','plus','minus','findMeNow'])$(id)?.addEventListener(id==='go'||id==='quickRegions'?'change':'click',leave,true)
 stage.addEventListener('click',e=>{if(actor&&!view.contains(e.target)&&e.target.closest('button:not(#full):not(#pause)'))leave()},true)
 window.orbitDraw=()=>{
- const a=actor
+ const dance=window.duoFocus,a=dance?.player||actor
  if(!a||a!==mineActor()){leave();renderer.render(scene,camera);return}
  const now=performance.now()
  if(spin&&!paused)yaw+=Math.min(.1,(now-last)/1000)*.64
@@ -101,9 +101,11 @@ window.orbitDraw=()=>{
  const unit=Math.max(.5,a.body.scale.x*(a.niuHeight||1)),h=unit*(a.monkeyHat||a.body.userData.rabbit?3.95:2.52)
  a.body.getWorldPosition(center);center.y+=faceMode?unit*1.57:h*.47
  a.body.getWorldDirection(dir)
- const angle=yaw+Math.atan2(dir.x,dir.z)
- const width=(faceMode?unit*Math.max(1.95,1.7*aspect):Math.max(h*aspect*1.52,h*1.4,7.5))/mag,height=width/aspect
- axis.set(Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch))
+ const angle=dance?.angle??(yaw+Math.atan2(dir.x,dir.z))
+ const width=dance?Math.max(12,aspect*13):(faceMode?unit*Math.max(1.95,1.7*aspect):Math.max(h*aspect*1.52,h*1.4,7.5))/mag,height=width/aspect
+ if(dance)center.copy(dance.center)
+ const tilt=dance?.tilt??pitch
+ axis.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt))
  center.y-=height*.045
  lens.position.copy(center).addScaledVector(axis,40)
  lens.lookAt(center);Object.assign(lens,{left:-width/2,right:width/2,top:height/2,bottom:-height/2,near:Math.max(.1,40-3.6*unit)})
