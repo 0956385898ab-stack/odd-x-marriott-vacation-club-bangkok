@@ -278,7 +278,18 @@ function vehiclePose(id,now){
  g.visible=!!r||root.visible
  if(!g.visible)return
  if(whale){
-  g.position.set(-210+88*si(tau*u),10+6*si(pi*u)+1.5*co(tau*u*4),98+19*si(tau*u*2))
+  const phase=now/58000%1
+  g.position.set(-232+22*si(tau*phase),27+1.8*co(tau*phase*2),86+2*si(tau*phase*2))
+  if(!g.userData.fadeParts){
+   const parts=[]
+   g.traverse(o=>{if(o.isMesh&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.transparent=true;parts.push([o.material,o.material.opacity])}})
+   g.userData.fadeParts=parts;g.userData.alpha=1
+  }
+  const me=mineActor(),v=g.position.clone().project(camera),b=me?.root.position.clone().project(camera)
+  const crossing=Math.hypot(v.x,v.y)<.92||b&&Math.hypot(v.x-b.x,v.y-b.y)<1.12
+  const goal=me?.liveRoom==='ww'?1:crossing?.09:.68
+  g.userData.alpha+=(goal-g.userData.alpha)*.09
+  for(const [mat,alpha] of g.userData.fadeParts){mat.opacity=alpha*g.userData.alpha;mat.depthWrite=g.userData.alpha>.8}
   g.tail.rotation.z=.21*si(4*tau*u);g.spray.rotation.y=tau*u*7
  }else{
   const v=r?trail.getPointAt(u):V(-213,0,130)

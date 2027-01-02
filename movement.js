@@ -37,7 +37,9 @@ for(let x=-339;x<=-276;x+=1.5)for(let z=-21;z<=21;z+=1.5){
 // Walkable lanes, plaza, backstage exits and paths to the old boulevard.
 for(let x=-340.5;x<=-172.5;x+=1.5)for(let z=28.5;z<=73.5;z+=1.5){
  if(grid.has(key(x,z)))continue
- if(z<48&&![-318,-274.5,-226.5,-192].some(v=>Math.abs(x-v)<=1.5))continue
+ if(Math.abs(x+257)<11&&z>58.5)continue
+ if((z-40)**2/100+(x+288)**2/289<1)continue
+ if(z<48&&![-318,-268.5,-226.5,-192].some(v=>Math.abs(x-v)<=1.5))continue
  if(z>=61.5&&z<69&&Object.values(southwest).some(([,,u,v])=>v>54&&Math.abs(u-x)<5.5))continue
  const c={x,z};cells.push(c);grid.set(key(x,z),c)
 }

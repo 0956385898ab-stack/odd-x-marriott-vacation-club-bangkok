@@ -20,7 +20,7 @@ export async function wallet(db,me,op,id,now=Date.now()){
 }
 
 // Use canonical activity keys only after the world accepted the player's action.
-const completionGames={skywayCN:'Yunnan–Chengdu Skyway',erhai:'Erhai Lake',fungi:'Wild Mushroom Hotpot',puer:'Pu’er Tea House',pandas:'Panda Sanctuary',operaCN:'Sichuan Opera Theatre',chili:'Sichuan Hotpot House',gardenCN:'Chengdu Tea Garden',trainCN:'Panda Express',tilesCN:'Mahjong House'}
+const completionGames={flowers:'Yunnan Flower Market',village:'Yak Ride',skywayCN:'Yunnan–Chengdu Skyway',erhai:'Erhai Lake',fungi:'Wild Mushroom Hotpot',puer:'Pu’er Tea House',pandas:'Panda Sanctuary',operaCN:'Sichuan Opera Theatre',chili:'Sichuan Hotpot House',gardenCN:'Chengdu Tea Garden',trainCN:'Panda Express',tilesCN:'Mahjong House'}
 const games={...completionGames,
  skyrail:'Dragon Express',dino:'Dino Express',run:'Fashion Runway',fans:'Runway Audience',mystery:'Mystery Claw',king:'Royal Throne',disco:'Disco Plaza',mega:'Mega Roller Coaster',claw:'Human Claw',cake:'Birthday Cake',keys:'Giant Keyboard',cannon:'Human Cannon',bounce:'Trampoline',sumo:'Sumo Arena',huntY:'Mushroom Forest',huntC:'Bamboo Forest',boat:'River Boat',ship:'Pirate Ship',pool:'Swimming Pool',cars:'Bumper Cars',tuk:'Tuk-tuk',coaster:'Roller Coaster',
  ramen:'Magical Ramen',onsen:'Japanese Onsen',fortune:'Lucky Shrine',sushi:'Sushi Express',picnic:'Sakura Garden',taiko:'Taiko Festival',dohyo:'Sumo Championship',capsule:'Gachapon Station',bullet:'Shinkansen Express',

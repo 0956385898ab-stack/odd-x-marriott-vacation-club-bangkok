@@ -23,7 +23,7 @@
  }
  function region(){
   let z=-cy/.6
-  if(cx< -170&&z>32&&z<79)return regions[cx< -257?13:14];if(cx>170)return regions[z>67?4:3]
+  if(cx< -170&&z>32&&z<79)return Math.abs(cx+257)<10?['China Skyway',-257,54]:regions[cx< -257?13:14];if(cx>170)return regions[z>67?4:3]
   if(z>72&&cx>-171)return regions[cx< -54?2:cx>55?1:0]
   if(cx< -102&&cx>=-171)return regions[10];if(cx>102)return regions[8];return regions.slice(5).reduce((a,b)=>Math.hypot(a[1]-cx,a[2]-z)<Math.hypot(b[1]-cx,b[2]-z)?a:b)
  }
