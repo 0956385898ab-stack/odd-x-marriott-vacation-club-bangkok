@@ -16,6 +16,7 @@ test('Street rounds: spectator view, own controls, simultaneous play, stale inpu
  const self={env:{TAIWAN_RELEASE:'members'},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(state),put:(_,v)=>state=structuredClone(v),setAlarm(){}}}}
  const run=(me,action,d={})=>world(self,{me,action,to:'',id:'',d})
  for(let mode=0;mode<16;mode++){
+ if([0,1,5,6].includes(mode)){assert.ok((await run('p1','hkStart',{mode})).error);continue}
  const h=(await run('p1','hkStart',{mode})).hk.p1
  assert.equal(h.mode,mode)
  assert.ok((await run('p1','hkStart',{mode})).error)

@@ -230,15 +230,16 @@ function jpFrame(dt){
   let u=x,v=z+1
   if(id==='bullet'&&active&&now>r.depart){const g=jpRail[Math.floor(mine.slot/2)];u=g.position.x;v=g.position.z+5}
   let [px,py]=project(u,0,v)
+  if(id==='sushi'&&!active){const [sx,sy]=project(x,2,z-4);if(sx>=0&&sx<=100&&sy>=0&&sy<=100){px=sx;py=Math.min(88,Math.max(10,sy+6))}}
   const away=!show||px<0||px>100||py<0||py>105
-  row.hidden=!active&&(away||68/zoom>158)
+  row.hidden=!active&&(away||id!=='sushi'&&68/zoom>158)
   if(active&&away){px=100;py=18}
   if(!row.hidden){
    const compact=view.clientHeight<430&&!active
    if(compact&&cy< -58&&cy> -66&&68/zoom>=98)py=30+(z-91)*1.21
    row.style.left='clamp(103px,'+px+'%,calc(100% - 103px))'
    row.style.top='clamp(4px,'+py+'%,calc(100% - '+(active&&id==='sushi'?225:active&&id==='picnic'?202:active?160:compact?66:view.clientWidth<700?156:105)+'px))'
-   start.hidden=active;exit.hidden=!active;tools.hidden=!active||away||!!air;row.classList.toggle('jpActive',active)
+   start.hidden=active;exit.hidden=!active;tools.hidden=!active||(away&&id!=='sushi')||!!air;row.classList.toggle('jpActive',active)
    let status=s.players.length+'/'+s.cap
    if(active){
 

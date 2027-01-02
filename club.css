@@ -279,3 +279,19 @@ dialog.yaoGame{width:min(430px,94vw);text-align:center;background:#fff4dc;color:
 .yaoActions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
 .yaoActions button{min-height:44px}
 #dragonExpress[data-riding=true]{max-width:85%;width:max-content;min-height:46px;background:#135747;color:#fff;border:2px solid gold}
+
+#world .jpRow.jpActive:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;white-space:normal;z-index:65;max-width:min(96%,380px)}
+#world .jpRow.jpActive>span{flex-basis:100%}
+#world .jpRow.jpActive :is(.jpTools,.twTools):not([hidden]){display:contents}
+#world .jpRow.jpActive button{min-height:44px;min-width:48px;margin:0;touch-action:manipulation}
+#world .jpRow.jpActive .jpExit{background:#a42136;color:white;border:1px solid #ffbaba}
+#world .jpRow[data-jp=sushi]:not(.jpActive){z-index:36;pointer-events:auto}
+#world .jpRow[data-jp=sushi] .jpStart{min-height:44px;background:#ffd568;font-weight:900}
+#world .jpRow[data-jp=sushi].jpActive:not(.airborne):not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(355px,calc(100% - 12px));top:clamp(6px,34%,calc(100% - 177px))!important;left:50%!important;right:auto;transform:translateX(-50%);max-height:calc(100% - 10px);z-index:70}
+#world .jpRow[data-jp=sushi].jpActive span{grid-column:1/-1}
+#world .jpRow[data-jp=sushi].jpActive .jpTools button:last-child{grid-column:auto}
+#world .jpRow[data-jp=sushi].jpActive button{font-size:12px;line-height:1.15;white-space:normal}
+#world .twSite.jpActive[data-tw=sky101]{margin:0;max-width:calc(100% - 8px);width:max-content;z-index:69}
+#world .twSite[data-tw=sky101].jpActive button{font-size:11px;padding:5px}
+#world .twSite[data-tw=sky101].jpActive .twTools button:first-child{order:2}
+#world button.hkPin[data-shop]{background:#651439;border-color:#ffd490;min-height:46px}

@@ -2,7 +2,7 @@ import {hkBeat} from './service/hk.mjs'
 {
 const air=group(scene,0,0,0),peopleHK=[];const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
 const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
-const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['HK Action Movie','PLAY',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','FLY!',252,4.5],['Helicopter','TAKE OFF',252,27]]
+const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['HK Exclusive','SHOP',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','FLY!',252,4.5],['Helicopter','TAKE OFF',252,27]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
 const hkStop=quickCountries.find(([name])=>name==='Little Hong Kong')
@@ -133,6 +133,15 @@ function city(){
  for(let j=-2;j<=2;j++)box(air,j*.72,.05,.5,.33,.21,.09,night)
  for(let i=0;i<3;i++)b(256,1+i*1.6,-21,25-i*6,2.5,7-i,0x21534c)
  sign(254,6,-18,11,2,'太平山  THE PEAK')
+ sign(211,3.85,-4.7,10.6,1.55,'霓裳   HK EXCLUSIVE','#ffdc81','#601138')
+ for(let j=-1;j<=1;j++){
+  const x=211+j*3.05
+  b(x,1.65,-5.6,2.93,3.2,.4,0x251330)
+  b(x,2.65,-5.31,2.66,.09,.15,tea)
+  b(x,1.85,-5.22,.86,.97,.38,[coral,tea,cyan][j+1])
+  b(x,1.1,-5.22,1.33,.68,.43,[coral,tea,cyan][j+1])
+  b(x,1.44,-4.96,1.11,.14,.07,cream)
+ }
  sign(211,5.9,-4.8,12,1.65,'香港   LITTLE HONG KONG','#ffdd88','#171531')
  sign(227,2,31,16,1.6,'維多利亞港  VICTORIA HARBOUR','#74fff2','#142646')
  for(let x=181;x<268;x+=4){
@@ -158,7 +167,7 @@ function city(){
   traffic.push(g)
  }
  for(const [i,[title,verb,x]] of sites.entries()){
-  const el=actionButton(world,'',()=>launch(i));el.className='hkPin'
+  const el=actionButton(world,'',()=>launch(i));el.className='hkPin';if(i===1)el.dataset.shop='hk'
   add(el,'small',title);add(el,'strong',verb+'  ›');pins.push(el)
  }
  // Batch the fixed city blocks by material.
@@ -233,7 +242,7 @@ window.hkFrame=()=>{
  const t=nowLive()/1000
  pins.forEach((el,i)=>{
   const x=sites[i][2],[u,v]=project(x,.4,sites[i][3])
-  el.hidden=!!current||!visible||u<0||u>100||v<0||v>100||68/zoom>view.clientWidth*.165
+  el.hidden=!!current||!visible||u<0||u>100||v<0||v>100||i!==1&&68/zoom>view.clientWidth*.165
   if(!el.hidden){place(el,x,.4,sites[i][3]);el.style.left="clamp(55px,"+u+"%,calc(100% - 55px))"}
  })
  if(!visible)return
@@ -273,7 +282,7 @@ function game(i,a){
  const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
  function finish(){
   done=true;tools.replaceChildren();status.textContent='Round complete · '+score+' points';tools.classList.remove('hkMenu')
-  actionButton(tools,'PLAY AGAIN',()=>{cleanup();game(i,a)})
+  actionButton(tools,'PLAY AGAIN',()=>{cleanup();game(i,a)});actionButton(tools,'EXIT',()=>dialog.close())
  }
  function cleanup(){cancelAnimationFrame(frame);document.removeEventListener('keydown',onkey);document.removeEventListener('keyup',onkey);dialog.removeEventListener('close',cleanup)}
  function onkey(e){if(!host.isConnected)return;if(e.code.startsWith('Arrow')||e.code==='Space'){e.preventDefault();if(!done&&!e.repeat)keyfn(e.code,e.type==='keydown')}}
@@ -289,7 +298,7 @@ function game(i,a){
   const controls=[['←',-1,0,'ArrowLeft'],['↑',0,-1,'ArrowUp'],['↓',0,1,'ArrowDown'],['→',1,0,'ArrowRight']]
   for(const [label,u,v] of controls)actionButton(tools,label,()=>turn(u,v))
   hold('GAS',v=>boost=v);hold('BRAKE',v=>brake=v)
-  actionButton(tools,'📣',()=>{honk=elapsed+2;delay=0})
+  actionButton(tools,'📣',()=>{honk=elapsed+2;delay=0});actionButton(tools,'EXIT',()=>dialog.close())
   keyfn=(code,on)=>{if(code==='Space')boost=on;else if(on){const q=controls.find(t=>t[3]===code);if(q)turn(q[1],q[2])}}
   let heading=[0,0]
   tick=dt=>{
@@ -372,13 +381,16 @@ window.openFilm=m=>{
  }
  return startHK(m)
 }
-function choose(){
- filmPanel('Hong Kong Action Movie · Pick a side')
- control('POLICE',()=>startHK(5));control('ROBBER',()=>startHK(6));control('EXIT',resetFilm)
+async function hkBoutique(){
+ if(opening||dialog.open)return
+ const a=mineActor()
+ if(!a||a.liveRoom&&!confirm('Leave your current activity to shop?'))return
+ opening=true
+ try{if(await command('jump','',{x:211.5,z:4.5})&&a===mineActor()){window.deferLetter?.();club.storeView(96)}}finally{opening=false}
 }
 async function openHK(i){
  if(opening||current)return
- if(i===1)return choose()
+ if(i===1)return hkBoutique()
  await startHK(({2:13,4:7,5:14})[i]??i)
 }
 async function startHK(mode){

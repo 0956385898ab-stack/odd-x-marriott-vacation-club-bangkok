@@ -115,6 +115,7 @@ function drawBar(){
  btn(['claw','mystery'].includes(s.id)?'GRAB!':'Play',()=>command('start',s.id,{round:r.round,col:s.col,row:s.row,hook:s.hookX})).className='startPlay'
  }else if(!r.start||s.id==='mystery')add(bar,'span','Queue · '+(r.seats.indexOf(seat)+1))
  
+ btn('EXIT',()=>command('leave',s.id))
  if(s.players.length<s.cap)btn('Invite',()=>inviteMenu(s))
  if(s.id==='space'||s.id==='disco')menu('Movement',s.id==='space'?['Zero Gravity','Moon Gravity','Normal Gravity','Space Dance','Black Hole','Planet Orbit']:['Twist','Shuffle','Wave'],seat.mode,mode=>command('mode',s.id,{mode}))
  if(s.id==='ufo'){

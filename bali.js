@@ -254,6 +254,7 @@ window.baliTick=dt=>{
  leave.textContent=({niu:'LEAVE HOSPITAL',reveal:'LEAVE RUNWAY',ride:'GET OFF',relax:'STAND UP',shop:'LEAVE SHOP'})[p.key]||'LEAVE'
  const [u,v]=project(pt.x,0,pt.z)
  leave.style.left=Math.min(86,Math.max(14,u))+'%';leave.style.top=Math.min(86,Math.max(10,v+10))+'%'
+ if(p.key==='party'){const [mu,mv]=project(-298,.3,10);const center=Math.max(122,Math.min(world.clientWidth-122,mu*world.clientWidth/100));music.style.left=center-60+'px';leave.style.left=center+60+'px';music.style.top=leave.style.top=Math.min(86,Math.max(10,mv))+'%'}
  }
  if(!show)return
  for(const [m,z,i,w] of tide)m.position.z=z+w*Math.sin(time*(reduced?.35:1.3)+i*.34)

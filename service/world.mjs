@@ -165,6 +165,7 @@ export async function world(self,input){
  requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your current ride first')
  touchF(w,me,d.key,now)
  }else if(action==='hkStart'){
+ requireOK(![0,1,5,6].includes(d.mode),'This ride has retired. Visit HK Exclusive.')
  requireOK(!w.fz[me]?.jail||[10,11,12].includes(d.mode),'Choose an escape route first')
  requireOK(!w.bali.play[me]&&!w.fz[me]?.act&&!r&&!pairOf(me)&&!w.hk[me],'Leave your current activity first')
  const h=hkStart(d.mode,now)

@@ -7,7 +7,7 @@ const districts=[
  ['Little Japan',0,118.5,'🌸','Ramen · shrine · bullet train'],
  ['Little Taiwan',91.5,103.5,'🏮','Night market · Alishan'],
  ['The Witching World',-97.5,118.5,'🔮','Dragons · potions · pets'],
- ['Little Hong Kong',211.5,3,'🌃','Hong Kong · Action Movie · Typhoon · Helicopter'],
+ ['Little Hong Kong',211.5,3,'🌃','Hong Kong · HK Exclusive · Typhoon · Helicopter'],
  ['Forbidden Zone',219,111,'☣','Forbidden Zone · Zombies · Haunted Hotel · Escape'],
  ['Our Office',0,0,'☕','Lounge · studio · coffee'],
  ['Fun Park',-67,0,'🎡','Pirate ship · pool · cars'],
@@ -32,7 +32,7 @@ for(const menu of [quickMenu,goMenu]){menu.style.minHeight='44px';menu.addEventL
 quickMenu.onchange=()=>{goMenu.value=quickMenu.value;quickMenu.selectedIndex=0;goMenu.onchange()}
 quick.prepend(quickMenu)
 function places(){
- const list=[...districts,['Death River',213,118.5,'🐊','Forbidden Zone'],['Prison',222,171,'⛓','Forbidden Zone'],['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Police Chase',211.5,3,'🚓','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
+ const list=[...districts,['Death River',213,118.5,'🐊','Forbidden Zone'],['Prison',222,171,'⛓','Forbidden Zone'],['Victoria Harbour',228,27,'⛴','Hong Kong'],['The Peak',255,-16,'⛰','Hong Kong'],['Central',231,3,'🏙','Hong Kong'],['Crazy Taxi',193.5,3,'🚕','Hong Kong'],['Hong Kong Exclusive',()=>club.storeView(96),0,'👗','Hong Kong'],['Tower Climb',229.5,3,'🏙','Hong Kong'],['Harbour Cruise',228,27,'🛥️','Hong Kong'],['Typhoon 10',252,3,'🌪','Hong Kong']]
  for(let [title,x,z] of stops.slice(5))if(!list.some(a=>a[0]===title))list.push([title,x,z,'↗',typeof x==='string'?'Ride':'Destination'])
  for(let [title,,x,z] of [...Object.values(jpSites),...Object.values(witchCfg.sites),...Object.values(window.exploreTW?.()||{})])list.push([title,x,z+2,'✦',x< -58?'Magic':x>58?'Taiwan':'Japan'])
  for(let [i,n] of window.shopNames.entries())list.push([n,()=>club.storeView(i),0,'◇','Shopping District'])

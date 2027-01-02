@@ -30,11 +30,11 @@
 
 #view.cinema #world>:not(canvas),#view.cinema>:not(#world):not(.hkHud){visibility:hidden!important;pointer-events:none!important}
 #view.cinema .hkHud.film:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:absolute;inset:0;padding:12px 6px 17px;box-sizing:border-box;transform:none;max-width:none;background:linear-gradient(#10112673,transparent 22%,transparent 74%,#10112680);border:0;border-radius:0;z-index:180}
-#view.cinema .film>div:first-child{padding:9px 14px;margin-right:55px;background:#131933ed;border:1px solid #ffffff38;border-radius:18px;color:#ffefc5;font:700 13px system-ui}
+#view.cinema .film>div:first-child{padding:9px 14px;margin-right:0;background:#131933ed;border:1px solid #ffffff38;border-radius:18px;color:#ffefc5;font:700 13px system-ui}
 #view.cinema .film>div+div{max-width:100%;flex-wrap:wrap;justify-content:center;gap:8px}
 #view.cinema .film button{padding:10px 16px;min-height:48px;min-width:72px;font:bold 14px system-ui;cursor:pointer;border-radius:24px;background:#ffda79;color:#27182c;box-shadow:0 4px #aa5629}
 #view.cinema .film button:last-child{background:#301b31;color:white;box-shadow:none;border:1px solid #ffffff70}
-#view.cinema.hkActive .film button:last-child{position:absolute;top:10px;right:8px;min-width:54px;padding:8px;font-size:12px}
+#view.cinema.hkActive .film button:last-child{position:static;min-width:68px;padding:8px;font-size:13px}
 #world button.fzBtn[data-f^=film]{background:#3b1834;color:#fff1cd;min-height:44px;border:1px solid #ffbe63;z-index:28}
 #view .fzHud button:not([hidden]){pointer-events:auto;min-height:44px}
 
