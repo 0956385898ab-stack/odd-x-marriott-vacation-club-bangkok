@@ -22,7 +22,7 @@ function dress(body,look,birthday){
  }
  }
  const rig=p=>{let g=group(p,0,0,0);g.name='garment';return g}
- let layer=rig(body),part=(...args)=>box(layer,...args),fx=[]
+ const clothes=rig(body);let layer=clothes,part=(...args)=>box(layer,...args),fx=[]
  const limbs=body.children.slice(0,4)
  const wings=(col)=>{for(let s of [-1,1]){
  let wing=group(layer,s*.32,1.1,-.39)
@@ -34,6 +34,7 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ layer=clothes;if(it.slot==='hair'){layer=rig(body);layer.userData.hairstyle=true}
  if(it.special!=null){worldSpecial(body,layer,limbs,rig,it,fx);continue}
  if(it.fzLook!=null){
  const n=it.fzLook,c=parseInt(it.color.slice(1),16),trim=[0x241f29,0xda96ff,0x181926,0xffffff,0xfac970,0xfbd7b2,0x81ffcf,0xc5ef42,0xf4bb6d,0xa6ccfc,0xb6ed7c][n]
@@ -259,6 +260,7 @@ function dress(body,look,birthday){
  if(i===3||i===6){if(i===6)cape(0x584dad);for(let j=0;j<9;j++){let star=part(0,0,0,.093,.1,.1,gold);fx.push(t=>star.position.set(Math.sin(t+j)*.89,(t+j*.32)%2.7,.65*Math.cos(t+j)))}}
  }
  }
+ layer=clothes
  if(birthday){part(0,2.32,0,.65,.54,.61,red);part(0,2.71,0,.27,.28,.26,gold);part(.81,1.6,0,.036,2.3,.036,cream);part(.81,2.78,0,.62,.77,.6,wine,.25)}
  return fx
 }

@@ -142,6 +142,11 @@ async function send(key,item){
  try{return await command('bali','',{key,item})}finally{pending=false}
 }
 function closeShop(){if(active()?.key==='shop')send('leave')}
+window.fitBali=(b,i)=>{
+ const slot=baliSlot(i)
+ if(slot==='suit')for(const o of b.children.slice(0,6))o.visible=false
+ dressBeach({legs:[b.children[0],b.children[2]]},group(b,0,0,0),slot==='suit'?i:null,{[slot]:i},false,slot==='float'?i:null)
+}
 function menu(mode){
  openPanel();dialog.className='beachMenu'
  add(content,'small','MARRIOTT   /   BALI NUSA DUA')
@@ -151,6 +156,13 @@ function menu(mode){
  const leave=actionButton(content,mode==='shop'?'LEAVE SHOP':'Close',()=>dialog.close())
  leave.className='chip'
  if(mode==='shop')dialog.addEventListener('close',closeShop,{once:true})
+ if(shelf)return window.fitShop(content,(mode==='bag'?state.bag:baliItems.map((_,i)=>i)).map(i=>{
+ const owned=()=>state.bag.includes(i),worn=()=>owned()&&beachOn(i)
+ return {item:{id:'bali-'+i,bali:i,slot:baliSlot(i),name:baliItems[i]},owned,worn,commit:async()=>{
+ if(!owned()){if(!await send('claim',i))throw Error('Could not collect.');if(beachOn(i))return}
+ if(!await send('equip',i))throw Error('Could not change outfit.')
+ }}
+ }))
  const list=add(content,'div','','baliGoods')
  function update(){
  list.replaceChildren()
@@ -170,7 +182,7 @@ function menu(mode){
  }
  update()
 }
-window.beachItems=()=>state.bag.map(i=>({name:baliItems[i],slot:baliSlot(i),worn:beachOn(i),toggle:()=>send('equip',i)}))
+window.beachItems=()=>state.bag.map(i=>({bali:i,name:baliItems[i],slot:baliSlot(i),worn:beachOn(i),toggle:()=>send('equip',i)}))
 window.baliBag=()=>menu('bag')
 const chairs=Array.from({length:6},(_,i)=>{
  const el=actionButton(world,'Relax',()=>send('relax',i))
@@ -358,7 +370,7 @@ window.baliPose=a=>{
  const body=a.body,old=body.position.clone(),q=body.quaternion.clone(),hidden=[]
  if(suit!=null){
  for(const o of body.children.slice(0,6))if(o.visible){hidden.push(o);o.visible=false}
- for(const o of body.children)if(o.name==='garment'&&o.visible){hidden.push(o);o.visible=false}
+ for(const o of body.children)if(!o.userData.hairstyle&&o.name==='garment'&&o.visible){hidden.push(o);o.visible=false}
  }
  const h=time*3+a.i
  r.limbs.forEach((l,j)=>{l.rotation.copy(body.children[j].rotation);if(water)l.rotation.x=Math.sin(h*2+j*3.1)*(j%2?1:.6);if(ride!=null&&j%2===0)l.rotation.x=-1.3})

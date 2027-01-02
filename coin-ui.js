@@ -51,44 +51,18 @@ window.coinShop=async()=>{
  const id=me,{p,bal}=page('Coin Shop')
  if(member())btn(p,'My purchased sets',()=>backpack('Coin Shop'))
  btn(p,'Elite Awards',()=>storeView(8))
- const layout=add(p,'div','','coinLayout'),stage=add(layout,'div','','coinStage'),list=add(layout,'div','','coinList')
  let w={balance:0},busy=false
  if(member()){
  try{w=await rpc('wallet')}catch(e){bal.textContent=e.message;return}
  if(!bal.isConnected||me!==id)return
  balance(bal,w)
  }else bal.textContent='Visitor preview'
- function select(i){
-  if(busy||me!==id||!bal.isConnected)return
-  const have=!!one('claim',id+'_'+i.id),on=isOn(i)
-  for(const row of list.children)row.setAttribute('aria-pressed',String(row.dataset.set===i.id))
-  stage.replaceChildren()
-  add(stage,'small',(i.price===150?'WORLD SPECIAL':i.price===100?'LEGENDARY':'LIMITED EDITION')+'   /   '+i.price+' COINS')
-  add(stage,'h3',i.name)
-  const portrait=add(stage,'div','','coinMirror')
-  const a=human(id)||window.cast[0]
-  if(a)window.coinPreview(portrait,a,i)
-  add(stage,'p','Signature move · '+i.move)
-  if(!member()){add(stage,'p','Open your personal link to redeem.');return}
-  if(!have&&w.balance<i.price){add(stage,'p','Collect '+(i.price-w.balance)+' more Coins by playing games or visiting the Office.');return}
-  const action=btn(stage,have?on?'Remove full set':'Wear full set':'Redeem · '+i.price+' Coins',async()=>{
-   if(id!==me||busy)return
-   busy=true;list.inert=true
-   try{
-    if(have)await togglePin(i)
-    else{
-     w=await rpc('redeemCoins',{id:i.id});balance(bal,w)
-     await sync()
-     toast(w.changed?'Saved to Backpack · Coin Shop':'Check your balance and collection.')
-    }
-   }finally{busy=false;list.inert=false;if(bal.isConnected&&me===id)select(i)}
-  },'primary')
- }
- for(const [n,i] of sets.entries()){
-  const row=btn(list,i.name,()=>select(i),'coinRow')
-  row.dataset.set=i.id;row.style.borderLeft='5px solid '+i.color
-  add(row,'span',i.price+' ◉')
- }
- select(wardrobe(id).regalia||sets[0])
+ window.fitShop(p,sets.map(i=>{
+ const have=()=>!!one('claim',id+'_'+i.id)
+ return {item:i,price:i.price,owned:have,worn:()=>member()&&isOn(i),lock:()=>!have()&&w.balance<i.price?'Collect '+(i.price-w.balance)+' more Coins.':'',commit:async()=>{
+ if(have())return togglePin(i)
+ w=await rpc('redeemCoins',{id:i.id});balance(bal,w);await sync()
+ }}
+ }))
 }
 }

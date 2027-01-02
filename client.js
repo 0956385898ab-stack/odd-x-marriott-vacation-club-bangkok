@@ -224,6 +224,11 @@ function backpack(initial='All'){
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
    r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+' · '+origin(i)+(i.coin&&i.move?' · '+i.move:''))
+   btn(t,'TRY ON',()=>{
+    const stage=panel('Fitting room','BACKPACK','wide')
+    btn(stage,'Back to bag',()=>backpack(filter))
+    window.fitShop(stage,[{item:i,owned:()=>true,worn:()=>wearing(i),commit:async()=>{if(i.toggle)await i.toggle();else await togglePin(i);if(stage.isConnected&&dialog.open)backpack(filter)}}])
+   })
    btn(r,wearing(i)?'Put away':'Wear',async()=>{if(i.toggle)await i.toggle();else await togglePin(i);if(i.dusk&&dusk.length===6)return backpack(filter);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
@@ -234,39 +239,8 @@ function storeView(k){
  if(k===8)btn(p,'Coin Shop · Limited Sets',()=>window.coinShop(),'primary')
  if(member())btn(p,'Backpack',backpack)
  btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===97)nav.add(new Option('Blackgate Couture',97,true,true));if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
- let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
  let assortment=items().filter(i=>k>=0?(!i.coin&&(k===96?i.hkLook!=null:k===97?i.fzLook!=null||i.cloud:i.shop===k)):(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
- const instant=(k===97||k===96||k>=0&&k<8)&&member()
- if(instant)add(right,'small','Tap an item to wear it now.')
- let saving=false
- function preview(i,apply=false){
- if(saving)return
- for(const el of right.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.item===i.id))
- left.replaceChildren();let look=wardrobe(id);if(look.regalia&&apply&&!i.coin)look={};let worn=!maskedBySwimwear(id,i)&&look[i.slot]?.id===i.id
- if(apply||!instant){if(i.slot==='suit'){delete look.top;delete look.bottom}else if(['top','bottom'].includes(i.slot))delete look.suit;look[i.slot]=i}
- const actor=human(id);if(actor)window.paintAvatar(left,actor,look,204,true);add(left,'h3',instant&&!apply&&!worn?'Current outfit':i.name);add(left,'p',i.elite?'Performance Special · '+(i.month||'Limited'):'Complimentary · '+i.slot)
- if(!member()){add(left,'small','Preview only · '+nameOf(id));locked(left)}
- else if(i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id))add(left,'p','Award eligibility required.')
- else {
- if(instant&&!apply&&!worn){add(left,'strong','Select an item to wear it.','wearStatus');return}
- const note=add(left,'strong',worn?'✓ Wearing now':'Preview','wearStatus')
- const button=btn(left,worn?'Take off':'Wear Now',async()=>{
- saving=true;right.inert=true;note.textContent='Saving…'
- try{
- await save('wear',{id:i.id,data:{remove:worn}})
- if(!left.isConnected||!dialog.open||me!==id)return
- saving=false;preview(i)
- left.querySelector('.wearStatus').textContent=worn?'Removed · In Backpack':'✓ Wearing now'
- if(worn&&!instant){const c=left.querySelector('canvas');if(c){let tmp=document.createElement('div');window.paintAvatar(tmp,actor,wardrobe(id),204,true);c.replaceWith(tmp.firstChild)}}
- }catch(e){note.textContent=e.message;throw e}finally{saving=false;right.inert=false}
- },'primary')
- left.insertBefore(button,note);if(k===97||k===96)btn(left,'EXIT',()=>dialog.close(),'chip')
- if(instant&&apply&&!worn)button.click()
-
- }
- }
- for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(k===97&&i.cloud)b.title='Free cloud colour';if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
- if(assortment.length)preview(assortment.find(isOn)||assortment[0]);else add(left,'p','No items collected yet.')
+ window.fitShop(p,assortment.map(i=>({item:i,owned:()=>!!one('claim',id+'_'+i.id)||i.jp!=null&&!!one('japan',id+'_'+i.jp),worn:()=>member()&&isOn(i),lock:()=>i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id)?'Award eligibility required.':'',commit:()=>togglePin(i)})),human(id))
 }
 let lastVisit=0
 function recordVisit(){

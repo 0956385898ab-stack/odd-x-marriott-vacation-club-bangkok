@@ -11,7 +11,7 @@ function model(a,look,street=false){
  for(const leg of [b.children[0],b.children[2]])leg.getObjectByName('baliShoe')?.removeFromParent()
 
  const bali=street?null:window.beachPortrait?.(a,b)
- if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(o.name==='garment')o.visible=false}
+ if(bali?.userData.swim){for(const o of b.children.slice(0,6))o.visible=false;for(const o of b.children)if(!o.userData.hairstyle&&o.name==='garment')o.visible=false}
  return b
 }
 window.paintAvatar=(p,a,look,size,street=false)=>{

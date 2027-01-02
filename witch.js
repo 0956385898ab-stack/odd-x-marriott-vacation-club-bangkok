@@ -631,16 +631,17 @@ window.petInfo=(p,id,own)=>{
  button(p,'Save pet name',async()=>{if(input.value.trim()&&await command('namePet','',{petSlot,name:input.value.trim()})){club.toast('Companion name saved');dialog.close()}})}
 }
 }
+window.fitMagic=(b,{k,i})=>{const g=G(b,0,0,0);g.scale.setScalar(.64);if(k===0)vehicle(g,i).position.y=.9;else if(k===4)prize(g,i);else dressMagic(g,k,i)}
 function shopPanel(slot,bag=false){
  panel(bag?'Magic Collection':S['w'+slot][0])
- goods.forEach((items,k)=>items.forEach((name,i)=>{
-  const has=state.bag.includes(k+':'+i),on=state.gear[myUid()]?.[k]===i
-  if(bag?!has:k!==slot||k===3&&i>=8)return
-  button(content,(on?'Remove · ':has?'Equip · ':'Wear free · ')+name,async()=>{
-   if(await command('equipMagic','w'+k,{slot:k,item:on?-1:i})){club.toast(on?'Removed':name+' · Backpack');dialog.close()}
-  })
- }))
  button(content,'LEAVE',()=>dialog.close())
+ const entries=[]
+ goods.forEach((items,k)=>items.forEach((name,i)=>{
+ const owned=()=>state.bag.includes(k+':'+i),worn=()=>state.gear[myUid()]?.[k]===i
+ if(bag?!owned():k!==slot||k===3&&i>=8)return
+ entries.push({item:{magic:true,k,i,name,slot:'Magic',id:'magic:'+k+':'+i},owned,worn,commit:async()=>{if(!await command('equipMagic','w'+k,{slot:k,item:worn()?-1:i}))throw Error('Could not update magic gear.')}})
+ }))
+ window.fitShop(content,entries)
 }
 window.witchBag=p=>{window.petInfo(p,myUid(),true);button(p,'✦ Magic Collection · '+state.bag.length,()=>shopPanel(0,true))}
 window.showPet=()=>{if(!mineActor())return $('mine').click();play('we')}

@@ -112,3 +112,26 @@ body #modal #panel button[data-category="Coin Shop"]{font-weight:800;min-width:1
 .packShelf select{min-height:44px;max-width:100%;padding:6px 10px;border-radius:10px}
 #panel .packShelf small{color:#322820;font:600 13px system-ui;letter-spacing:0}
 #modal .packRow button{min-height:44px}
+
+#modal:has(.fitGrid){width:min(940px,96vw);max-height:95dvh;overflow:auto}
+#modal #panel:has(.fitGrid){display:block}
+.fitGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;align-items:start}
+.fitStage,.fitRack{min-width:0}
+.fitStage{display:grid;justify-items:center;gap:5px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#fffcf4,#f1dfce);padding:10px;border-radius:18px;color:#442529}
+#modal .fitStage canvas{display:block;width:min(100%,34dvh);height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
+.fitControls{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#modal #panel .fitGrid :is(button,select){min-height:44px;width:auto;margin:0;padding:5px 8px;font-size:13px;border-radius:12px;white-space:normal}
+#modal #panel .fitStage .fitControls:last-of-type button:first-child{box-shadow:inset 0 0 0 2px #994321;font-weight:900}
+.fitRack{display:grid;gap:8px;max-height:58dvh;overflow:auto;overscroll-behavior:contain;padding:4px;align-content:start}
+#modal #panel .fitRack button{display:grid;grid-template-columns:60px 1fr auto;align-items:center;text-align:left;gap:2px 8px;box-shadow:0 1px 5px #52241830}
+#modal #panel .fitRack button[aria-pressed=true]{box-shadow:0 0 0 3px #a95829}
+#modal .fitRack canvas{grid-row:1/3;width:60px;height:60px;background:#f6eee6;border-radius:10px}
+.fitRack small{grid-column:2}.fitRack b{grid-row:1/3;grid-column:3;font-size:11px}
+@media(max-width:720px) and (orientation:portrait){
+.fitGrid{grid-template-columns:100%;gap:4px}
+#modal .fitStage canvas{width:min(49vw,22dvh)}
+#modal #panel .fitGrid :is(button,select){font-size:12px;padding:4px}
+.fitRack{max-height:29dvh}.fitStage{padding:5px}
+#modal #panel:has(.fitGrid)>p{font-size:12px;margin:3px}
+}
+@media(max-height:500px){#modal .fitStage canvas{width:30dvh}.fitControls{gap:2px}#modal #panel .fitGrid :is(button,select){padding:3px;font-size:11px}}

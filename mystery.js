@@ -25,7 +25,7 @@ function mysteryMotion(s){
 }
 window.clawItems=()=>[...new Set(club.all('mystery').filter(q=>q.author===myUid()).map(q=>q.data.pick))].map(i=>{
  const worn=club.one('magic',myUid())?.pick===i
- return {name:prizes[i],slot:i<8?'effect':[15,16].includes(i)?'pet':'back',worn,toggle:()=>club.save('magic',{id:worn?-1:i})}
+ return {claw:i,name:prizes[i],slot:i<8?'effect':[15,16].includes(i)?'pet':'back',worn,toggle:()=>club.save('magic',{id:worn?-1:i})}
 })
 window.mysteryShelf=(a,fresh)=>{if(!a||a!==mineActor())return;
  const id=club.uid(a),mine=club.member()&&id===club.current()
