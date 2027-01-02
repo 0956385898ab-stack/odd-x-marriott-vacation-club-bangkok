@@ -34,6 +34,7 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.jp!=null){japanWear(it.jp,layer,limbs,rig,fx);continue}
  if(it.pollyDress){buttercream(body,layer,rig,limbs,fx);continue}
  if(it.polly){partyGift(it.slot,body,layer,fx);continue}
  if(it.animal){animalForm(body,layer,it,fx);continue}
@@ -319,4 +320,43 @@ function buttercream(body,layer,rig,limbs,fx){
   gatheredHem=new T.Mesh(geo,new T.MeshStandardMaterial({color:ivory,vertexColors:true,side:T.DoubleSide,roughness:.7}))
  }
  const hem=gatheredHem.clone();layer.add(hem);fx.push(t=>hem.rotation.y=.03*Math.sin(3*t))
+}
+
+function japanWear(i,g,limbs,rig,fx){
+ const red=0xd62942,gold=0xffbf3e,white=0xfff5dc,dark=0x221935,pink=0xff80ac
+ const bead=(...args)=>roundJP(g,...args)
+ if([0,7,11].includes(i)){
+  const p=group(g,1.14,.48,.28)
+  box(p,0,0,0,.63,.65,.56,i===7?red:white,.15)
+  for(let k of [-1,1]){
+   if(i===0)box(p,k*.21,.34,0,.16,.23,.19,gold).rotation.z=-k*.28
+   if(i===7)roundJP(p,k*.13,.05,.27,.13,.14,.04,white)
+   box(p,k*.13,.04,.31,.06,.09,.04,dark)
+  }
+  if(!i){box(p,.36,.12,.2,.14,.31,.18,white);box(p,0,-.17,.29,.55,.07,.04,red)}
+  if(i===11){box(p,0,.3,0,.78,.19,.67,0xff784a);box(p,0,.39,0,.17,.04,.71,dark)}
+  box(p,0,-.1,.32,.11,.04,.03,gold)
+  fx.push(t=>p.position.y=.51+.12*Math.sin(t*4));return
+ }
+ if(i===3||i===5){
+  const c=i===3?0x334580:red
+  box(g,0,.82,0,.79,.81,.58,c);box(g,0,.7,0,.84,.18,.63,gold)
+  for(const k of [-1,1]){
+   box(g,.1*k,1.07,.31,.09,.43,.04,white).rotation.z=-k*.59
+   box(rig(limbs[k<0?1:3]),0,-.21,0,.32,.49,.52,c)
+   box(g,k*.21,.49,0,.42,i===3?.66:.25,.6,c)
+  }return
+ }
+ if(i===8){const p=rig(limbs[3]);box(p,.19,-.65,.16,.05,.48,.05,dark);roundJP(p,.19,-.83,.16,.23,.29,.23,red);box(p,.19,-.83,.39,.13,.25,.02,gold);return}
+ if(i===10){for(let j=0;j<12;j++){const a=j*Math.PI/6;bead(.74*Math.cos(a),2.3,.62*Math.sin(a),.073,.073,.073,j%2?gold:0xcfff55)}return}
+ if(i===9){for(let k of [-1,1])for(let j=0;j<4;j++)bead(k*(.77+j*.11),.76+j*.27,-.36,.59,.15,.1,j%2?pink:white).rotation.z=k*(j-1)*.33;return}
+ if(i===2){box(g,0,1.56,.45,.86,.55,.14,white,.13);for(let k of [-1,1]){
+ box(g,k*.32,1.89,.46,.2,.33,.13,red).rotation.z=-k*.4
+ box(g,k*.19,1.59,.53,.22,.07,.04,dark).rotation.z=k*.35
+ }box(g,0,1.4,.54,.12,.08,.04,red);return}
+ box(g,0,2,0,1.05,.17,.95,[,pink,,,dark,,0x477fca][i]||red)
+ if(i===1)for(let j=-2;j<=2;j++){bead(j*.22,2.12,.42,.15,.15,.1,pink);bead(j*.22,2.12,.53,.06,.06,.04,gold)}
+ if(i===4)for(let k of [-1,1])box(g,k*.27,2.22,.41,.12,.86,.1,gold).rotation.z=-k*.83
+ if(i===6){box(g,0,2.17,0,.73,.25,.68,0x477fca);box(g,0,2.34,0,.44,.16,.43,white)}
+ if(i===12){bead(0,2.18,0,.59,.24,.51,red);bead(0,2.35,0,.55,.07,.48,gold);for(let k of [0,.12])box(g,.26+k,2.55,0,.04,.66,.04,dark).rotation.z=-.45}
 }

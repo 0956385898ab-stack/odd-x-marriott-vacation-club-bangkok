@@ -160,8 +160,21 @@ function buildJapan(){
  for(let k of [-1,1]){for(let j=0;j<3;j++)B(35+k*(9+j),1+j*.55,129,1,1+j,11,navy);panel(35+k*9,4,126,2,5,'勝','#9b2924')}
  for(let i=0;i<5;i++){
   let x=-43+i*4
+  if(!i){
+   B(-35,2.42,127.6,21,4.84,2,navy)
+   B(-35,4.52,129,21.6,.55,4.4,0xd63448)
+   panel(-35,5.84,129.5,19,2.25,'GACHAPON STATION','#a51c3d')
+   for(let n=-9;n<=9;n++)D(-35+n,4.93,130.85,.14,.23,0xffdb75,8)
+   for(let k of [-1,1]){B(-35+k*10,2.2,129,.55,4.4,.55,cedar);B(-35+k*10,3.45,130,.92,1.47,.86,0xff5039)}
+  }
   B(x,2,129,3.6,4,2,toppings[i]);B(x,2.8,130,3.2,2,.16,navy)
-  for(let j=-1;j<=1;j++)D(x+j,2.6+.52*Math.cos(j+i),130.1,.47,.83,toppings[(j+i+4)%7],8)
+  for(let j=-1;j<=1;j++){
+   let y=2.66+.43*Math.cos(j+i)
+   roundJP(japanScene,x+j,y,130.16,.48,.47,.47,toppings[(j+i+4)%7])
+   B(x+j,y,130.18,.96,.09,.94,rice)
+  }
+  roundJP(japanScene,x,1.2,130.48,.46,.46,.17,cream)
+  B(x,1.2,130.68,.63,.15,.1,navy).rotation.z=.45
   B(x,1.18,130.21,1.45,.38,.47,rice);B(x,.46,130,1.88,.51,.25,ink)
  }
  panel(0,5,129,16,2.5,'新幹線 • EXPRESS','#20355b')

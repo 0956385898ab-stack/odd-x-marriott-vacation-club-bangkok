@@ -258,3 +258,9 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 
 #view:has([data-jp="sushi"].jpActive) .bbqBubble{display:none!important}
 #world .jpRow[data-jp="sushi"].jpActive{z-index:62}
+
+#modal.gachaStation{text-align:center;max-width:min(420px,94vw);max-height:88dvh;overflow:auto}
+.gachaStation .primary{display:block;margin:16px auto 8px;min-height:46px}
+.gachaGlobe{box-sizing:content-box;width:174px;height:123px;position:relative;margin:18px auto 52px;background:linear-gradient(145deg,#fbffff,#b3dedc);border:5px solid #512634;border-radius:54px 54px 18px 18px;box-shadow:0 26px #cb3f40,0 32px #622435}
+.gachaGlobe i{position:absolute;width:31px;height:31px;border-radius:50%;background:linear-gradient(var(--shell) 47%,#553345 48% 54%,ivory 55%);box-shadow:inset -3px -3px #49263525,0 1px 3px #361c333b}
+.gachaGlobe:after{content:"";position:absolute;width:40px;height:40px;border-radius:50%;border:4px solid #532334;left:63px;bottom:-45px;background:linear-gradient(135deg,#f7c679 42%,#673443 43% 56%,#ffdc89 57%)}

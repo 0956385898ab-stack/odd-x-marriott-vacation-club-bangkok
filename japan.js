@@ -1,5 +1,5 @@
 // Shared activities use the existing authenticated world channel.
-const jpUI={},jpRewards=['Maneki-neko','Sakura crown','Kitsune mask','Indigo yukata','Samurai crest','Matsuri coat','Fuji cap','Daruma','Paper lantern','Petal wings','Firefly halo','Sushi buddy','Ramen hat']
+const jpUI={},jpRewards=window.goods.filter(i=>i.jp!=null).sort((a,b)=>a.jp-b.jp)
 const jpFortunes=[['大吉','Great Blessing','Your kindness will come back to you twice over.'],['中吉','Middle Blessing','A small detour brings a welcome surprise.'],['小吉','Small Blessing','A shared snack will brighten your afternoon.'],['吉','Blessing','Someone will remember your thoughtful words.'],['末吉','Future Blessing','Give a good idea one more day to bloom.']]
 let jpData={},jpLast='',jpSound=true,jpMode='Auto',jpBusy=false
 const jpTitle=add(view,'div','','jpTitle')
@@ -7,15 +7,23 @@ add(jpTitle,'strong','LITTLE JAPAN')
 add(jpTitle,'span','The Land of Surprises')
 const jpSwitch=actionButton(jpTitle,'Auto',()=>{jpMode=({Auto:'Day',Day:'Night',Night:'Auto'})[jpMode];jpSwitch.textContent=jpMode;render(0)})
 const jpTimer=add(view,'div','','jpTimer')
-function jpCollection(){
- openPanel();add(content,'small','LITTLE JAPAN • GACHAPON');add(content,'h2','Japan Collection')
- const owned=club.all('japan').filter(q=>q.author===myUid())
- add(content,'p',owned.length+' / 13 · Collect all thirteen keepsakes.')
- const list=add(content,'div','','jpList')
- jpRewards.forEach((n,i)=>add(list,'div',(owned.some(q=>q.data.pick===i)?'🎁  ':'○  ')+n))
+window.gachaStation=()=>{
+ if(!club.member())return club.toast('Open your personal link to play.')
+ openPanel();dialog.className='gachaStation'
+ add(content,'small','LITTLE JAPAN   /   FREE PLAY')
+ add(content,'h2','Gachapon Station')
+ const globe=add(content,'div','','gachaGlobe')
+ globe.setAttribute('aria-hidden','true')
+ for(const [j,it] of jpRewards.entries()){
+  const ball=add(globe,'i');ball.style.setProperty('--shell',it.color)
+  ball.style.left=[10,41,72,103,134,22,55,88,121,36,68,100,72][j]+'px'
+  ball.style.bottom=(j<5?3:j<9?30:j<12?57:84)+'px'
+  ball.style.transform='rotate('+(j*41%100-50)+'deg)'
+ }
+ add(content,'p','Turn the dial to win a wearable surprise. Every prize goes straight to your Backpack.')
+ actionButton(content,'TURN & SURPRISE!',()=>{dialog.close();window.deferLetter?.();enterJapan('capsule')}).className='primary'
+ actionButton(content,'My prizes in Backpack',()=>club.backpack('Japan')).className='chip'
 }
-window.jpItems=()=>[...new Set(club.all('japan').filter(q=>q.author===myUid()).map(q=>q.data.pick))].map(i=>({name:jpRewards[i],slot:'souvenir',displayOnly:true}))
-window.japanShelf=jpCollection
 function jpResult(type,pick){
  openPanel();add(content,'small',type==='fortune'?'今日の運勢  /  BANGKOK TIME':'LITTLE JAPAN • GACHAPON')
  if(type==='fortune'){
@@ -23,7 +31,19 @@ function jpResult(type,pick){
   add(content,'div',kanji,'jpPaper');add(content,'h2',label);add(content,'p',msg)
  }else{
   add(content,'div',['🐈','🌸','🦊','👘','⚔️','🏮','🗻','🎎','🏮','🪽','✨','🍣','🍜'][pick],'jpPaper')
-  add(content,'h2',jpRewards[pick]);actionButton(content,'Japan Collection',jpCollection).className='chip'
+  const item=jpRewards[pick],owner=myUid()
+  add(content,'h2',item.name)
+  add(content,'p','Saved in Backpack · Search for Japan to find your prizes.')
+  const wear=actionButton(content,club.isOn(item)?'Wearing':'WEAR NOW',async()=>{
+   if(owner!==myUid()||wear.disabled)return
+   wear.disabled=true
+   try{
+    if(!club.isOn(item))await club.togglePin(item)
+    if(owner===myUid()){dialog.close();window.locatePerson(mineActor());club.toast(item.name+' equipped')}
+   }catch(e){club.toast(e.message)}finally{wear.disabled=false}
+  });wear.className='primary'
+  actionButton(content,'Backpack',async()=>{await club.sync();if(owner===myUid())club.backpack('Japan')}).className='chip'
+  actionButton(content,'Turn again',()=>{dialog.close();enterJapan('capsule')}).className='chip'
  }
  actionButton(content,'Back to Japan',()=>dialog.close()).className='chip'
 }
@@ -179,7 +199,7 @@ for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
  }
  if(id==='dohyo')act('PUSH!',()=>jpHit(id))
  if(id==='sushi')foods.forEach((v,i)=>act(v+' → '+flights[i],()=>jpHit(id,i)))
- if(id==='capsule')actionButton(row,'Collection',jpCollection).className='jpShelf'
+ if(id==='capsule')actionButton(row,'Backpack',()=>club.backpack('Japan')).className='jpShelf'
  jpUI[id]={row,caption,start,tools,exit,x,z}
 }
 function jpFrame(dt){

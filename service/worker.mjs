@@ -148,7 +148,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&base.jp==null&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -195,17 +195,21 @@ if(op==='expression'){
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
  if(it.polly||it.pollyDress)check(polly&&await get("claim",me+"_"+id))
+ if(it.jp!=null){
+  const won=await get('japan',me+'_'+it.jp)
+  check(won?.author===me&&won.recipient===me&&won.data.pick===it.jp,'Win this prize at Gachapon Station first.')
+ }
  if(it.coin)check(await get("claim",me+"_"+id),"Redeem this set first")
  if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")
  if(it.dusk)check(await get("claim",me+"_"+id))
  if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
  let key=me+'_'+id
  check(!it.elite||await get('grant',key)||await get('claim',key),'Award eligibility needed')
- if(!await get('claim',key))await put('claim',key,{item:id},me)
+ if(it.jp==null&&!await get('claim',key))await put('claim',key,{item:id},me)
  const changes=[]
  if(d.remove)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",keyFor(it.slot),me,id))
  else{
- if(!it.coin&&['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
+ if(!it.coin&&(it.jp!=null||['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot)))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
  const conflicts=it.slot==='suit'?['top','bottom']:['top','bottom'].includes(it.slot)?['suit']:[]
  for(const slot of conflicts)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",keyFor(slot),me))
  changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",keyFor(it.slot),me,me,JSON.stringify({slot:it.slot,item:id}),Date.now()))

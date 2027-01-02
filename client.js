@@ -118,7 +118,7 @@ function profile(a){
  add(p,'small','Reactions are local animations only.')
 }
 function myTools(p){
- for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['Backpack',backpack],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Japan Collection',()=>window.japanShelf()],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
+ for(let [t,f] of [['My Profile',editMe],['My Status',editMe],['Backpack',backpack],['My Wardrobe',()=>storeView(-1)],['My Collection',()=>storeView(-2)],['Gachapon Station',()=>window.gachaStation()],['Mystery Collection',()=>window.mysteryShelf(human(me))],['My Messages',inbox],['My Events',myEvents],['Exit this session',()=>{sessionStorage.removeItem('odd.access');location.reload()}]])btn(p,t,f)
  add(p,'p','Keep your personal link private. Anyone with it can use this character.','notice')
 }
 function editMe(){
@@ -130,6 +130,7 @@ function editMe(){
 function inventory(){
  if(!member())return []
  const owned=new Set(all('claim').filter(r=>r.recipient===me).map(r=>r.data.item))
+ for(const r of all('japan'))if(r.author===me&&r.recipient===me)owned.add('jp-gacha-'+r.data.pick)
  return [...items().filter(i=>owned.has(i.id)),...(window.magicInventory?.()||[])]
 }
 function maskedBySwimwear(id,i){return ['top','bottom','suit','regalia'].includes(i.slot)&&!!window.beachSuitName?.(human(id))}
@@ -146,19 +147,16 @@ function backpack(initial='All'){
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
  const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
  const restore=streetButton(preview,()=>backpack(initial))
- btn(preview,'Face & Body',()=>window.niuStudio(false));btn(preview,'Expressions',faces);btn(preview,'My Pet',()=>window.showPet())
+ btn(preview,'Face & Body',()=>window.niuStudio(false));btn(preview,'Expressions',faces);btn(preview,'My Pet',()=>window.showPet());btn(preview,'Gachapon Station',()=>window.gachaStation())
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
  const section=i=>{
- if(i.displayOnly&&/hat|crown|mask|cap/i.test(i.name))return 'Head'
- if(i.displayOnly&&/yukata|coat/i.test(i.name))return 'Outfits'
- if(i.displayOnly&&/buddy|neko/i.test(i.name))return 'Pets'
  if(i.magic)return /hat|crown|mask/i.test(i.name)?"Head":/pet|cat|owl|fox|ghost|rabbit/i.test(i.name)?'Pets':/robe|dress|outfit|costume|fashion/i.test(i.name)?'Outfits':/boots/i.test(i.name)?'Shoes':'Accessories'
  return ({regalia:'Outfits',top:'Tops',bottom:'Bottoms',suit:'Outfits',feet:'Shoes',shoes:'Shoes',pet:'Pets',hair:'Head',head:'Head',mask:'Head',eyes:'Head'})[i.slot]||'Accessories'
  }
  const groups=['All','Tops','Bottoms','Outfits','Shoes','Head','Accessories','Pets','Wearing']
  let filter=groups.includes(initial)?initial:'All'
- const wearing=i=>i.displayOnly?false:i.toggle?i.worn:isOn(i)
+ const wearing=i=>i.toggle?i.worn:isOn(i)
  const dusk=inventory().filter(i=>i.dusk)
  if(dusk.length===6){
 
@@ -174,15 +172,15 @@ function backpack(initial='All'){
   restore.hidden=!window.beachSuitName?.(human(me))
   rack.replaceChildren()
   for(let b of nav.children)b.setAttribute('aria-pressed',b.textContent===filter)
-  const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems(),...window.jpItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&i.name.toLowerCase().includes(search.value.toLowerCase()))
+  const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&((i.jp!=null?'Japan Gachapon ':'')+i.name).toLowerCase().includes(search.value.toLowerCase()))
   if(!matches.length)add(rack,'p','No items here yet.')
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
-   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',i.displayOnly?'Keepsake':section(i));if(i.displayOnly)continue
+   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+(i.jp!=null?' · Japan':''))
    btn(r,wearing(i)?'Put away':'Wear',async()=>{if(i.toggle)await i.toggle();else await togglePin(i);if(dusk.length===6)return backpack(filter);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
- search.oninput=draw;draw()
+ if(initial==='Japan')search.value='Japan';search.oninput=draw;draw()
 }
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),'SHOPPING DISTRICT','wide')
@@ -190,7 +188,7 @@ function storeView(k){
  if(member())btn(p,'Backpack',backpack)
  btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
- let assortment=items().filter(i=>k>=0?i.shop===k:one('claim',id+'_'+i.id)&&(k===-1||i.elite))
+ let assortment=items().filter(i=>k>=0?i.shop===k:(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
  const instant=k>=0&&k<8&&member()
  if(instant)add(right,'small','Tap an item to wear it now.')
  let saving=false
