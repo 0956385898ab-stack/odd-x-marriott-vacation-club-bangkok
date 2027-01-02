@@ -1,3 +1,4 @@
+import {hostUpdate} from './guides.mjs'
 import {gameCoins} from './coins.mjs'
 import southwest from '../southwest.json' with {type:'json'}
 import {changeLook,beautyView} from './niu.mjs'
@@ -54,7 +55,7 @@ export async function world(self,input){
  if(w.tw.lanterns.some(v=>v.end<=now)){w.tw.lanterns=w.tw.lanterns.filter(v=>v.end>now);changed=true}
  for(const [uid,m] of Object.entries(w.moves))if(m?.ride==='pop'){w.moves[uid]={x:90,z:100,jump:true,stamp:now};changed=true}
  if(w.rooms.pop){for(const p of w.rooms.pop.seats)w.moves[p.uid]={x:90,z:100,jump:true,stamp:now};delete w.rooms.pop;changed=true}
- w.cnWin??={};w.cnRewards??={};w.cnForms??={}
+ w.guides??={allowed:{},ready:{},cool:{},next:0};w.cnWin??={};w.cnRewards??={};w.cnForms??={}
  for(const [uid,p] of Object.entries(w.cnForms))if(p.until<=now){
  w.cnRewards[uid]={...await gameCoins(self.env.DB,uid,'fungi',now),at:now}
  delete w.cnForms[uid];changed=true
@@ -158,7 +159,15 @@ export async function world(self,input){
  requireOK(me&&me!=='admin')
  let r=find(w,me)
  const pairOf=u=>w.pairs.find(p=>p.host===u||p.guest===u)
- if(action==='danceEnd'){
+ if(action==='guideConsent'||action==='guideReady'){
+ const h=w.guides
+ if(action==='guideConsent'){
+ h.allowed[me]=d.on===true
+ if(h.allowed[me]&&!h.next)h.next=now+30000+Math.floor(Math.random()*60001)
+ }
+ if(h.allowed[me]&&d.ready===true)h.ready[me]=now+11500
+ else delete h.ready[me]
+ }else if(action==='danceEnd'){
   if(w.dances[me]?.start===d.start)delete w.dances[me]
  }else if(action==='danceStart'){
   const due=w.danceDue[me]||0
@@ -344,7 +353,7 @@ export async function world(self,input){
  }else requireOK(false)
  }
  }
- changed=true
+ if(action!=='guideReady')changed=true
  }
  }catch(e){fault=e.message}
  if(!fault&&['move','jump','play','join','accept'].includes(action)){
@@ -365,14 +374,15 @@ export async function world(self,input){
  }
  for(const id of Object.keys(w.bali.style||{}))if(!beach(w.moves[id]?.x,w.moves[id]?.z))delete w.bali.style[id]
  for(const id of Object.keys(w.bali.play))if(find(w,id)||w.hk[id])delete w.bali.play[id];else if(id===me&&!fault&&['move','jump'].includes(action)||!beach(w.moves[id]?.x,w.moves[id]?.z))baliMove(w,id)
- if(changed||action==='pulse'||!input){
+ if(hostUpdate(w,now,u=>!!(find(w,u)||w.dances[u]||w.bali.play[u]||w.hk[u]||w.cnForms[u]||w.pairs.some(p=>p.host===u||p.guest===u))))changed=true
+ if(changed||action==='pulse'||action==='guideReady'||!input){
  await storage.put('arena',w)
- const timers=[...Object.values(w.cnForms).map(p=>p.until),...Object.values(w.dances).map(v=>v.until),...Object.values(w.bali.play).filter(p=>p.key==="reveal").map(p=>p.start+8000),...Object.values(w.fz).flatMap(f=>[f.due,f.until,f.fxEnd].filter(Boolean)),...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
+ const timers=[...(w.guides.event?[w.guides.event.end]:[]),...Object.values(w.cnForms).map(p=>p.until),...Object.values(w.dances).map(v=>v.until),...Object.values(w.bali.play).filter(p=>p.key==="reveal").map(p=>p.start+8000),...Object.values(w.fz).flatMap(f=>[f.due,f.until,f.fxEnd].filter(Boolean)),...Object.values(w.hk).map(h=>h.end),...w.pairs.map(p=>p.until),...Object.values(w.magic.fx).map(p=>p.end),...w.tw.lanterns.map(v=>v.end),...Object.values(w.seen).map(t=>t+90050)]
  for(let r of Object.values(w.rooms)){for(const p of r.seats)if(p.until)timers.push(p.until);if(r.end)timers.push(r.end);if(r.id==='mystery'&&r.start&&!r.awarded)timers.push(r.start+4800)}
  if(timers.length)await storage.setAlarm(Math.max(now+50,Math.min(...timers)))
  if(changed)signal(self,'world')
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,cnForms:w.cnForms,cnReward:w.cnRewards[me],cnWin:w.cnWin[me],dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<174&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,guideAllowed:!!w.guides.allowed[me],guideEvent:w.guides.event,guideRecall:w.guides.recall,cnForms:w.cnForms,cnReward:w.cnRewards[me],cnWin:w.cnWin[me],dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<174&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

@@ -1,3 +1,4 @@
+import {sceneHost} from './service/guides.mjs'
 function southWear(g,n,limbs,rig){
  const B=(...a)=>box(g,...a),O=(...a)=>orb(g,...a),red=0xc62836,gold=0xffc448,black=0x201d2c,white=0xfff4d8,green=0x369774
  if(n>=16&&n<=22){
@@ -53,36 +54,114 @@ function panda(g,x,y,z,r){
  orb(a,0,1.62,.78,.16,ink);return a
 }
 const guides=[]
+let chase,recall,lastReady=false,nextReady=0,ringAt=0
+const reaction=add(world,'span','','cnPin')
+reaction.hidden=true;reaction.style.pointerEvents='none'
+function canChase(){
+ const a=mineActor(),v=a?.root.position
+ return !!(window.guideOpt&&v&&!document.hidden&&!dialog.open&&!a.liveRoom&&!a.play&&!a.manual&&!formsCN[myUid()]&&v.x>=-335&&v.x<=-178&&v.z>=51&&v.z<=57)
+}
+window.toggleChase=async()=>{
+ const on=!window.guideOpt
+ if(!on){window.guideOpt=false;lastReady=false}
+ if(await command('guideConsent','',{on,ready:false}))club.toast('阿JEN & GEGE · Chases '+(on?'ON · Move away to dodge':'OFF'))
+}
+function readiness(){
+ const ready=canChase(),now=performance.now()
+ if(ready!==lastReady||ready&&now>=nextReady){
+ lastReady=ready;nextReady=now+4200
+ if(club.member())void command('guideReady','',{ready})
+ }
+}
+document.addEventListener('visibilitychange',readiness)
+new MutationObserver(readiness).observe(dialog,{attributes:true,attributeFilter:['open']})
 function guideCN(name,index){
- const root=group(scene,0,0,0),skin=0xffd2ac,cloth=index?0x178485:0xb3243e
- root.scale.setScalar(2.25)
- const B=(...a)=>box(root,...a)
- B(0,1,0,.84,.99,.61,cloth);B(0,.71,0,.96,.14,.69,honey)
+ const root=group(scene,0,0,0),skin=0xffd2ac,cloth=index?0x184561:0xb32456
+ root.name=name;root.scale.setScalar(2.25)
+ const B=(...a)=>box(root,...a),gold=0xffcd69
+ B(0,1,0,.84,.99,.61,cloth);B(0,.71,0,.96,.14,.69,gold)
  B(0,1.94,0,1.07,.99,.89,skin,.12);B(0,2.35,0,1.16,.3,1,ink,.07)
- B(0,2,-.37,1.18,1,.43,ink)
- const legs=[]
+ const legs=[],arms=[],eyes=[]
  for(let d of [-1,1]){
- B(d*.21,1.96,.46,.089,.14,.06,ink);B(d*.5,1,0,.24,.81,.42,cloth)
- legs.push(B(d*.23,.34,0,.34,.68,.48,ink));orb(root,d*.5,2.44,0,.26,ink)
- orb(root,d*.5,2.42,.22,.12,honey)}
- B(0,1.72,.46,.22,.06,.05,brick)
- const lashes=Array.from({length:14},(_,j)=>B(0,0,0,.12,.13,.13,j%3?woodCN:honey))
- const badge=actionButton(world,name,()=>{if(!mineActor()||mineActor().liveRoom)return;end=performance.now()+1300;note(410,.16)})
- badge.className='cnPin';badge.title='Ribbon whip trick';badge.hidden=true
- let end=0
+ eyes.push(B(d*.21,1.96,.46,.089,.14,.06,ink))
+ const arm=group(root,d*.54,1.45,0)
+ box(arm,0,-.31,0,.29,.63,.42,cloth);box(arm,0,-.68,0,.26,.19,.34,skin);arms.push(arm)
+ legs.push(B(d*.23,.34,0,.34,.68,.48,ink))
+ if(!index){
+ B(d*.49,1.78,-.23,.25,1.18,.64,ink);orb(root,d*.5,2.44,0,.26,ink)
+ for(let j=0;j<5;j++)orb(root,d*.54+.13*Math.sin(j*1.26),2.41+.13*Math.cos(j*1.26),.29,.104,j%2?ivory:0xff6089)
+ B(d*.17,1.22,.32,.55,.11,.08,0x48dcc5).rotation.z=d*.54
+ }else{
+ B(d*.24,2.13,.46,.28,.06,.06,ink).rotation.z=d*.32
+ B(d*.25,.94,.34,.11,.53,.06,brick)
+ B(d*.57,2.46,0,.54,.1,.23,ink).rotation.z=d*.31
+ }}
+ if(!index){
+ for(let j=0;j<3;j++)B(0,.55+.11*j,0,1.15-.09*j,.11,.84-j*.06,[0x1fc7cb,gold,cloth][j])
+ for(let j=-3;j<=3;j++)B(j*.13,2.46,.46,.09,.13,.1,j%2?gold:ivory)
+ }else{
+ disc(root,0,2.49,0,.74,.14,brick);disc(root,0,2.63,0,.52,.22,ink);orb(root,0,2.82,0,.13,brick)
+ for(let j=0;j<3;j++)B(0,1.35-j*.18,.32,.29,.06,.09,gold)
+ }
+ const mouth=B(0,1.72,.46,.22,.06,.05,brick)
+ const lashes=Array.from({length:21},(_,j)=>B(0,0,0,.099,.105,.11,j%3?woodCN:gold))
+ const stars=Array.from({length:9},(_,j)=>j%2?orb(root,0,0,0,.14,ivory,.66):B(0,0,0,.18,.18,.13,gold))
+ const cloud=Array.from({length:6},()=>orb(root,0,0,0,.2,ivory,.44))
+ const badge=add(world,'span',name,'cnPin');badge.hidden=true;badge.style.pointerEvents='none'
+ const car=group(scene,0,0,0)
+ box(car,0,0,0,3.8,.25,3.5,brick);for(const d of [-1,1]){box(car,d*1.72,6.15,0,.36,.25,3.5,gold);box(car,0,6.15,d*1.63,3.8,.25,.25,gold)}
+ for(const d of [-1,1]){box(car,0,.61,1.63*d,3.8,.73,.16,cloth);for(const k of [-1,1])box(car,k*1.75,3,1.63*d,.14,6,.14,gold)}
+ box(car,0,6,-(index?-1:1)*1.42,.2,.25,3,ink)
  guides.push(near=>{
- root.visible=near;badge.hidden=true;if(!near)return
- const t=nowLive()/1000,q=t*.045+index*Math.PI,act=Math.max(0,(end-performance.now())/1300)
- const x=-257+73*Math.sin(q),z=52.4+index*3
- root.position.set(x,.24+.1*Math.abs(Math.sin(t*6))+act*Math.abs(Math.sin(act*10)),z)
- root.rotation.y=Math.cos(q)*1.22
- legs.forEach((m,j)=>m.rotation.x=(j?1:-1)*.5*Math.sin(t*6))
- lashes.forEach((m,j)=>m.position.set(.58+j*.082+.08*act*j,.94+act*1.12*Math.sin(j*.43+act*17)-j*.035,j*.07))
- const [u,v]=project(x,6.6,z)
- badge.hidden=!!mineActor()?.liveRoom||u<4||u>96||v<6||v>92||Math.abs(x+257)<10
- if(!badge.hidden)place(badge,x,6.6,z)
+ root.visible=near;badge.hidden=true;car.visible=false;if(!near)return
+ const ms=nowLive(),t=ms/1000
+ if(chase?.uid===myUid()&&!canChase()&&chase.i===index){recall={...sceneHost(ms,index,chase),i:index,at:ms};chase=null}
+ const e=chase
+ const p=sceneHost(ms,index,e)
+ if(recall?.i===index&&ms-recall.at<3400){let w=Math.max(0,(ms-recall.at)/3400);p.x=recall.x*(1-w)+p.x*w;p.z=recall.z*(1-w)+p.z*w}
+ const {x,z,mode}=p,ride=mode==='ride',run=mode==='run'||mode==='escape',laugh=mode==='laugh',swing=mode==='swing'
+ const beat=t*(run?15:6),nearby=people.some(a=>a.root.visible&&Math.hypot(a.root.position.x-x,a.root.position.z-z)<6)
+ const up=mode==='jump'?1.7*Math.abs(Math.sin(p.beat*Math.PI)):laugh?.61*Math.abs(Math.sin(t*10)):0
+ root.position.set(x,p.y+.22+up+(ride||mode==='rest'?0:.14*Math.abs(Math.sin(beat))),z)
+ root.rotation.y=laugh?t*5:Math.abs(p.face)===1?p.face*1.57:p.face
+ if(!root.userData.shade){
+ const materials=new Map()
+ root.traverse(m=>{if(!m.isMesh)return
+ if(!materials.has(m.material)){const a=m.material.clone();a.transparent=true;materials.set(m.material,a)}
+ m.material=materials.get(m.material)})
+ root.userData.shade=[...materials.values()].map(m=>[m,m.opacity]);root.userData.opacity=1
+ }
+ const me=mineActor()?.root.position
+ const [sx,sy]=project(x,root.position.y+2.8,z),[px,py]=me?project(me.x,me.y+1.6,me.z):[999,999]
+ const covered=me&&(Math.hypot(me.x-x,me.z-z)<3.1||Math.abs(sx-px)<7&&Math.abs(sy-py)<12)&&e?.i!==index&&!swing
+ root.userData.opacity+=((covered?.36:1)-root.userData.opacity)*.16
+ for(const [mat,opacity] of root.userData.shade){mat.opacity=opacity*root.userData.opacity;mat.depthWrite=root.userData.opacity>.84}
+ root.rotation.z=laugh?.21*Math.sin(t*14):0
+ car.visible=ride||mode==='lift';if(car.visible)car.position.set(x,p.y,z)
+ mouth.scale.y=laugh||swing||up?4:1;eyes.forEach(m=>m.scale.y=swing?.4:up?1.65:1)
+ legs.forEach((m,j)=>m.rotation.x=ride||mode==='rest'?-1.12:(j?1:-1)*(run?.85:.48)*Math.sin(beat))
+ arms[0].rotation.z=laugh||mode==='wave'||nearby&&!run&&!ride?-2.35+.54*Math.cos(t*9):-.29
+ arms[1].rotation.x=swing?-1.57:run?.8*Math.sin(beat):0
+ const a=swing?Math.max(0,Math.sin(Math.PI*(p.beat-5.55)/.75)):0
+ lashes.forEach((m,j)=>m.position.set(.59+.021*j+.11*Math.sin(j*.4+t*5),1.45-.68*Math.cos(arms[1].rotation.x)+j*(a*.046-.028)+.11*Math.sin(j*.6+t*9),-.68*Math.sin(arms[1].rotation.x)+j*(swing?.06:.038)))
+ cloud.forEach((m,j)=>{m.visible=swing||mode==='jump';if(m.visible){const u=(t*2+j*.19)%1;m.position.set(.42+u*Math.sin(j),.66+u,swing?1.12:.46);m.scale.setScalar(.3+u)}})
+ stars.forEach((m,j)=>{m.visible=!!up||swing;if(m.visible)m.position.set(Math.sin(j*5+t)*.94,2.81+.33*Math.sin(t*5+j),Math.cos(j*5+t)*.84)})
+ const [u,v]=project(x,root.position.y+6.9,z)
+ badge.hidden=!!mineActor()?.liveRoom||e?.i===index||u<4||u>96||v<6||v>92||dialog.open
+ if(!badge.hidden)place(badge,x,root.position.y+6.9,z)
  })
 }
+function prankPose(a){
+ if(!chase||chase.uid!==club.uid(a)||a.liveRoom||a===mineActor()&&!canChase())return
+ const k=(nowLive()-chase.start-3650)/1350,p=a.root.position
+ if(k<0||k>1||Math.hypot(p.x-chase.x,p.z-chase.z)>2.1)return
+ if(ringAt!==chase.start){ringAt=chase.start;if(a===mineActor()){note(580,.11);note(855,.17)}}
+ const before=a.body.position.y;a.body.position.y+=2*Math.sin(Math.PI*k);undoPrank=()=>a.body.position.y=before
+ reaction.hidden=false;reaction.textContent='😮 '+chase.line;place(reaction,p.x,p.y+6+1.4*Math.sin(Math.PI*k),p.z)
+ sparksCN.visible=true;sparksCN.position.copy(p)
+ sparksCN.children.forEach((m,j)=>m.position.set(Math.sin(j*3)*k*3,1+k*4+Math.sin(j),Math.cos(j*3)*k*3))
+}
+let undoPrank
 function buildCN(){
  guideCN('阿JEN',0);guideCN('GEGE',1)
  builtCN=true;buildWest();land=group(scene,0,0,0)
@@ -384,6 +463,7 @@ async function revealCN(win){
  actionButton(card,'CONTINUE EXPLORING',()=>dialog.close()).className='chip'
 }
 window.southSync=(data,initial)=>{
+ window.guideOpt=!!data.guideAllowed;chase=data.guideEvent;recall=data.guideRecall
  formsCN=data.cnForms||{}
  rooms=Object.fromEntries(data.rooms.filter(r=>southwest[r.id]).map(r=>[r.id,r]))
  const win=data.cnWin
@@ -397,6 +477,7 @@ const sparksCN=group(scene,0,0,0)
 for(let j=0;j<28;j++)box(sparksCN,0,0,0,.14,.34,.14,j%2?honey:ivory)
 sparksCN.visible=false
 window.southTick=()=>{
+ reaction.hidden=true;readiness()
  sparksCN.visible=performance.now()<phase
  if(sparksCN.visible){
  const t=1-(phase-performance.now())/2300
@@ -547,8 +628,9 @@ function prop(id,p){
  return g
 }
 const restoreCN=[],restoreTint=[],rainbow=[0xff5151,0xf9c346,0x40cf8a,0x4fbffe,0xbe71f1].map(color=>new T.MeshStandardMaterial({color}))
-window.undoSouth=()=>{for(const o of restoreCN)o.visible=true;restoreCN.length=0;for(const [o,m] of restoreTint)o.material=m;restoreTint.length=0}
+window.undoSouth=()=>{undoPrank?.();undoPrank=null;for(const o of restoreCN)o.visible=true;restoreCN.length=0;for(const [o,m] of restoreTint)o.material=m;restoreTint.length=0}
 window.southPose=a=>{
+ prankPose(a)
  const form=!a.liveRoom&&formsCN[club.uid(a)],id=form?'fungi':a.liveRoom,p=form||rooms[id]?.seats.find(s=>s.uid===club.uid(a))
  if(a.cn&&a.cn.at!==p?.at){a.cn.g.removeFromParent();a.cn.g.traverse(o=>{if(o.isMesh&&['SphereGeometry','CylinderGeometry'].includes(o.geometry.type))o.geometry.dispose()});a.cn=null;normalPose(a)}
  if(!p)return
