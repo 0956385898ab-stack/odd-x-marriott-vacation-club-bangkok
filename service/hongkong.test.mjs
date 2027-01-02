@@ -15,13 +15,20 @@ test('Street rounds: spectator view, own controls, simultaneous play, stale inpu
  let state
  const self={env:{TAIWAN_RELEASE:'members'},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(state),put:(_,v)=>state=structuredClone(v),setAlarm(){}}}}
  const run=(me,action,d={})=>world(self,{me,action,to:'',id:'',d})
- for(let mode=0;mode<5;mode++){
+ for(let mode=0;mode<16;mode++){
  const h=(await run('p1','hkStart',{mode})).hk.p1
  assert.equal(h.mode,mode)
  assert.ok((await run('p1','hkStart',{mode})).error)
  assert.equal((await run('p2','snapshot')).hk.p1.round,h.round)
  assert.ok((await run('p2','hkEnd',{round:h.round})).error)
  if(mode===3){assert.equal(h.end-h.start,55000);assert.ok((await run('p1','hkInput',{key:'act',round:h.round})).error)}
+ else if(mode>=5){
+   const press=()=>run('p1','hkInput',{key:'act',round:h.round})
+   assert.equal((await press()).hk.p1.steps,1)
+   assert.equal((await press()).hk.p1.steps,1)
+   assert.ok((await run('p2','hkInput',{key:'act',round:h.round})).error)
+   assert.ok(h.end-h.start>=20000&&h.end-h.start<=40000)
+ }
  else assert.equal((await run('p1','hkInput',{key:'left',round:h.round})).hk.p1.lane,-1)
  assert.equal((await run('p1','hkEnd',{round:h.round})).hk.p1,undefined)
  assert.ok((await run('p1','hkInput',{key:'act',round:h.round})).error)

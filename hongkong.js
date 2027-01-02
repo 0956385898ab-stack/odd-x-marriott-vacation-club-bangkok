@@ -2,7 +2,7 @@ import {hkBeat} from './service/hk.mjs'
 {
 const air=group(scene,0,0,0),peopleHK=[];const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
 const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
-const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['Police Chase','CHOOSE',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','HOLD ON',252,4.5]]
+const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['HK Action Movie','PLAY',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','FLY!',252,4.5],['Helicopter','TAKE OFF',252,27]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
 const hkStop=quickCountries.find(([name])=>name==='Little Hong Kong')
@@ -340,19 +340,46 @@ function game(i,a){
 const hud=add(view,'div','','hkHud'),info=add(hud,'div'),buttons=add(hud,'div')
 hud.hidden=true
 for(const e of ['pointerdown','pointerup','click','dblclick','wheel','touchstart'])hud.addEventListener(e,v=>v.stopPropagation())
+const hiddenCast=[]
 let current=null,choice=false,rounds={},visuals=new Map(),restoreHK=[],lastRound='',ending=false
 const verbs=['CATCH','DODGE','CLIMB','','GRAB']
 const modes=['Police','Fugitive','Tower Climb','Harbour Cruise','Typhoon 10']
 function control(text,fn){return actionButton(buttons,text,fn)}
+const films=['Police','Robber','Typhoon No. 10','Zombie Escape','Haunted Hotel','Spoon Tunnel','Toilet Express','Laundry Escape','Sky High','Harbour Helicopter','Death River']
+const moves=['TURBO!','TURBO!','OPEN UMBRELLA!','THROW A CHICKEN!','NEXT FLOOR','DIG!','FLUSH!','HIDE!','JUMP!','PARACHUTE!','SPEED UP!']
+let actionKey
+function resetFilm(){
+ choice=false;hud.hidden=true;view.classList.remove('cinema','hkActive');hud.classList.remove('film')
+}
+function filmPanel(title){
+ choice=true;hud.hidden=false;info.textContent=title;buttons.replaceChildren();hud.classList.add('film');view.classList.add('cinema')
+}
+function filmEnd(h){
+ const m=h.mode
+ const results=['Case closed!',h.steps?'You escaped!':['You escaped!','Caught! Try Prison Break','Harbour splash!','Air rescue!'][h.seed%4],'Splashdown!',h.steps?'The chickens saved you!':'Zombie parade!','Checked out!','Tunnel complete!','Flushed to freedom!','Fresh and free!','Safe landing!','Back at the harbour!','You made it!']
+ filmPanel(results[m-5])
+ const jailed=m===6&&!h.steps&&h.seed%4===1
+ control(jailed?'BREAK OUT':'PLAY AGAIN',()=>{resetFilm();window.openFilm(jailed||[10,11,12].includes(m)?10:m)})
+ control('LEAVE',resetFilm)
+}
+window.openFilm=m=>{
+ if(!mineActor())return club.toast('Open your personal link to play')
+ if(current||opening)return
+ if(m===10){
+  filmPanel('Prison Break · Pick an escape')
+  for(const [i,label] of ['SPOON','TOILET','LAUNDRY'].entries())control(label,()=>startHK(10+i))
+  control('EXIT',resetFilm);return
+ }
+ return startHK(m)
+}
 function choose(){
- choice=true;hud.hidden=false;info.textContent='Police Chase · Choose your side'
- buttons.replaceChildren()
- control('Police 警察',()=>startHK(0));control('Fugitive 逃犯',()=>startHK(1));control('EXIT',()=>{choice=false;hud.hidden=true})
+ filmPanel('Hong Kong Action Movie · Pick a side')
+ control('POLICE',()=>startHK(5));control('ROBBER',()=>startHK(6));control('EXIT',resetFilm)
 }
 async function openHK(i){
  if(opening||current)return
  if(i===1)return choose()
- await startHK(i)
+ await startHK(({2:13,4:7,5:14})[i]??i)
 }
 async function startHK(mode){
  if(opening||current)return
@@ -361,7 +388,7 @@ async function startHK(mode){
  const a=mineActor()
  if(!a)return
  if(a.liveRoom&&(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom)))return
- choice=false;hud.hidden=true
+ resetFilm()
  if(await command('hkStart','',{mode})){if(paused)$('pause').click();render(0)}
  }finally{opening=false}
 }
@@ -375,14 +402,17 @@ function leaveHK(){
  command('hkEnd','',{round:current.round}).finally(()=>ending=false)
 }
 document.addEventListener('keydown',e=>{
+ if(choice&&e.key==='Escape'){resetFilm();return}
  if(!current||e.repeat||dialog.open||e.target.closest('input,textarea,select,[contenteditable]'))return
  const key={ArrowLeft:'left',ArrowRight:'right',Space:'act',Escape:'exit'}[e.code]
+ if(current.mode>=5&&(key==='left'||key==='right'))return
  if(key){e.preventDefault();key==='exit'?leaveHK():input(key)}
 })
 window.hkSync=data=>{rounds=data}
 function makeScene(h){
  const root=group(scene,0,0,0),rig=group(root,0,0,0),npc=group(root,0,0,0),bits=[]
  const b=(...p)=>box(...p),m=h.mode
+ if(m>=5)return {root,rig,npc,bits,round:h.round,play:filmRig(root,h)}
  if(m<2){
   const person=(g,cop,extra)=>{
    if(extra){b(g,0,2.18,0,1.29,1.13,1.2,0xffd1a6,.25)
@@ -424,13 +454,18 @@ function makeScene(h){
 function endLocal(){
  const a=mineActor(),site=current.site
  if(a&&!a.liveRoom&&!a.manual&&!a.path?.length){cx=site[0];cy=1.4-site[1]*.6;zoom=68/(view.clientWidth<700?22:46);move(false)}
+ if(current.mode>=5){
+  const old=current;current=null;resetFilm()
+  if(nowLive()>=old.end-250&&!ending&&!a?.liveRoom)filmEnd(old)
+  return
+ }
  club.toast(current.mode===3?'Welcome back · Victoria Harbour':modes[current.mode]+' · '+current.score+' points')
  hud.classList.remove('cruise');current=null;hud.hidden=true;view.classList.remove('hkActive')
 }
 window.hkTick=dt=>{
  const now=nowLive(),uid=myUid()
  for(const [id,g] of visuals)if(rounds[id]?.round!==g.round||now>=rounds[id].end){g.root.removeFromParent();visuals.delete(id)}
- if(choice&&(cx<170||cx>249||cy< -18)){choice=false;hud.hidden=true}
+ if(choice&&!hud.classList.contains('film')&&(cx<170||cx>249||cy< -18)){choice=false;hud.hidden=true}
  const next=rounds[uid]
  if(current&&(!next||next.round!==current.round||now>=next.end))endLocal()
  if(!next||now>=next.end)return
@@ -440,11 +475,21 @@ window.hkTick=dt=>{
   stopCamera();lastRound=h.round;choice=false;hud.hidden=false;view.classList.add('hkActive')
   buttons.replaceChildren()
   hud.classList.toggle('cruise',m===3)
-  if(m===3){info.textContent='維港 · Harbour Cruise';control('LEAVE 離船',leaveHK);return}
-  if(m!==4)control('◀',()=>input('left'))
+  if(m>=5){
+   view.classList.add('cinema');hud.classList.add('film')
+   actionKey=control(moves[m-5],()=>input('act'));control('EXIT',leaveHK)
+  }else if(m===3){info.textContent='維港 · Harbour Cruise';control('LEAVE 離船',leaveHK);return}
+  if(m<5){if(m!==4)control('◀',()=>input('left'))
   control(verbs[m],()=>input('act'))
   if(m!==4)control('▶',()=>input('right'))
-  control('EXIT',leaveHK)
+  control('EXIT',leaveHK)}
+ }
+ if(m>=5){
+  const floor=['3F · Floating furniture','7F · Spider suite','9F · Ghost disco','13F · Upside down','B1 · Monster den'][h.floor??h.seed%5]
+  const label=(m===9?floor:films[m-5])+'  ·  '+Math.ceil((h.end-now)/1000)+'s'
+  if(info.textContent!==label)info.textContent=label
+  actionKey.hidden=!!h.at&&[7,13,14].includes(m)
+  return
  }
  if(m===3)return
  let lane=['LEFT','MID','RIGHT'][side+1],hint=[
@@ -459,11 +504,13 @@ window.hkPose=a=>{
  if(!h||h.end<=now||a.liveRoom||!a.root.visible)return
  let g=visuals.get(id)
  if(!g){g=makeScene(h);visuals.set(id,g)}
+ g.root.visible=!(current?.mode>=5&&id!==myUid())
+ if(!g.root.visible){hiddenCast.push(a.root);a.root.visible=false;return}
  const {rig,npc,bits}=g,m=h.mode,{n,u,side}=hkBeat(h,now),t=(now-h.start)/1000
  const hit=h.beat===n&&h.good,kick=Math.max(0,1-(now-(h.at||0))/650)
  g.lane+=(h.lane-g.lane)*.32
  let x,y=.12,z,angle=0
- if(m<2){
+ if(m>=5){[x,y,z,angle]=g.play(h,now,a)}else if(m<2){
   x=217+27*Math.sin(t*.36);z=g.lane*2.05;y+=Math.abs(Math.sin(t*10))*.36
   const dir=Math.cos(t*.36)>0?1:-1
   npc.position.set(x+(m===0?dir:-dir)*(hit&&m===0?1.3:4.4+1.5*Math.sin(t*2)),.2,side*2.05)
@@ -500,12 +547,16 @@ window.hkPose=a=>{
 
  if(m===4&&hit)npc.rotation.z=.035*Math.sin(t*9)
  const r=a.root;restoreHK.push([r,r.position.clone(),r.quaternion.clone(),a.body,a.body.quaternion.clone(),a.body.position.y,a.legs.map(l=>l.rotation.x)]);r.position.set(x,y,z);r.rotation.set(0,0,angle);a.body.rotation.set(0,0,0)
+ if(m>=5){
+  if(m===5||m===6||m===14||m===15)a.legs.forEach(l=>l.rotation.x=-1.24)
+  if(m===8||m===13)a.legs.forEach((l,i)=>l.rotation.x=(i?-1:1)*Math.sin(t*12)*.73)
+ }
  if(m===3){a.body.position.y-=.18*a.body.scale.y;a.legs.forEach(l=>l.rotation.x=-1.28);rig.rotation.z=.018*Math.sin(t*2);rig.position.y-=.08}
  if(m<2)rig.position.y+=.045
  if(id===myUid()){
- const f=.24;cx+=(x-(m===3?3.8*Math.cos(rig.rotation.y):0)-cx)*f;cy+=((m===3?-z*.6-.2:y*.8-z*.6+1.6)-cy)*f;zoom+=(68/(view.clientWidth<700?(m===3?26:23):Math.max(30,aspect*18))-zoom)*f;move(false)
+ const f=m>=5?.48:.24;cx+=(x-(m===3?3.8*Math.cos(rig.rotation.y):0)-cx)*f;cy+=((m===3?-z*.6-.2:y*.8-z*.6+1.6)-cy)*f;zoom+=(68/(m>=5?Math.max(m===9?17:19,aspect*14):view.clientWidth<700?(m===3?26:23):Math.max(30,aspect*18))-zoom)*f;move(false)
  }
 }
-window.hkRestore=()=>{for(const [r,p,q,b,bq,by,angles] of restoreHK){r.position.copy(p);r.quaternion.copy(q);b.quaternion.copy(bq);b.position.y=by;angles.forEach((v,i)=>b.children[i*2].rotation.x=v)}restoreHK=[]}
+window.hkRestore=()=>{while(hiddenCast.length)hiddenCast.pop().visible=true;for(const [r,p,q,b,bq,by,angles] of restoreHK){r.position.copy(p);r.quaternion.copy(q);b.quaternion.copy(bq);b.position.y=by;angles.forEach((v,i)=>b.children[i*2].rotation.x=v)}restoreHK=[]}
 }
 

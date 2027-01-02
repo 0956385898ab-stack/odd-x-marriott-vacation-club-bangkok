@@ -4,7 +4,7 @@ for(const parent of [stage.querySelector('.districts'),quick]){
  const b=actionButton(parent,'☣ Forbidden Zone',()=>visitCountry(quickCountries.find(s=>s[0]==='Forbidden Zone')))
  b.className='hkShortcut fzLink';b.title='Forbidden Zone';parent.querySelector('.hkShortcut').after(b)
 }
-const ruins=[[187.5,91,15,'WARD 13'],[219,89,19,'QUARANTINE'],[249,92,18,'BIO LAB'],[184,147,12,'CRYPT'],[254,149,15,'ASYLUM']]
+const ruins=[[187.5,91,15,'HAUNTED HOTEL'],[219,89,19,'QUARANTINE'],[249,92,18,'BIO LAB'],[184,147,12,'CRYPT'],[254,149,15,'ASYLUM']]
 for(let x=174;x<=267;x+=1.5)for(let z=33;z<=186;z+=1.5){
  if(z<78&&x<264||z>120&&z<144&&Math.min(Math.abs(x-199.5),Math.abs(x-241.5))>2||ruins.some(([u,v,w])=>Math.abs(u-x)<w/2+.6&&Math.abs(v-z)<5.8))continue
  if(x>=207&&x<=237&&z>=148&&z<=168&&(z<150||x===207||x===237||z===168&&Math.abs(x-222)>3))continue
@@ -43,10 +43,11 @@ async function use(k){
  try{if(await command('forbidden','',{key:k})){stopCamera();if(stopsF[k]&&k!=='boat')travel(stopsF[k][0],1-stopsF[k][1]*.6,view.clientWidth<700?24:42)}}finally{busy=false}
 }
 function pin(k,label,x,z){
- const el=actionButton(world,label,()=>use(k));el.className='fzBtn';el.hidden=true;el.dataset.f=k
+ const el=actionButton(world,label,()=>k.startsWith('film')?window.openFilm(+k.slice(4)):use(k));el.className='fzBtn';el.hidden=true;el.dataset.f=k
  pins.push({el,x,z});return pins.at(-1)
 }
 const hud=add(view,'div','','fzHud'),msg=add(hud,'span',''),exit=actionButton(hud,'LEAVE',()=>use('leave'));hud.hidden=true
+const escapeMovie=actionButton(hud,'BREAK OUT',()=>window.openFilm(10))
 hud.onpointerdown=e=>e.stopPropagation()
 function build(){
  built=true
@@ -96,8 +97,11 @@ function build(){
  block(x,2,z,.55,4,.5,ink);for(let s of [-1,1])block(x+s*.68,3.4,z,.3,2,.4,ink).rotation.z=-s*.64
  if(j%2)block(x,4.7,z,3.6,2,2.6,0x26372d)
  }
+ pin('film8','Zombie Escape · RUN!',219,105)
+ pin('film9','Haunted Hotel · CHECK IN',187.5,94)
+ pin('film10','Prison Break · ESCAPE',222,162)
  for(const [k,[x,z]] of Object.entries(stopsF)){
- pin(k,k==='boat'?'☠ BOARD · 60s':k.toUpperCase(),x,z)
+ if(k==='boat'){pin('film15','Death River · BOARD',x,z);pin(k,'SLOW CRUISE',228,118.5)}else pin(k,k.toUpperCase(),x,z)
  if(k!=='boat'){block(x,.54,z,2.8,1,1.6,k==='bed'?0xddd3ac:ink);neon(land,x,2,z,2.5,2,[{bed:'✚',eye:'◉',coffin:'†',snake:'蛇',ghost:'幽',web:'蛛',grave:'RIP',trash:'☣',manhole:'↓'}[k]],'#192126','#e5dd9b')}
  }
 
@@ -146,8 +150,8 @@ window.fzTick=()=>{
  hud.hidden=!f||!visible
  if(!hud.hidden){
  const seconds=n=>Math.max(0,Math.ceil((n-now)/1000))+'s'
- msg.textContent=(f.fxEnd?names[f.fx]+' '+seconds(f.fxEnd)+' · ':'')+(f.jail?'🔒 雙擊綠色 EXIT 外的路面走出去':f.act?(f.act==='grave'?mineActor()?.name+' · RIP':f.act.toUpperCase())+' '+seconds(f.until):'☣ 巡警倒數 '+seconds(f.due))
- exit.hidden=!f.act
+ msg.textContent=(f.fxEnd?names[f.fx]+' '+seconds(f.fxEnd)+' · ':'')+(f.jail?'Jail · Walk through the gate or':f.act?(f.act==='grave'?mineActor()?.name+' · RIP':f.act.toUpperCase())+' '+seconds(f.until):'☣ 巡警倒數 '+seconds(f.due))
+ exit.hidden=!f.act;escapeMovie.hidden=!f.jail
  }
  if(visible){
 

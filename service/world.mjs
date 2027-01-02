@@ -86,7 +86,15 @@ export async function world(self,input){
  w.invites=w.invites.filter(i=>i.until>now)
  let {me,action,id,to,d}=input||{}
  w.hk??={}
- for(const [who,h] of Object.entries(w.hk))if(now>=h.end||find(w,who)){delete w.hk[who];changed=true}
+ for(const [who,h] of Object.entries(w.hk))if(now>=h.end||find(w,who)){
+  delete w.hk[who]
+  if(w.seen[who]&&!find(w,who)&&h.mode>=5){
+   if(h.mode===6&&h.seed%4===1&&!h.steps)w.moves[who]={x:222,z:153,jump:true,stamp:now}
+   movedF(w,who,now)
+   if(h.mode===6&&h.seed%4===1&&!h.steps)w.fz[who]={jail:true}
+  }
+  changed=true
+ }
  w.pairs??=[]
  if(advanceF(w,now))changed=true
  w.dances??={}
@@ -157,14 +165,15 @@ export async function world(self,input){
  requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your current ride first')
  touchF(w,me,d.key,now)
  }else if(action==='hkStart'){
- delete w.fz[me]
- requireOK(!r&&!pairOf(me)&&!w.hk[me],'Leave your current activity first')
+ requireOK(!w.fz[me]?.jail||[10,11,12].includes(d.mode),'Choose an escape route first')
+ requireOK(!w.bali.play[me]&&!w.fz[me]?.act&&!r&&!pairOf(me)&&!w.hk[me],'Leave your current activity first')
  const h=hkStart(d.mode,now)
+ delete w.fz[me];delete w.dances?.[me]
  w.hk[me]=h
  w.moves[me]={x:h.site[0],z:h.site[1],jump:true,stamp:now}
  }else if(action==='hkInput'||action==='hkEnd'){
  const h=w.hk[me];requireOK(h&&h.round===d.round,'Round finished')
- if(action==='hkEnd')delete w.hk[me]
+ if(action==='hkEnd'){delete w.hk[me];movedF(w,me,now)}
  else hkInput(h,d.key,now)
  }else if(action==='berry'){
  requireOK(!r,'Leave the ride before picking a strawberry')

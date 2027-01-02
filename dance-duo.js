@@ -107,7 +107,7 @@ setInterval(async()=>{
   return
  }
  present(false)
- if(due<=0||requesting||nowLive()<due||retry>t||blocked||(!letterOpen()&&(dialog.open||!visible))||a.liveRoom||a.play||fingers.size||!a.root.visible||!a.body.visible)return
+ if(view.classList.contains("cinema")||due<=0||requesting||nowLive()<due||retry>t||blocked||(!letterOpen()&&(dialog.open||!visible))||a.liveRoom||a.play||fingers.size||!a.root.visible||!a.body.visible)return
  requesting=true;retry=t+3500
  try{await command('danceStart');if(active(current()))present(true)}finally{requesting=false}
 },500)

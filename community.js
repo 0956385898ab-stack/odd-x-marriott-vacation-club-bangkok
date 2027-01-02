@@ -658,10 +658,10 @@ window.receiveLive=type=>{if(type==='world'||type==='ready')window.pullWorld?.()
   const key=me+'-'+(current()?.stamp||0)
   if(worldReady!==me||Date.now()<holdUntil)return
   if(welcomed!==me&&!guestInvite){
-   if(!dialog.open&&!document.hidden&&!human(me)?.liveRoom&&human(me)&&!get('view')?.matches('.inOrbit,.duoScene'))welcome()
+   if(!dialog.open&&!document.hidden&&!human(me)?.liveRoom&&human(me)&&!get('view')?.matches('.inOrbit,.duoScene,.cinema'))welcome()
    return
   }
-  if(ready&&!document.fullscreenElement&&key!==lastShown&&!dialog.open&&!human(me)?.liveRoom&&!document.hidden){
+  if(ready&&!get('view')?.classList.contains('cinema')&&!document.fullscreenElement&&key!==lastShown&&!dialog.open&&!human(me)?.liveRoom&&!document.hidden){
    lastShown=key
    showLetter()
   }
