@@ -37,6 +37,16 @@ test('Coin club: server clock, balance, member isolation, duplicate and overdraf
  assert.equal(rewardKey('play','mega',{}, {},'b'),'mega')
  assert.equal(rewardKey('jump','',{activity:'wok'},{moves:{b:{x:12,z:4,jump:true}}},'b'),undefined)
  assert.equal(rewardKey('hkStart','',{},{hk:{b:{mode:12}}},'b'),'prison')
+ const stock=JSON.parse(readFileSync(new URL('../catalog.json',import.meta.url),'utf8')).filter(i=>i.china!=null)
+ assert.equal(stock.length,20)
+ for(const i of stock){
+ const user='shop-'+i.id
+ assert.equal((await wallet(db,user,'redeemCoins',i.id)).changed,false)
+ s.prepare("UPDATE records SET body=json_set(body,'$.balance',200) WHERE kind='wallet' AND id=?").run(user)
+ assert.equal((await wallet(db,user,'redeemCoins',i.id)).balance,200-i.price)
+ assert.equal((await wallet(db,user,'redeemCoins',i.id)).changed,false)
+ assert.equal((await wallet(db,user,'wallet')).balance,200-i.price)
+ }
  s.close()
 })
 

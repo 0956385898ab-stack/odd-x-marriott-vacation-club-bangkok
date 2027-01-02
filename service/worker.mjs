@@ -219,7 +219,7 @@ if(op==='yaoGold'){
  const changes=[]
  if(d.remove)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",keyFor(it.slot),me,id))
  else{
- if(!it.coin&&(it.yao!=null||it.jp!=null||['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot)))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
+ if(it.china!=null&&it.slot!=='cloud'||!it.coin&&(it.yao!=null||it.jp!=null||['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot)))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
  const conflicts=it.slot==='suit'?['top','bottom']:['top','bottom'].includes(it.slot)?['suit']:[]
  for(const slot of conflicts)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",keyFor(slot),me))
  changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",keyFor(it.slot),me,me,JSON.stringify({slot:it.slot,item:id}),Date.now()))
@@ -227,7 +227,7 @@ if(op==='yaoGold'){
  function keyFor(slot){return me+'_'+slot}
  await env.DB.batch(changes)
  if(!d.remove){
- const response=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:it.coin?'suit':it.slot}})})
+ const response=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action:'streetWear',d:{slot:it.coin&&it.china==null?'suit':it.slot}})})
  check(response.ok,'Please refresh your wardrobe')
  }
  }else if(op==='rsvp'){

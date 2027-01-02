@@ -17,10 +17,12 @@ function btn(p,t,fn,c='chip'){let b=add(p,'button',t,c);b.type='button';b.onclic
 function field(p,label,v='',type='text'){let l=add(p,'label',label),e=add(l,type==='area'?'textarea':'input');if(type!=='area')e.type=type;e.value=v;return e}
 function options(p,label,opts,v){let l=add(p,'label',label),s=add(l,'select');for(let [id,t] of opts)s.add(new Option(t,id));if(v!=null)s.value=v;return s}
 function panel(title,sub='ODD.   /   BANGKOK',cls=''){openPanel();dialog.className=cls;add(content,'small',sub);add(content,'h2',title);return content}
+let lastChinaPay=0
 async function rpc(op,args={}){
  if(!endpoint)throw Error('Registration service is not connected yet.')
  let r=await fetch(endpoint,{...(op==='state'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(14000)}:{}),method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
  let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable')
+ if(obj.cnReward&&obj.now-obj.cnReward.at<15000&&obj.cnReward.at!==lastChinaPay){lastChinaPay=obj.cnReward.at;obj.playReward??=obj.cnReward}
  if(obj.playReward){
  const {name,amount,next}=obj.playReward,owner=me
  const when=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(next)
@@ -185,11 +187,11 @@ function backpack(initial='All'){
  }
  const groups=['Coin Shop','Wearing','All','Outfits','Tops','Bottoms','Shoes','Head','Accessories','Pets']
  const deliveryIds=new Set(window.deliveryGoods.map(i=>i.id))
- const origin=i=>i.sw!=null?(i.shop===94?'Yunnan':'Chengdu'):i.coin?'Coin Shop':i.sourceGroup|| (i.magic?'Magic':deliveryIds.has(i.id)?'Mystery Delivery':i.jp!=null?'Japan':i.hkLook!=null?'Hong Kong':i.fzLook!=null?'Forbidden Zone':i.elite?'Elite':'Other')
+ const origin=i=>i.china!=null?'China Exclusive':i.sw!=null?(i.shop===94?'Yunnan':'Chengdu'):i.coin?'Coin Shop':i.sourceGroup|| (i.magic?'Magic':deliveryIds.has(i.id)?'Mystery Delivery':i.jp!=null?'Japan':i.hkLook!=null?'Hong Kong':i.fzLook!=null?'Forbidden Zone':i.elite?'Elite':'Other')
  const collect=()=>[...inventory(),...[['Bali',window.beachItems],['Taiwan',window.islandItems],['Mystery Claw',window.clawItems]].flatMap(([sourceGroup,fn])=>(fn?.()||[]).map(i=>({...i,sourceGroup})))]
  const shelf=add(list,'div','','packShelf');list.insertBefore(shelf,nav)
  const source=add(shelf,'select');source.setAttribute('aria-label','Filter by collection')
- for(const label of ['All collections','Coin Shop','Mystery Delivery','Mystery Claw','Japan','Taiwan','Yunnan','Chengdu','Hong Kong','Forbidden Zone','Bali','Magic','Elite','Other'])source.add(new Option(label,label))
+ for(const label of ['All collections','Coin Shop','China Exclusive','Mystery Delivery','Mystery Claw','Japan','Taiwan','Yunnan','Chengdu','Hong Kong','Forbidden Zone','Bali','Magic','Elite','Other'])source.add(new Option(label,label))
  const summary=add(shelf,'small','')
  const purchased=collect().filter(i=>i.coin).length
  let filter=groups.includes(initial)?initial:'All'
@@ -223,7 +225,7 @@ function backpack(initial='All'){
   }
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
-   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+' · '+origin(i)+(i.coin&&i.move?' · '+i.move:''))
+   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+' · '+origin(i)+(i.china!=null?' · RARE':'')+(i.coin&&i.move?' · '+i.move:''))
    btn(t,'TRY ON',()=>{
     const stage=panel('Fitting room','BACKPACK','wide')
     btn(stage,'Back to bag',()=>backpack(filter))

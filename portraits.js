@@ -3,10 +3,10 @@ function studio(){
  let room=new T.Scene(),light=new T.DirectionalLight(0xffedd4,2.2)
  light.position.set(-3,6,7);room.add(light,new T.HemisphereLight(0xfff3e3,0xbca296,2.15));return room
 }
-function model(a,look,street=false){
+function model(a,look,street=false,previewFx=null){
  let b=a.body.clone();b.visible=true;b.position.set(0,0,0);b.scale.setScalar(1);b.rotation.set(0,0,0)
  for(let j=0;j<4;j++)b.children[j].rotation.set(0,0,0)
- dress(b,look,club.born(club.uid(a)));b.position.y=b.userData.lift
+ const effects=dress(b,look,club.born(club.uid(a)));if(previewFx)previewFx.push(...effects);b.position.y=b.userData.lift
  b.getObjectByName('baliLook')?.removeFromParent()
  for(const leg of [b.children[0],b.children[2]])leg.getObjectByName('baliShoe')?.removeFromParent()
 
@@ -67,7 +67,7 @@ window.dressTick=a=>{
  if(a.cloud){
   a.cloud.visible=!a.liveRoom&&!a.seat&&!a.play&&!a.jpSuit&&!a.twHide&&a.action==='idle'&&!a.leaving
   if(a.cloud.visible){
-   const bob=Math.sin(elapsed*2.4+a.i)
+   const ride=a.cloud.userData.china,bob=ride===14?Math.abs(Math.sin(elapsed*4))*1.6:Math.sin(elapsed*(ride===13?1.4:2.4)+a.i)
    a.cloud.position.y=-.11-(a.body.userData.lift||0)
    a.body.position.y+=a.body.scale.x*(.59+.105*bob)
    a.cloud.rotation.z=.04*bob

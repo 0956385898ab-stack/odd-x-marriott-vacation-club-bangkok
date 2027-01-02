@@ -40,7 +40,7 @@ function southWear(g,n,limbs,rig){
 }
 {
 const woodCN=0x73392b,slate=0x364353,brick=0xb53927,ivory=0xffefca,honey=0xffb542,leafCN=0x397258
-let builtCN=false,land,waterfall,animal,rooms={},lastAward,phase=0
+let palaceTick, builtCN=false,land,waterfall,animal,rooms={},lastAward,phase=0
 const lineCN=new T.CatmullRomCurve3([[-207,72],[-179,72],[-173,69],[-173,53],[-179,48],[-218,48],[-250,48],[-256,52],[-256,68],[-249,72]].map(([x,z])=>V(x,.34,z)),true)
 const rail=t=>lineCN.getPointAt(((t/(2*Math.PI))%1+1)%1)
 function panda(g,x,y,z,r){
@@ -81,9 +81,10 @@ function buildCN(){
  }
  }
  for(const [id,[title,label,x,z]] of Object.entries(southwest)){
+ if(id==='treasureCN'){palaceTick=treasureHall(land,x,z);continue}
  B(x,.012,z<54?47:60,4,.065,9,0xd6bfa6)
  if(['lijiang','jinli','alley','village'].includes(id)){
- for(let j of [-1,1])pavilion(x+j*3.14,z+j,4.96,id==='village'?4.3:3.3,id==='alley'?ivory:woodCN,j===1||id==='jinli'?2:1,false)
+ for(let j of (id==="village"||id==="jinli"?[0]:[-1,1]))pavilion(x+j*3.14,z+j,4.96,id==='village'?4.3:3.3,id==='alley'?ivory:woodCN,j===1||id==='jinli'?2:1,false)
  }else if(id==='erhai'){
  disc(land,x,.13,z,6.3,.24,0x46bcca).scale.x=1.92
  for(let j=0;j<16;j++)B(x+Math.cos(j)*9,.29,z+Math.sin(j)*4,1.7,.06,.14,0xb8faf1)
@@ -116,7 +117,7 @@ function buildCN(){
  for(let i=0;i<=4;i++){let p=cable(i/4);B(p.x,p.y/2,38,.53,p.y,.55,slate);B(p.x,p.y,39.5,.52,.52,4,slate)}
  // Timber galleries, hanging lanterns and a carved ridge above the street.
  for(const [id,[,,x,z]] of Object.entries(southwest)){
- if(['erhai','huntY','huntC','pandas'].includes(id))continue
+ if(['treasureCN','erhai','huntY','huntC','pandas'].includes(id))continue
  const upper=z<54,dy=upper?0:1
  for(let d of [-1,1]){
  const a=x+d*4.55
@@ -167,20 +168,28 @@ const pinsCN=[],objects=[],control=add(view,'div','','cnControl')
 control.hidden=true
 const exitCN=actionButton(control,'EXIT',()=>command('leave',mineActor()?.liveRoom))
 const status=add(control,'span'),extra=add(control,'div')
-function tileGame(){
- const deck=['東','南','西','北','中','發'].flatMap(t=>[t,t])
- for(let n=11;n;n--){let i=Math.floor(Math.random()*(n+1));[deck[n],deck[i]]=[deck[i],deck[n]]}
- let last,count=0
+function tileGame(seat){
+ const deck=seat.deck?.map(i=>'東南西北中發'[i])
+ if(!deck)return
+ let last
  extra.className='tileSet'
- for(const t of deck){
- const el=actionButton(extra,'🀫',()=>{
+ for(const [index,t] of deck.entries()){
+ const el=actionButton(extra,'🀫',async()=>{
  if(el.disabled)return
  el.disabled=true;el.textContent=t
  if(!last){last=el;return}
  const pair=last;last=null
- if(pair.textContent===t){el.style.opacity=pair.style.opacity='.3';if(++count===6){club.toast('Six pairs · Well played!');command('leave','tilesCN')}}
+ if(pair.textContent===t){
+ extra.inert=true
+ try{
+ if(await command('interact','tilesCN',{left:+pair.dataset.tile,right:index}))el.style.opacity=pair.style.opacity='.3'
+ else{el.disabled=pair.disabled=false;el.textContent=pair.textContent='🀫'}
+ }finally{extra.inert=false}
+ }
  else setTimeout(()=>{el.disabled=pair.disabled=false;el.textContent=pair.textContent='🀫'},650)
  })
+ el.dataset.tile=index
+ if(seat.found.includes(index)){el.textContent=t;el.disabled=true;el.style.opacity='.3'}
  }
 }
 async function enter(id){
@@ -189,6 +198,7 @@ async function enter(id){
  if(a.liveRoom){if(!confirm('Leave your current activity?')||!await command('leave',a.liveRoom))return}
  if(!seconds){
  if(!await command('jump','',{x,z:z+5}))return
+ if(id==='treasureCN')return window.coinShop('china')
  if(['ynShop','cdShop','flowers'].includes(id)){club.storeView(id==='cdShop'?95:94);if(id==='flowers')content.querySelector('[data-item="sw-2"]')?.click()}
  else{club.toast(title);travel(x,1-z*.6,27,true)}
  return
@@ -234,6 +244,7 @@ window.southTick=()=>{
  }
  const a=mineActor(),id=a?.liveRoom,seat=rooms[id]?.seats.find(p=>p.uid===myUid()),near=cx< -138&&cy<4&&cy> -74
  if((near||seat)&&!builtCN)buildCN()
+ palaceTick?.(near,elapsed)
  if(land){if(animal)animal.rotation.x=0;land.visible=animal.visible=waterfall.visible=near;animal.rotation.z=.08*Math.sin(elapsed*2);waterfall.scale.y=1+.04*Math.sin(elapsed*5)}
  for(const o of pinsCN){
  const {pin,x,z}=o,[u,v]=project(x,1,z+4)
@@ -241,12 +252,12 @@ window.southTick=()=>{
  if(pin.hidden)continue
  const open=o.until>performance.now()||a&&Math.hypot(a.root.position.x-x,a.root.position.z-z-4)<5
  if(!pin.title)pin.title=o.title;if(!pin.hasAttribute('aria-label'))pin.setAttribute('aria-label',o.title+' · '+o.label)
- const text=(!open&&(innerWidth<720||zoom<1.15)?'＋':o.title)+(open?'\n'+o.label.toUpperCase():'')
+ const text=(o.id!=='treasureCN'&&!open&&(innerWidth<720||zoom<1.15)?'＋':o.title)+(open?'\n'+o.label.toUpperCase():'')
  if(pin.textContent!==text)pin.textContent=text
  if(pin.dataset.open!==(open?'yes':'no'))pin.dataset.open=open?'yes':'no';place(pin,x,1,z+4)
  }
  control.hidden=!seat
- if(activeCN!==id){activeCN=id;extra.replaceChildren();extra.className='';if(id==='tilesCN')tileGame()}
+ if(activeCN!==id){activeCN=id;extra.replaceChildren();extra.className='';if(id==='tilesCN'&&seat)tileGame(seat)}
  if(seat)status.textContent=(['jade','bamboo'].includes(id)?'YUNNAN–CHENGDU SKYWAY':southwest[id][0])+' · '+Math.max(0,Math.ceil((seat.until-nowLive())/1000))+'s'
  objects.forEach((b,j)=>{
  b.hidden=!seat||!['huntY','huntC'].includes(id)||seat.found.includes(j)

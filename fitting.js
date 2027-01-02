@@ -4,12 +4,12 @@ function mannequin(a,i,mode){
  if(mode!=='Current outfit')for(const k in look)if(k!=='hair'||mode==='Item only')delete look[k]
  const custom=i&&(i.magic||i.bali!=null||i.taiwan!=null||i.claw!=null)
  if(i){
- if(!i.coin)delete look.regalia
+ if(!i.coin||i.china!=null&&i.slot!=='cloud')delete look.regalia
  if(i.slot==='suit'){delete look.top;delete look.bottom}
  if(['top','bottom'].includes(i.slot))delete look.suit
  if(!custom)look[i.slot]=i
  }
- const b=model(a,look,!!i||mode!=='Current outfit')
+ const animation=[],b=model(a,look,!!i||mode!=='Current outfit',i?.china!=null?animation:null)
  if(mode!=='Current outfit'){
  const plain=(o,c)=>o.material=mats[c]??=new T.MeshStandardMaterial({color:c})
  plain(b.children[4],0xffffff);b.children[5].visible=false
@@ -30,6 +30,7 @@ function mannequin(a,i,mode){
  b.traverseVisible(o=>{if(o.isMesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bounds.union(piece.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld))}})
  const mid=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3())
  return (canvas,yaw,zoom)=>{
+ if(!reduced)for(const animate of animation)animate(performance.now()/1000)
  let r=Math.max(size.x,size.z,size.y+.12*size.z,1)*.57
  if(i?.claw===0)r=Math.max(r,3);if(i?.claw===1)r=Math.max(r,1.6)
  const target=mid.clone()
@@ -74,12 +75,15 @@ window.fitShop=(parent,entries,a=mineActor()||people[0])=>{
  title.textContent=i.name;yaw=i.slot==='back'?2.8:i.slot==='shoes'?.85:.26;zoom=false
  const lock=!club.member()?'Preview only · Open your personal link to wear.':e.lock?.()
  apply.disabled=!!lock
- apply.textContent=e.worn()?'REMOVE':e.price&&!e.owned()?'Redeem · '+e.price+' Coins':'WEAR NOW'
- note.textContent=lock||('Preview only'+(i.move?' · '+i.move:' · Drag to rotate'))
+ apply.textContent=i.china!=null?(e.worn()?'UNEQUIP':e.owned()?'EQUIP':'BUY · '+e.price+' Coins'):e.worn()?'REMOVE':e.price&&!e.owned()?'Redeem · '+e.price+' Coins':'WEAR NOW'
+ note.textContent=lock||(i.china!=null?'PREVIEW · RARE':'Preview only'+(i.move?' · '+i.move:' · Drag to rotate'))
  refresh()
  }
  const observer=new IntersectionObserver(list=>{for(const x of list)if(x.isIntersecting){observer.unobserve(x.target);x.target.draw()}},{root:rack})
- const cleanup=()=>{observer.disconnect();watch.disconnect();dialog.removeEventListener('close',cleanup)}
+ const timer=entries.some(e=>e.item.china!=null)&&!reduced?setInterval(()=>{
+ if(!document.hidden&&dialog.open&&grid.isConnected&&!original&&selected?.item.china!=null&&render)paint()
+ },100):null
+ const cleanup=()=>{clearInterval(timer);observer.disconnect();watch.disconnect();dialog.removeEventListener('close',cleanup)}
  const watch=new MutationObserver(()=>{if(!grid.isConnected)cleanup()})
  watch.observe(document.getElementById('panel'),{childList:true,subtree:true})
  dialog.addEventListener('close',cleanup,{once:true})

@@ -11,3 +11,8 @@ The pre-expansion checkpoint is 11ac524 (backup/pre-yunchuan). The release repla
 - Free goods are sw-0 through sw-15 and bouquet sw-23. The player keeps them through existing claim and outfit records. Do not reuse these item IDs. Both shops filter on sw because earlier catalog groups share numeric shop codes.
 - Run node build.cjs with the existing esbuild and three dependencies, then node --test service/*.test.mjs. Deploy the Worker with --keep-vars before updating Pages. Roll back the frontend and Worker together if needed. Do not roll back D1 player data. A pre-expansion client cannot display new items.
 - QA used isolated accounts in desktop and mobile Chrome emulation. Recheck physical iOS GPU load, complex costume clipping, pet placement and simultaneous peak rider counts before native packaging.
+
+## China Coin Shop
+The treasureCN entrance at (-257,43) opens the separate China Exclusive stock. china-0 through china-19 use server catalog prices and existing transactional wallet and claim records. The cloud slot hosts three alternative animated mounts. china-coin.js supplies the palace and avatar rigs. Existing performance and opera rewards are not in this stock.
+
+The server settles timed rides, tea breaks, hotpots, panda feeding and opera on their individual deadlines. Both skyway directions share skywayCN. Each hunt awards on the third unique find. Mahjong validates all six pairs before settlement. Shops, walking and sightseeing stops have no completion reward. Reuse gameCoin and server timestamps for the rolling 24-hour limit. Cross-device clients should read the private cnReward receipt and display next in Bangkok time.

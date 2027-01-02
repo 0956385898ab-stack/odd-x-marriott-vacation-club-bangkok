@@ -1,5 +1,5 @@
 {
-const sets=goods.filter(i=>i.coin).sort((a,b)=>b.price-a.price)
+const sets=goods.filter(i=>i.coin&&i.china==null).sort((a,b)=>b.price-a.price)
 let timer
 function page(title){
  clearInterval(timer)
@@ -47,21 +47,23 @@ window.coinOffice=async()=>{
  }
  try{const w=await rpc('wallet');if(id===me&&bal.isConnected)show(w)}catch(e){bal.textContent=e.message}
 }
-window.coinShop=async()=>{
- const id=me,{p,bal}=page('Coin Shop')
+window.coinShop=async(mode)=>{
+ const china=mode==='china'
+ const id=me,{p,bal}=page(china?'CHINA COIN SHOP':'Coin Shop')
  if(member())btn(p,'My purchased sets',()=>backpack('Coin Shop'))
- btn(p,'Elite Awards',()=>storeView(8))
+ if(china)add(p,'strong','CHINA EXCLUSIVE COLLECTION · RARITY: RARE')
+ else btn(p,'Elite Awards',()=>storeView(8))
  let w={balance:0},busy=false
  if(member()){
  try{w=await rpc('wallet')}catch(e){bal.textContent=e.message;return}
  if(!bal.isConnected||me!==id)return
  balance(bal,w)
  }else bal.textContent='Visitor preview'
- window.fitShop(p,sets.map(i=>{
+ window.fitShop(p,(china?goods.filter(i=>i.china!=null):sets).map(i=>{
  const have=()=>!!one('claim',id+'_'+i.id)
- return {item:i,price:i.price,owned:have,worn:()=>member()&&isOn(i),lock:()=>!have()&&w.balance<i.price?'Collect '+(i.price-w.balance)+' more Coins.':'',commit:async()=>{
+ return {item:i,price:i.price,owned:have,worn:()=>member()&&isOn(i),lock:()=>!have()&&w.balance<i.price?china?'NOT ENOUGH COINS':'Collect '+(i.price-w.balance)+' more Coins.':'',commit:async()=>{
  if(have())return togglePin(i)
- w=await rpc('redeemCoins',{id:i.id});balance(bal,w);await sync()
+ w=await rpc('redeemCoins',{id:i.id});balance(bal,w);await sync();if(!have())throw Error(w.balance<i.price?'NOT ENOUGH COINS':'Purchase not confirmed. Try again.')
  }}
  }))
 }

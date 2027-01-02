@@ -1,12 +1,13 @@
 import catalog from '../catalog.json' with {type:'json'}
-export const coinSets=catalog.filter(i=>i.coin)
+export const coinSets=catalog.filter(i=>i.coin&&i.china==null)
+const chinaStock=catalog.filter(i=>i.coin&&i.china!=null)
 export async function wallet(db,me,op,id,now=Date.now()){
  const q=(s,...v)=>db.prepare(s).bind(...v)
  const batch=[q("INSERT OR IGNORE INTO records VALUES('wallet',?,?,?,'{\"balance\":30,\"last\":0}',?)",me,me,me,now)]
  if(op==='collectCoins'){
  batch.push(q("UPDATE records SET body=json_set(body,'$.balance',json_extract(body,'$.balance')+10,'$.last',?),stamp=? WHERE kind='wallet' AND id=? AND (json_extract(body,'$.last')=0 OR json_extract(body,'$.last')<=?)",now,now,me,now-86400000))
  }else if(op==='redeemCoins'){
- const item=coinSets.find(v=>v.id===id)
+ const item=coinSets.concat(chinaStock).find(v=>v.id===id)
  if(!item)throw Error('Unknown set')
  const key=me+'_'+id,nonce=crypto.randomUUID()
  batch.push(q("UPDATE records SET body=json_set(body,'$.balance',json_extract(body,'$.balance')-?,'$.receipt',?),stamp=? WHERE kind='wallet' AND id=? AND json_extract(body,'$.balance')>=? AND NOT EXISTS(SELECT 1 FROM records WHERE kind='claim' AND id=?)",item.price,nonce,now,me,item.price,key))
@@ -19,7 +20,8 @@ export async function wallet(db,me,op,id,now=Date.now()){
 }
 
 // Use canonical activity keys only after the world accepted the player's action.
-const games={
+const completionGames={skywayCN:'Yunnan–Chengdu Skyway',erhai:'Erhai Lake',fungi:'Wild Mushroom Hotpot',puer:'Pu’er Tea House',pandas:'Panda Sanctuary',operaCN:'Sichuan Opera Theatre',chili:'Sichuan Hotpot House',gardenCN:'Chengdu Tea Garden',trainCN:'Panda Express',tilesCN:'Mahjong House'}
+const games={...completionGames,
  skyrail:'Dragon Express',dino:'Dino Express',run:'Fashion Runway',fans:'Runway Audience',mystery:'Mystery Claw',king:'Royal Throne',disco:'Disco Plaza',mega:'Mega Roller Coaster',claw:'Human Claw',cake:'Birthday Cake',keys:'Giant Keyboard',cannon:'Human Cannon',bounce:'Trampoline',sumo:'Sumo Arena',huntY:'Mushroom Forest',huntC:'Bamboo Forest',boat:'River Boat',ship:'Pirate Ship',pool:'Swimming Pool',cars:'Bumper Cars',tuk:'Tuk-tuk',coaster:'Roller Coaster',
  ramen:'Magical Ramen',onsen:'Japanese Onsen',fortune:'Lucky Shrine',sushi:'Sushi Express',picnic:'Sakura Garden',taiko:'Taiko Festival',dohyo:'Sumo Championship',capsule:'Gachapon Station',bullet:'Shinkansen Express',
  pearl:'Bubble Tea Factory',tofu:'Stinky Tofu Challenge',cutlet:'Giant Fried Chicken',sky101:'Taipei 101',scoot:'Scooter Madness',wish:'Sky Lantern Festival',temple:'Taiwanese Temple',lion:'Dragon Dance',ali:'Alishan Railway',
@@ -31,6 +33,7 @@ for(const k of ['boat','coffin','web','bed','eye','snake','ghost','grave','trash
 export function rewardKey(action,id,d,data,me){
  if(!me||data.error)return
  let k
+ if(Object.hasOwn(completionGames,id))return
  if(['huntY','huntC'].includes(id))return action==='interact'&&data.rooms?.find(r=>r.id===id)?.seats.find(p=>p.uid===me)?.found.length===3?id:undefined
  if(action==='play'||action==='start')k=id
  if(action==='accept'||action==='join')k=data.rooms?.find(r=>r.start&&r.seats.some(p=>p.uid===me))?.id

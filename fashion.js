@@ -113,6 +113,7 @@ function dress(body,look,birthday){
  if(it.pollyDress){buttercream(body,layer,rig,limbs,fx);continue}
  if(it.polly){partyGift(it.slot,body,layer,fx);continue}
  if(it.animal){animalForm(body,layer,it,fx);continue}
+ if(it.china!=null){chinaGear(body,layer,rig,limbs,it.china,fx);continue}
  if(it.coin){coinCostume(layer,rig,limbs,it,fx);continue}
  if(it.dusk){
  const black=0x141628,steel=0x343b58,trim=0x8574c4,brass=0xffbf49
