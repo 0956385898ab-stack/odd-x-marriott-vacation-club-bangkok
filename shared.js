@@ -84,7 +84,7 @@ async function command(action,id='',extra={},to=''){
 }
 window.pullWorld=pulse=>command(pulse&&club.member()?'pulse':'snapshot')
 setInterval(()=>{if(!document.hidden)window.pullWorld(true)},24000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.pullWorld(true)})
+// Session recovery requests a fresh world snapshot after authentication.
 setInterval(()=>{if(document.hidden)return
  if(!club.member()||!window.socketReady?.())window.pullWorld()
 },5000)

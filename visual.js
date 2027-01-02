@@ -1,11 +1,11 @@
 {
  const regions=window.regionsV2,small=()=>document.body.classList.contains('mobileWorld')
  const top=add(stage,'div','','vHUD vTop'),bottom=add(stage,'div','','vHUD vBottom'),tools=add(view,'div','','vHUD vTools')
- const btn=(p,t,f)=>{let b=actionButton(p,t,f);b.type='button';return b}
+ const btn=(p,t,f)=>{let b=actionButton(p,t,f);b.type='button';if(t==='Camera')b.dataset.camera='';return b}
  const shell=t=>{openPanel();dialog.className='vSheet';add(content,'small','ODD.  /  OUR PEOPLE. OUR PLACE.');add(content,'h2',t);return add(content,'div','','vGrid')}
  const trigger=id=>()=>$(id).click()
  function menu(t,items){
-  let grid=shell(t)
+  let grid=shell(t);if(t==='Camera'||t==='Light & graphics')dialog.classList.add('cameraSheet')
   for(let [label,fn] of items)btn(grid,label,()=>{dialog.close();fn()})
  }
  function expand(on){

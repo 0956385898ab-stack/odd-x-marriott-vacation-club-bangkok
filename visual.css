@@ -79,3 +79,15 @@ body.mobileWorld #stage #view .witchHour:not([hidden]){display:block!important;m
 body.mobileWorld #stage.vFilm #view .witchHour:not([hidden]){display:none!important}
 body.mobileWorld #stage #view .jpRow.jpActive{max-height:calc(100% - 50px);overflow:auto}
 #stage.vFilm #view #world>*:not(canvas){visibility:hidden!important;pointer-events:none!important}
+
+#stage .vHUD button[data-camera],#modal.vSheet button[data-camera],
+#modal.vSheet.cameraSheet,#modal.vSheet.cameraSheet :is(button,h2,small){
+ background:#fff!important;color:#000!important;border-color:#fff!important;
+ -webkit-text-fill-color:#000;text-shadow:none!important
+}
+#modal.vSheet.cameraSheet button,#stage .vHUD button[data-camera],#modal.vSheet button[data-camera]{
+ border:2px solid white;box-shadow:0 0 0 1px #bcb6b3,0 3px 8px #29181521
+}
+#modal.vSheet.cameraSheet button:hover,#stage .vHUD button[data-camera]:hover,#modal.vSheet button[data-camera]:hover{
+ box-shadow:0 0 0 2px #24201e
+}

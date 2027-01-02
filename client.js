@@ -19,7 +19,7 @@ function options(p,label,opts,v){let l=add(p,'label',label),s=add(l,'select');fo
 function panel(title,sub='ODD.   /   BANGKOK',cls=''){openPanel();dialog.className=cls;add(content,'small',sub);add(content,'h2',title);return content}
 async function rpc(op,args={}){
  if(!endpoint)throw Error('Registration service is not connected yet.')
- let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
+ let r=await fetch(endpoint,{...(op==='state'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(14000)}:{}),method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
  let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable')
  if(obj.playReward){
  const {name,amount,next}=obj.playReward,owner=me
@@ -52,7 +52,20 @@ async function save(op,args){
 function locked(p){if(p.querySelector('.notice'))return;add(p,'p',!online?'Member services are not connected. No registration has been submitted.':me==='admin'?'Use a personal link for member actions.':'Open your personal access link to participate. Keep it private.','notice')}
 async function sync(){
  let n=++seq,res
- try{res=await rpc('state');if(n!==seq)return;online=true}catch{if(n!==seq)return;online=false;res={me:'',rows:[]}}
+ try{
+  res=await rpc('state')
+  if(n!==seq)return
+  if(!Array.isArray(res.rows)||typeof res.me!=='string')throw Error('Incomplete session')
+  clearTimeout(retrySync);retryDelay=1200;online=true
+ }catch{
+  if(n!==seq)return
+  online=false
+  clearTimeout(retrySync)
+  retrySync=setTimeout(()=>{if(!document.hidden)sync().then(connect)},retryDelay)
+  retryDelay=Math.min(15000,retryDelay*2)
+  return
+ }
+ if(access&&!res.me){access='';sessionStorage.removeItem('odd.access');disconnect()}
  let before=records,was=me;me=res.me;dressGift=!!res.dressGift;pollyGift=!!res.pollyGift;records=res.rows
  if(was&&was!==me){if(online)sessionStorage.removeItem('odd.access');dialog.close();content.replaceChildren();get('feed').replaceChildren();cachePic.clear();channel?.close()}
  if(n>1&&was===me&&records.some(r=>r.kind==='msg'&&r.recipient===me&&!r.data.read&&!before.some(x=>x.id===r.id)))toast('New private message')
@@ -268,16 +281,44 @@ window.club={showVisits,isOn,togglePin,faces,backpack,member,save,rpc,toast,sync
 get('mine').onclick=()=>me==='admin'?adminHome():member()?profile(human(me)):locked(panel('My Space'))
 
 
-let channel,liveConnected=false,queued,prevDay=localDay()
+let retrySync,retryDelay=1200,retrySocket,wakeTimer,channel,liveConnected=false,queued,prevDay=localDay()
+function disconnect(){
+ clearTimeout(retrySocket);clearTimeout(queued)
+ const old=channel;channel=null;liveConnected=false;old?.close()
+}
 function connect(){
+ if(document.hidden)return
  if(!access||!me||channel&&channel.readyState<2)return
- channel=new WebSocket(endpoint.replace(/^http/,'ws')+'/motion')
- channel.onopen=()=>channel.send(access)
- channel.onmessage=e=>{liveConnected=true;if(e.data.startsWith('pose:')){window.readPose?.(JSON.parse(e.data.slice(5)));return}if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
- channel.onclose=()=>{liveConnected=false;if(me)setTimeout(connect,12000)}
+ const ws=channel=new WebSocket(endpoint.replace(/^http/,'ws')+'/motion')
+ const timeout=setTimeout(()=>{if(channel===ws&&!liveConnected)ws.close()},12000)
+ ws.onopen=()=>{if(channel===ws)ws.send(access)}
+ ws.onmessage=e=>{if(channel!==ws)return;clearTimeout(timeout);liveConnected=true;if(e.data.startsWith('pose:')){window.readPose?.(JSON.parse(e.data.slice(5)));return}if(['world','chat','erase'].includes(e.data)){window.receiveLive?.(e.data);return}if(e.data==='ready')window.receiveLive?.('ready');clearTimeout(queued);queued=setTimeout(sync,500)}
+ ws.onclose=e=>{clearTimeout(timeout);if(channel!==ws)return;liveConnected=false;channel=null
+  if(me&&!document.hidden)retrySocket=setTimeout(()=>sync().then(connect),e.code===4001?0:2000)
+ }
 }
 window.startClub=async()=>{await sync();connect();watchAttendance();await manageGuest()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync().then(()=>{connect();if(dialog.open)window.refreshPanel?.()})}})
+function wake(){
+ clearTimeout(wakeTimer)
+ if(document.hidden)return
+ wakeTimer=setTimeout(async()=>{
+  disconnect()
+  if(guestSocket){guestSocket.onclose=null;guestSocket.close();guestSocket=null}
+  await sync()
+  if(document.hidden)return
+  if(me){connect();window.pullWorld?.(true)}else watchAttendance()
+  if(dialog.open)window.refreshPanel?.()
+ },100)
+}
+document.addEventListener('visibilitychange',wake)
+window.addEventListener('online',wake)
+window.addEventListener('pageshow',e=>{if(e.persisted)wake()})
+window.addEventListener('hashchange',()=>{
+ const key=new URLSearchParams(location.hash.slice(1)).get('access')
+ if(!key)return
+ if(key!==access){location.reload();return}
+ history.replaceState(null,'',location.pathname+location.search);wake()
+})
 setInterval(()=>{if(localDay()!==prevDay){prevDay=localDay();window.updateCast?.();feedView()}},60000)
 
 window.sendPose=values=>{if(liveConnected&&channel?.readyState===1&&channel.bufferedAmount<4096)channel.send('pose:'+JSON.stringify(values))}
