@@ -878,3 +878,5 @@ window.witchPose=(a,dt)=>{
  }
 }
 }
+
+$('witchGate').addEventListener('click',e=>{if(window.pickRail?.(-135,118))e.stopImmediatePropagation()},true)

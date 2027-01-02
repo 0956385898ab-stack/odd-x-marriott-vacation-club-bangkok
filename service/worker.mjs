@@ -148,7 +148,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&base.jp==null&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&base.yao==null&&base.jp==null&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -165,7 +165,12 @@ export default {async fetch(req,env,ctx){
  }
  else{
  check(!admin&&await valid(me))
-if(op==='expression'){
+if(op==='yaoGold'){
+ const prizes=catalog.filter(i=>i.yao!=null)
+ const prize=prizes[crypto.getRandomValues(new Uint32Array(1))[0]%prizes.length]
+ await sql("INSERT OR IGNORE INTO records VALUES('claim',?,?,?,?,?)",me+'_'+prize.id,me,me,JSON.stringify({item:prize.id}),Date.now()).run()
+ return reply({item:prize.id})
+}else if(op==='expression'){
  check(!id&&!to&&Object.keys(d).length===1&&['','laugh','cry','smirk','sleep','wow'].includes(d.mood))
  await put('expression',me,{mood:d.mood})
  }else if(op==='magic'){
@@ -195,6 +200,7 @@ if(op==='expression'){
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
  if(it.polly||it.pollyDress)check(polly&&await get("claim",me+"_"+id))
+ if(it.yao!=null)check(await get('claim',me+'_'+id),'Visit Golden Fortune first')
  if(it.jp!=null){
   const won=await get('japan',me+'_'+it.jp)
   check(won?.author===me&&won.recipient===me&&won.data.pick===it.jp,'Win this prize at Gachapon Station first.')
@@ -209,7 +215,7 @@ if(op==='expression'){
  const changes=[]
  if(d.remove)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=? AND json_extract(body,'$.item')=?",keyFor(it.slot),me,id))
  else{
- if(!it.coin&&(it.jp!=null||['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot)))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
+ if(!it.coin&&(it.yao!=null||it.jp!=null||['top','bottom','suit','shoes','head','mask','hair','back','hand'].includes(it.slot)))changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=?",keyFor('regalia')))
  const conflicts=it.slot==='suit'?['top','bottom']:['top','bottom'].includes(it.slot)?['suit']:[]
  for(const slot of conflicts)changes.push(sql("DELETE FROM records WHERE kind='outfit' AND id=? AND author=?",keyFor(slot),me))
  changes.push(sql("INSERT OR REPLACE INTO records VALUES('outfit',?,?,?,?,?)",keyFor(it.slot),me,me,JSON.stringify({slot:it.slot,item:id}),Date.now()))

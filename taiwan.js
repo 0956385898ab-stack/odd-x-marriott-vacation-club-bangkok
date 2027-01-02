@@ -530,3 +530,5 @@ window.twPose=a=>{
  if(id==='scoot'){a.arms[0].rotation.x=a.arms[1].rotation.x=-1.3;a.body.rotation.y=g.rotation.y=scooters[p.slot].rotation.y+Math.PI/2}
 }
 }
+
+$('taiwanGate').addEventListener('click',e=>{if(window.pickRail?.(96,105))e.stopImmediatePropagation()},true)

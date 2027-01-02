@@ -34,6 +34,17 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.yao!=null){
+ const y=it.yao,c=0xffbf16
+ if(y===0)for(let j=-5;j<=5;j++)roundJP(layer,j*.073,.84+.013*j*j,.36,j?.068:.15,j?.078:.15,.055,c)
+ if(y===1||y===2)for(let k of y===1?[1,3]:[3]){
+ const hand=rig(limbs[k]);box(hand,0,y===1?-.33:-.55,0,.39,.19,.41,c)
+ roundJP(hand,0,y===1?-.33:-.55,.21,.145,.14,.08,y===1?0xffdf74:0xed1358)}
+ if(y===3)crown(c)
+ if(y===4){part(0,1.62,.49,1.22,.08,.08,c);for(let k of [-1,1]){
+ roundJP(layer,k*.28,1.59,.5,.306,.25,.05,c);roundJP(layer,k*.28,1.59,.54,.24,.19,.03,0x342032)}}
+ continue
+ }
  if(it.jp!=null){japanWear(it.jp,layer,limbs,rig,fx);continue}
  if(it.pollyDress){buttercream(body,layer,rig,limbs,fx);continue}
  if(it.polly){partyGift(it.slot,body,layer,fx);continue}

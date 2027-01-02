@@ -64,7 +64,15 @@ const train=Array.from({length:10},(_,i)=>{
 })
 classic.skyrail={id:'skyrail',title:'Dragon Express',players:[],classic:true,cap:8}
 fronts.skyrail=[0,0]
+const names=['Our Office','Zoo','Chinatown','Hong Kong','Forbidden Zone','Little Taiwan','Little Japan','Witching World','Bali Beach Club','Playground','Shopping','Fun Park','Riverside']
+let selected=-1
+window.pickRail=(x,z)=>{
+ if(mineActor()?.liveRoom!=='skyrail')return false
+ selected=stops.map(([a,b],i)=>({i,d:Math.hypot(x-a,z-b)})).sort((a,b)=>a.d-b.d)[0].i
+ club.toast('Selected · '+names[selected]);return true
+}
 window.nearestRailStop=()=>{
+ if(selected>=0)return selected
  const p=mineActor()?.root.position||train[0].position
  return stops.map(([x,z],i)=>({i,d:dist(p,{x,z})})).sort((a,b)=>a.d-b.d)[0].i
 }
@@ -104,6 +112,7 @@ window.dragonFrame=()=>{
  if(st){Object.assign(st,{x:g.position.x,z:g.position.z,height:g.position.y+.58,angle:g.rotation.y})}
  }
  const riding=mineActor()?.liveRoom==='skyrail',p=train[0].position
+ if(!riding)selected=-1
  for(const {g,pin} of platforms){
   const {x,z}=g.position,[u,v]=project(x,4.8,z)
   g.visible=u>-15&&u<115&&v>-25&&v<115
@@ -113,7 +122,7 @@ window.dragonFrame=()=>{
  if(btn.dataset.riding!==String(riding)){
  btn.dataset.riding=String(riding);btn.textContent=riding?'Leave Express':'Ride Dragon Express'
  }
- if(riding){btn.hidden=false;btn.style.left='50%';btn.style.top='75%'}
+ if(riding){const text='LEAVE · '+names[window.nearestRailStop()];if(btn.textContent!==text)btn.textContent=text;btn.hidden=false;btn.style.left='50%';btn.style.top='75%'}
  else{const [x,y]=project(p.x,p.y+5,p.z);btn.hidden=x<4||x>96||y<5||y>95;if(!btn.hidden)place(btn,p.x,p.y+5,p.z)}
 }
 }

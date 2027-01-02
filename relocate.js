@@ -156,6 +156,7 @@ refreshSigns();
 let targetPerson=null;
 const quickCountries=[['Little Japan',0,118.5],['Little Taiwan',91.5,103.5],['The Witching World',-97.5,118.5],['Little Hong Kong',211.5,3],['Forbidden Zone',219,111]]
 function visitCountry([name,x,z]){
+ if(window.pickRail?.(x,z))return
  const a=mineActor()
  if(!a)return travel(x,1-z*.6,46)
  if(a.liveRoom&&!confirm('Leave your current activity and go to '+name+'?'))return
