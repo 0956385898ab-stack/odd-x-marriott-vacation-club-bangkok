@@ -16,7 +16,7 @@ const districts=[
  ['Riverside',0,35,'⛵','River boat · bridges'],
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['Bali Beach Club',-306,1.5,'🌴','Beach · floats · boutique'],
- ['The Playground',-241.5,25.5,'🎢','Roller coaster · games'],['Little Yunnan',-300,54,'🏔','Erhai Lake · tea · skyway'],['Little Chengdu',-219,54,'🐼','Pandas · Sichuan Opera']]
+ ['The Playground',-241.5,25.5,'🎢','Roller coaster · games'],['Little Yunnan',-309,48,'🏔','Erhai Lake · tea · skyway'],['Little Chengdu',-219,48,'🐼','Pandas · Sichuan Opera']]
 window.regionsV2=districts;const goMenu=$('go')
 for(const [name] of districts)goMenu.add(new Option(name==='Little Hong Kong'?'Hong Kong':name,name))
 goMenu.add(new Option('🐉 Dragon Express','skyrail'))
