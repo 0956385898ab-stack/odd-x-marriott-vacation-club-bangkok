@@ -261,7 +261,13 @@ window.coinPose=a=>{
  }
  if(n===5||n===9)a.body.traverse(o=>{if(o.name==='coinWing'){const old=o.rotation.y;o.rotation.y=amp*Math.sin(f)*.98;coinUndo.push(()=>o.rotation.y=old)}})
  const b=a.body,rot=b.rotation.clone(),pos=b.position.clone(),arm=a.arms[1],old=arm.rotation.clone()
- if(it.animal){
+ if(it.special!=null){
+ const k=it.special
+ if(k<2){b.position.y+=amp*(k?2.35:3.3);b.rotation.z+=amp*Math.sin(f)*.44;b.rotation.x+=amp*(k?.58:-.37)}
+ else if(k%2){b.rotation.y+=Math.PI*t*2;b.position.y+=amp*.47;arm.rotation.z+=amp}
+ else if(k===2||k===10)b.rotation.x+=amp*.83
+ else{arm.rotation.x=-2.3*amp;b.rotation.z+=.15*amp*Math.sin(f)}
+ }else if(it.animal){
   const k=n-20
   b.rotation.y+=k===0||k===4?t*6.283:Math.sin(f)*amp*.39
   b.rotation.z+=amp*Math.sin(f*(1+k*.13))*(k===7?.48:.18)

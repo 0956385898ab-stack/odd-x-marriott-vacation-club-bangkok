@@ -1,4 +1,4 @@
-import {wallet,coinSets} from './coins.mjs'
+import {wallet,coinSets,gameCoins,rewardKey} from './coins.mjs'
 import {guestRSVP} from './guest.mjs'
 import {openDelivery,prizeById} from './delivery.mjs'
 import {world} from './world.mjs'
@@ -73,7 +73,10 @@ export default {async fetch(req,env,ctx){
  check(!d.uid&&!d.author&&!d.actor&&!d.target&&!d.player&&(!to||['invite','carry'].includes(action)))
  if(['carry','invite'].includes(action))check(typeof to==='string'&&await valid(to))
  let res=await room.fetch('https://room/arena',{method:'POST',body:JSON.stringify({me,action,id,to,d})})
- let data=await res.json();return reply(data,data.error?403:200)
+ let data=await res.json()
+ const game=rewardKey(action,id,d,data,me)
+ if(game)try{data.playReward=await gameCoins(env.DB,me,game)}catch{data.rewardUnavailable=true}
+ return reply(data,data.error?403:200)
  }
  if(op==='state'){
  if(me&&!admin&&await valid(me)&&!await sql("SELECT 1 FROM records WHERE kind='claim' AND recipient=? AND id LIKE '%_cloud-%'",me).first()){
@@ -169,7 +172,7 @@ if(op==='yaoGold'){
  const prizes=catalog.filter(i=>i.yao!=null)
  const prize=prizes[crypto.getRandomValues(new Uint32Array(1))[0]%prizes.length]
  await sql("INSERT OR IGNORE INTO records VALUES('claim',?,?,?,?,?)",me+'_'+prize.id,me,me,JSON.stringify({item:prize.id}),Date.now()).run()
- return reply({item:prize.id})
+ return reply({item:prize.id,playReward:await gameCoins(env.DB,me,'yaoGold')})
 }else if(op==='expression'){
  check(!id&&!to&&Object.keys(d).length===1&&['','laugh','cry','smirk','sleep','wow'].includes(d.mood))
  await put('expression',me,{mood:d.mood})
@@ -206,7 +209,7 @@ if(op==='yaoGold'){
   check(won?.author===me&&won.recipient===me&&won.data.pick===it.jp,'Win this prize at Gachapon Station first.')
  }
  if(it.coin)check(await get("claim",me+"_"+id),"Redeem this set first")
- if(it.cloud)check(await get("claim",me+"_"+id),"This cloud belongs to another rider")
+ // Cloud colours are complimentary for all members.
  if(it.dusk)check(await get("claim",me+"_"+id))
  if(it.delivery)check(await get('claim',me+'_'+id),'Open your delivery first')
  let key=me+'_'+id

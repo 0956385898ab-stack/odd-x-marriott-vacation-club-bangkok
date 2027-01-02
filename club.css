@@ -295,3 +295,5 @@ dialog.yaoGame{width:min(430px,94vw);text-align:center;background:#fff4dc;color:
 #world .twSite[data-tw=sky101].jpActive button{font-size:11px;padding:5px}
 #world .twSite[data-tw=sky101].jpActive .twTools button:first-child{order:2}
 #world button.hkPin[data-shop]{background:#651439;border-color:#ffd490;min-height:46px}
+
+.gamePay{position:fixed;z-index:2147483600;pointer-events:none;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,390px);box-sizing:border-box;background:#291b36f5;border:1px solid #efc570;border-radius:14px;color:#fff5dd;text-align:center;padding:10px 8px;font:14px/1.45 system-ui;box-shadow:0 5px 24px #12071944}.gamePay b{color:#ffe282}.gamePay small{color:#f4d9bc}

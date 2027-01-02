@@ -1,5 +1,5 @@
 {
-const sets=goods.filter(i=>i.coin)
+const sets=goods.filter(i=>i.coin).sort((a,b)=>b.price-a.price)
 let timer
 function page(title){
  clearInterval(timer)
@@ -16,7 +16,7 @@ window.coinOffice=async()=>{
  add(rules,'div','10','coinSeal')
  add(rules,'h3','10 free Coins every 24 hours')
  add(rules,'p','Start with 30 welcome Coins, once per player. Each time you collect 10 Coins, the next 24-hour countdown begins. Your balance never expires.')
- add(rules,'p','Choose Coin Shop next door in the Office or at The Elite Collection in the Shopping District. Redeem 30 limited outfits including 10 animal transformations for 50–100 Coins each. Performance awards have separate eligibility rules.')
+ add(rules,'p','Choose Coin Shop next door in the Office or at The Elite Collection in the Shopping District. Each game also gives 10 Coins once every 24 hours. Each game has its own clock. Redeem 42 sets for 50–150 Coins. Performance awards have separate eligibility rules.')
  if(!member()){bal.textContent='Visitor preview';locked(p);return}
  const claim=btn(p,'Collect 10 Coins',async()=>{
   if(id!==me)return
@@ -62,14 +62,14 @@ window.coinShop=async()=>{
   const have=!!one('claim',id+'_'+i.id),on=isOn(i)
   for(const row of list.children)row.setAttribute('aria-pressed',String(row.dataset.set===i.id))
   stage.replaceChildren()
-  add(stage,'small',(i.price===100?'LEGENDARY':'LIMITED EDITION')+'   /   '+i.price+' COINS')
+  add(stage,'small',(i.price===150?'WORLD SPECIAL':i.price===100?'LEGENDARY':'LIMITED EDITION')+'   /   '+i.price+' COINS')
   add(stage,'h3',i.name)
   const portrait=add(stage,'div','','coinMirror')
   const a=human(id)||window.cast[0]
   if(a)window.coinPreview(portrait,a,i)
   add(stage,'p','Signature move · '+i.move)
   if(!member()){add(stage,'p','Open your personal link to redeem.');return}
-  if(!have&&w.balance<i.price){add(stage,'p','Collect '+(i.price-w.balance)+' more Coins at the Office.');return}
+  if(!have&&w.balance<i.price){add(stage,'p','Collect '+(i.price-w.balance)+' more Coins by playing games or visiting the Office.');return}
   const action=btn(stage,have?on?'Remove full set':'Wear full set':'Redeem · '+i.price+' Coins',async()=>{
    if(id!==me||busy)return
    busy=true;list.inert=true

@@ -307,7 +307,7 @@ async function launch(i){
  if(choice){choice=false;hud.hidden=true}
  if(opening||dialog.open||a.liveRoom&&!confirm('Leave your current ride to play?'))return
  opening=true
- try{if(await command('jump','',{x:sites[i][2],z:4.5}))game(i,a)}finally{opening=false}
+ try{if(await command('jump','',{x:sites[i][2],z:4.5,activity:'taxi'}))game(i,a)}finally{opening=false}
 }
 function game(i,a){
  openPanel();dialog.className='hkGame'

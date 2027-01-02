@@ -20,7 +20,23 @@ function panel(title,sub='ODD.   /   BANGKOK',cls=''){openPanel();dialog.classNa
 async function rpc(op,args={}){
  if(!endpoint)throw Error('Registration service is not connected yet.')
  let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({op,...args})})
- let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable');return obj
+ let obj=await r.json();if(!r.ok)throw Error(obj.error||'Service unavailable')
+ if(obj.playReward){
+ const {name,amount,next}=obj.playReward,owner=me
+ const when=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(next)
+ setTimeout(()=>{
+ if(owner!==me)return
+ document.getElementById('gamePay')?.remove()
+ const n=add(dialog.open?dialog:document.fullscreenElement||document.body,'div','','gamePay')
+ n.id='gamePay';n.setAttribute('role','status')
+ add(n,'b','Thank you for playing '+name+'!')
+ add(n,'div',amount?'Congratulations! You earned 10 Coins.':'Already collected · Keep playing for fun!')
+ add(n,'small','Next reward · '+when+' Bangkok time')
+ setTimeout(()=>n.remove(),5700)
+ },350)
+ }
+ if(obj.rewardUnavailable)toast('Coin service unavailable. Try the game again later.')
+ return obj
 }
 async function save(op,args){
  const owner=me,r=await rpc(op,args)
@@ -183,12 +199,12 @@ function backpack(initial='All'){
  if(initial==='Japan')search.value='Japan';search.oninput=draw;draw()
 }
 function storeView(k){
- let id=member()?me:uid(window.cast[0]),p=panel(k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===97?'FORBIDDEN ZONE   /   TEN FREE SETS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
+ let id=member()?me:uid(window.cast[0]),p=panel(k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===97?'FORBIDDEN ZONE   /   FREE SETS & CLOUDS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
  if(k===8)btn(p,'Coin Shop · Limited Sets',()=>window.coinShop(),'primary')
  if(member())btn(p,'Backpack',backpack)
  btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===97)nav.add(new Option('Blackgate Couture',97,true,true));if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
- let assortment=items().filter(i=>k>=0?i.shop===k:(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
+ let assortment=items().filter(i=>k>=0?(!i.coin&&(k===96?i.hkLook!=null:k===97?i.fzLook!=null||i.cloud:i.shop===k)):(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
  const instant=(k===97||k===96||k>=0&&k<8)&&member()
  if(instant)add(right,'small','Tap an item to wear it now.')
  let saving=false
@@ -218,7 +234,7 @@ function storeView(k){
 
  }
  }
- for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
+ for(let i of assortment){let b=btn(right,i.name,()=>{preview(i,true);if(innerWidth<760)left.scrollIntoView({block:'nearest'})});if(k===97&&i.cloud)b.title='Free cloud colour';if(i.cute!=null)b.classList.add("cuteNew");b.dataset.item=i.id;b.style.borderLeft='5px solid '+i.color}
  if(assortment.length)preview(assortment.find(isOn)||assortment[0]);else add(left,'p','No items collected yet.')
 }
 let lastVisit=0

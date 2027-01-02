@@ -69,7 +69,7 @@
   for(const [title,copy] of [
    ['One minute, one dance','After a minute online, Mei Juan or Ya Zhu will lift you up for a dance once per visit. Busy playing? Finish first. Tap anywhere to leave. For an encore, double-tap either dancer and choose DANCE.'],
    ['10 new animal forms · 100 Coins each','Become a snake, corgi, cat, rabbit, red panda, tiger, elephant, penguin, axolotl or moon fox. Try the move beside your character. Switch back in Backpack → Outfits.'],
-   ['30 outfits · Two Coin Shops','Collect 10 Coins every 24 hours at TAKE COIN HERE in the Office. Shop next door or at The Elite Collection in the Shopping District. Sets cost 50–100 Coins.'],
+   ['42 outfits · Two Coin Shops','Collect 10 Coins every 24 hours at TAKE COIN HERE in the Office. Shop next door or at The Elite Collection in the Shopping District. Play each game for 10 Coins once every 24 hours. New World Specials cost 150 Coins.'],
    ['Room for two magical pets','Everyone, including managers, can hatch a second companion. Look for 10 new creatures at the Magical Creature Hatchery in The Witching World.'],
    ['Tap to walk · Drag to teleport','Tap or double-tap open ground to walk. Drag your character to move instantly. Go To takes you to a district. Find Me locates you, and Find Colleague helps you spot a friend.'],
    ['View Me · A closer look','Drag to rotate, pinch to zoom or choose 360° to spin. Tap Stop to pause the spin or Reset · Exit to return to the map.'],

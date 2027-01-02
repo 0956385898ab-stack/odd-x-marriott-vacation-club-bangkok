@@ -25,7 +25,7 @@ async function playStall(i){
  const [title,x]=stalls[i]
  busy=true
  try{
- if(!await command('jump','',{x,z:-7.5})||uid!==myUid())return
+ if(!await command('jump','',{x,z:-7.5,activity:['','dimsum','wok'][i]})||uid!==myUid())return
  window.deferLetter?.();window.locatePerson(a)
  openPanel();dialog.className='yaoGame'
  add(content,'small','YAOWARAT   /   CHINATOWN')
