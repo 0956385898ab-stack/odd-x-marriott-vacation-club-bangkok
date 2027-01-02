@@ -69,7 +69,55 @@ async function enterJapan(id,item){
   }
  }finally{jpBusy=false}
 }
-const foods=['Salmon','Tuna','Tamago','Shrimp','Cucumber','Wasabi','Matcha']
+const flights=['Plane','Rocket','Eagle','Helicopter','UFO']
+const foods=['Salmon','Tuna','Tamago','Shrimp','Cucumber Roll']
+function sushiModel(parent,n){
+ const g=group(parent,0,0,0),white=0xfff6db,navy=0x192d55,blue=0x47ddec,red=0xe44443,gold=0xffbd36
+ g.name='sushiFlight'+n
+ const b=(...v)=>box(g,...v),o=(...v)=>roundJP(g,...v),wings=[]
+ let rotor,jet
+ if(n===0){
+  o(0,0,0,.48,.46,1.95,white);b(0,0,0,4.6,.14,.78,red);b(0,.41,-1.48,.14,.85,.52,navy).rotation.x=-.36
+  b(0,.09,-1.43,1.72,.12,.42,navy);o(0,.23,1.13,.39,.32,.49,blue)
+  for(const d of [-1,1]){o(d*1.25,-.19,.15,.24,.24,.55,navy);o(d*1.25,-.18,.61,.18,.18,.12,blue)}
+ }else if(n===1){
+  o(0,0,0,.66,.66,1.62,white);o(0,0,1.18,.51,.51,.8,red);o(0,.58,.26,.34,.16,.37,blue)
+  for(const d of [-1,1])b(.76*d,0,-.92,.53,.23,1.17,red).rotation.y=-d*.4
+  jet=o(0,0,-1.91,.39,.39,.86,gold);o(0,0,-1.24,.57,.57,.34,navy)
+ }else if(n===2){
+  o(0,0,0,.53,.52,1.18,0x733d2b);o(0,.31,.86,.49,.51,.56,white);b(0,.25,1.44,.35,.24,.44,gold)
+  for(const d of [-1,1]){
+   o(d*.31,.44,1.24,.083,.1,.085,navy)
+   const wing=group(g,d*.32,.18,.04);wings.push(wing)
+   for(let j=0;j<6;j++)box(wing,d*(.18+j*.34),0,-j*.12,.41,.16,1.46-j*.13,j<3?0x925532:0x492634,.075)
+   b(d*.24,0,-1,.55,.16,.87,white).rotation.y=-d*.28
+  }
+ }else if(n===3){
+  o(0,0,.23,.84,.76,1.12,gold);o(0,.15,.86,.72,.59,.61,navy);b(0,0,-1.3,.23,.23,2.2,gold)
+  b(0,.22,-2.25,.12,.89,.38,red);b(0,.8,0,.14,.53,.14,navy)
+  rotor=group(g,0,1.09,0)
+  for(const d of [-1,1]){box(rotor,0,0,0,4.3,.075,.18,navy).rotation.y=d*.785;b(d*.58,-.79,0,.13,.12,2,navy);b(d*.58,-.56,0,.12,.52,.12,navy)}
+ }else{
+  o(0,0,0,1.77,.42,1.77,0x854abc);o(0,.36,0,.95,.82,.95,blue)
+  rotor=group(g,0,0,0)
+  for(let j=0;j<12;j++)roundJP(rotor,1.62*Math.sin(j*.524),.09,1.62*Math.cos(j*.524),.14,.14,.14,j%2?gold:white)
+ }
+ g.scale.setScalar(1.45)
+ g.userData.animate=t=>{
+  if(rotor)rotor.rotation.y=t*(n===3?19:3)
+  if(jet)jet.scale.z=.81+.23*Math.sin(t*22)
+  wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(t*5)*.55)
+ }
+ return g
+}
+function sushiTime(p,now){return p?.bite&&flights[p.food]?(now-p.bite-550)/1000:-1}
+function flying(p,now){const t=sushiTime(p,now);return t>=0&&t<10}
+function sushiPath(slot,time){
+ const u=Math.min(1,Math.max(0,time/10)),theta=Math.PI*2*(u-Math.sin(u*2*Math.PI)*.105),lift=Math.sin(Math.PI*u)
+ const x=-35+(slot-2)*3.6
+ return [x+(33-(slot-2)*2.3)*(1-Math.cos(theta)),.74+lift*(15+slot*1.3)+1.3*lift*Math.sin(theta*3),110-18*Math.sin(theta)+lift*(slot-2)*2]
+}
+
 let jpMusic,jpNext=0,jpStep=0,jpMix
 function unlockFestival(){
  if(!jpSound||!window.AudioContext)return
@@ -105,6 +153,7 @@ function festivalMix(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jpMix)jpMix.gain.value=0})
 function jpHit(id,item){
  if(mineActor()?.liveRoom!==id)return
+ if(id==='sushi'){const seat=classic.sushi.room?.seats.find(p=>p.uid===myUid());if(seat?.bite&&nowLive()-seat.bite<10550)return}
  if(id==='taiko'&&jpSound){
   unlockFestival();if(jpMusic)festivalVoice(217,.38,.62,true)
  }
@@ -129,7 +178,7 @@ for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
   const mute=act('♫ Music on',()=>{jpSound=!jpSound;unlockFestival();festivalMix();mute.textContent=jpSound?'♫ Music on':'Music off'})
  }
  if(id==='dohyo')act('PUSH!',()=>jpHit(id))
- if(id==='sushi')foods.forEach((v,i)=>act(v,()=>jpHit(id,i)))
+ if(id==='sushi')foods.forEach((v,i)=>act(v+' → '+flights[i],()=>jpHit(id,i)))
  if(id==='capsule')actionButton(row,'Collection',jpCollection).className='jpShelf'
  jpUI[id]={row,caption,start,tools,exit,x,z}
 }
@@ -151,6 +200,13 @@ function jpFrame(dt){
  for(const [id,ui] of Object.entries(jpUI)){
   const {row,start,tools,caption,exit,x,z}=ui,s=classic[id],r=s.room
   const mine=r?.seats.find(p=>p.uid===myUid()),active=!!mine
+  const air=id==='sushi'&&active&&mine.bite&&now-mine.bite<10550&&flights[mine.food]
+  if(id==='sushi'){
+   row.classList.toggle('airborne',!!air)
+   const wasAir=ui.air;ui.air=!!air
+   if(air&&!wasAir){stopCamera();tracking=my;following=true;zoom=68/Math.max(38,aspect*25);move(false)}
+   if(!air&&wasAir){const back=active||tracking===my;stopCamera();if(back)travel(x,1.6-z*.6,Math.max(30,aspect*20),true)}
+  }
   let u=x,v=z+1
   if(id==='bullet'&&active&&now>r.depart){const g=jpRail[Math.floor(mine.slot/2)];u=g.position.x;v=g.position.z+5}
   let [px,py]=project(u,0,v)
@@ -162,11 +218,12 @@ function jpFrame(dt){
    if(compact&&cy< -58&&cy> -66&&68/zoom>=98)py=30+(z-91)*1.21
    row.style.left='clamp(103px,'+px+'%,calc(100% - 103px))'
    row.style.top='clamp(4px,'+py+'%,calc(100% - '+(active&&id==='sushi'?225:active&&id==='picnic'?202:active?160:compact?66:view.clientWidth<700?156:105)+'px))'
-   start.hidden=active;exit.hidden=!active;tools.hidden=!active||away;row.classList.toggle('jpActive',active)
+   start.hidden=active;exit.hidden=!active;tools.hidden=!active||away||!!air;row.classList.toggle('jpActive',active)
    let status=s.players.length+'/'+s.cap
    if(active){
 
-    if(now<mine.at)status='Arriving'
+    if(air)status=flights[mine.food]+' · '+Math.min(10,Math.ceil(10-sushiTime(mine,now)))+'s'
+    else if(now<mine.at)status='Arriving'
     else if(id==='dohyo')status=!r.bell?'Waiting for a rival':r.winner?r.winner===mine.uid?'Winner!':'Good match':now<r.bell?Math.ceil((r.bell-now)/1000):'Push! '+r.score
     else if(id==='taiko')status=(mine.beats||0)+'/8 '+(Math.floor(now/420)%2?'●':'○')
     else if(id==='picnic')status=jpStorm-12000>Math.max(mine.feed||0,mine.tea||0)&&now<jpStorm?'Petal shower':now-mine.tea<5000&&mine.tea>(mine.feed||0)?'Matcha time':now-mine.feed<5000?'Koi feeding':'Picnic by the pond'
@@ -181,7 +238,7 @@ function jpFrame(dt){
    if(!g)continue
    let i=p.slot,dx=(i-(s.cap-1)*.5)*3.6,dz=0,y=.18
    if(id==='ramen'){dz=-1;y=.91}
-   if(id==='sushi'){dz=-1;y=.74}
+   if(id==='sushi'){if(flying(p,now)){g.position.set(...sushiPath(i,sushiTime(p,now)));continue}dz=-1;y=.74}
    if(id==='onsen'||id==='picnic'){dx=(i%3-1)*4;dz=Math.floor(i/3)*3-2;y=id==='onsen'?-.24:.35}
    if(id==='taiko'){dx=(i-1.5)*4;dz=-2;y=1;jpDrums[i].rotation.z=now-p.beat<200?.13:0}
    if(id==='dohyo'){dx=(i?1:-1)*2+(r.score||0)*1.58;dz=-2;y=.88}
@@ -235,7 +292,7 @@ function jpProps(a,id){
  if(id==='taiko')for(let k of [-1,1])box(g,k*.54,1.27,.64,.12,.12,1.34,wood)
  if(id==='fortune'){box(g,0,1.1,.74,.52,.74,.52,wood);box(g,0,1.64,.74,.12,.76,.13,cream)}
  if(id==='capsule')for(let k of [-1,1])roundJP(g,0,0,0,.63,.36,.63,k<0?cream:0xf24f67)
- if(id==='sushi'){box(g,0,0,0,.94,.36,.52,cream);box(g,0,.26,0,1.14,.23,.65,0xff6f57);for(let k of [-1,1]){roundJP(g,k*.31,0,0,.112,.084,.04,0xf44232);roundJP(g,k*.19,-.11,.05,.047,.13,.05,0x61dafa)}}
+ if(id==='sushi'){box(g,0,0,0,.94,.36,.52,cream);box(g,0,.26,0,1.14,.23,.65,0xff6f57)}
  return g
 }
 window.jpPose=a=>{
@@ -250,6 +307,19 @@ window.jpPose=a=>{
  if(a.jpID!==id){
   a.jpProp?.removeFromParent();a.jpID=id;a.jpProp=id?jpProps(a,id):null
   if(!id&&a.jpMarked){a.icon.textContent='';a.jpMarked=false}
+ }
+ const airborne=id==='sushi'&&flying(p,now)
+ if(a.jet&&(!airborne||a.jet!==a.aircraft[p.food])){a.jet.visible=false;a.jet=null;a.body.visible=!a.jpSuit}
+ if(airborne){
+  const t=sushiTime(p,now),pos=sushiPath(p.slot,t),next=sushiPath(p.slot,t+.02)
+  a.aircraft??={}
+  const plane=a.jet=a.aircraft[p.food]??=sushiModel(a.root,p.food)
+  plane.visible=true;a.body.visible=false
+  plane.rotation.y=Math.atan2(next[0]-pos[0],next[2]-pos[2])
+  plane.rotation.z=reduced?0:.22*Math.sin(t*1.6)
+  plane.rotation.x=p.food===1?-.55*Math.cos(t*.314):0
+  plane.position.y=1.2
+  plane.userData.animate(reduced?0:t)
  }
  let icon=''
  const t0=reduced?0:elapsed
@@ -272,11 +342,11 @@ window.jpPose=a=>{
   }else if(id==='fortune'){a.body.rotation.x=.55*Math.abs(Math.sin(t*2));g.rotation.z=.36*Math.sin(t*14);icon='🎋'}
   else if(id==='capsule'){g.position.set(0,1.14+Math.max(0,2-t*2),.9);g.rotation.y=t*5;g.children.forEach((m,i)=>m.position.y=(i?1:-1)*(.16+Math.max(0,t-2)*.62));icon=t>2?'🎁':''}
   else if(id==='sushi'){
-   const age=(now-p.bite)/1000;g.visible=age<1
-   if(g.visible){g.position.set(0,1.34+.47*age,.86);a.arms[0].rotation.x=-1.45}
-   if(age<3&&p.food===5){g.visible=true;g.children.forEach((m,j)=>m.visible=j>1);g.position.set(0,1.59,.56)}
-   else for(const [j,m] of g.children.entries())m.visible=j<2
-   if(age<3){icon=p.food===5?'🥵💨':p.food===6?'🎵':'💕';a.body.rotation.z=Math.sin(t*11)*.19;if(p.food===6)a.body.position.y+=.45*Math.abs(Math.sin(t*8))}
+   const age=(now-p.bite)/1000;g.visible=age>=0&&age<.55
+   if(g.visible){
+    g.position.set(0,1.34+.91*age,.86);a.arms[0].rotation.x=-1.45
+    g.children[1].material=mats[[0xff9352,0xdc324a,0xffcc40,0xff9676,green][p.food]]||g.children[1].material
+   }
   }else if(id==='taiko'){
    const f=Math.max(0,1-(now-(p.beat||0))/320)
    for(let j=0;j<2;j++){g.children[j].rotation.x=f*1.44-1;a.arms[j].rotation.x=-1.65+f}
@@ -295,7 +365,7 @@ window.pickSushi=e=>{
  ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
  const hit=ray.intersectObjects(jpPlates,true)[0]
  if(!hit)return false
- jpHit('sushi',jpPlates.indexOf(hit.object.parent)%7);return true
+ jpHit('sushi',jpPlates.indexOf(hit.object.parent)%5);return true
 }
 
  // A paused canvas still needs to retire server-timed forms and let riders exit.

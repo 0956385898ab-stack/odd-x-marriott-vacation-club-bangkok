@@ -56,3 +56,17 @@ test('Little Japan • isolation, departure, server clock, daily draws and retry
   assert.equal(data.rooms[id],undefined)
  }
 })
+
+test('Sushi Express: five flights, one per seat, no retrigger during flight',async()=>{
+ const {japanAction}=await import('./japan.mjs')
+ const r={id:'sushi'},now=100000
+ for(let item=0;item<5;item++){
+  const p={at:now}
+  japanAction({},r,p,{item},now)
+  japanAction({},r,p,{item:(item+1)%5},now+10549)
+  assert.deepEqual([p.food,p.bite],[item,now])
+  japanAction({},r,p,{item:(item+1)%5},now+10550)
+  assert.equal(p.bite,now+10550)
+ }
+ for(const item of [5,6,-1,1.5])assert.throws(()=>japanAction({},r,{at:now},{item},now))
+})

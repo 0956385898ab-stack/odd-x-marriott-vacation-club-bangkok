@@ -167,7 +167,12 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 .jpTitle{left:8px;top:8px;z-index:16;padding:6px;letter-spacing:.08em}
 .jpTitle span,.jpDish small{display:block;font-weight:400}
 .jpTimer{right:10px;bottom:15px;padding:10px}
-.jpNight #world>canvas{filter:brightness(.78) saturate(1.3) contrast(1.16)}
+.jpRow[data-jp="sushi"].jpActive{max-height:calc(100% - 12px);overflow:auto}
+.jpRow[data-jp="sushi"] .jpTools:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.jpRow[data-jp="sushi"] .jpTools button{white-space:normal;min-height:44px;padding:3px}
+.jpRow[data-jp="sushi"] .jpTools button:last-child{grid-column:1/-1}
+.jpRow[data-jp="sushi"].airborne{top:10px!important;left:auto!important;right:12px;transform:none}
+.jpRow[data-jp="sushi"].airborne span{white-space:normal}
 .jpDish{display:flex;align-items:center;text-align:left;width:100%;margin:7px 0;gap:15px;font-size:16px}
 .jpDish canvas{width:88px;height:70px}.jpPaper{font:48px Georgia;text-align:center;padding:25px;color:#9b2541;border:double;margin:15px}
 .jpList{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -241,3 +246,15 @@ body.mobileWorld #stage #quitRide{bottom:72px}
 #panel .rack button.cuteNew::before{content:"NEW";font:800 9px system-ui;letter-spacing:.06em;background:#ffdfeb;color:#762346;border-radius:5px;padding:3px 5px;margin-right:6px;display:inline-block}
 
 #view #world .tag.myName{pointer-events:auto!important;cursor:pointer;touch-action:manipulation;z-index:11}
+
+#world .jpRow[data-jp="sushi"].jpActive{top:6px!important;left:auto!important;right:6px;transform:none;max-height:calc(100% - 112px);overscroll-behavior:contain;touch-action:pan-y}
+#world .jpRow[data-jp="sushi"].airborne{max-height:calc(100% - 12px)}
+@media(max-width:650px){#world .jpRow[data-jp="sushi"].jpActive:not(.airborne){width:calc(100% - 12px);max-width:355px}
+#world .jpRow[data-jp="sushi"] .jpTools:not([hidden]){grid-template-columns:repeat(3,1fr)}
+#world .jpRow[data-jp="sushi"] .jpTools button:last-child{grid-column:span 2}}
+
+#view:has([data-jp="sushi"].jpActive) :is(.xpToggle,.xpMini){right:auto;left:8px}
+@media(max-width:650px){#view:has([data-jp="sushi"].jpActive) :is(.xpToggle,.xpMini){display:none}}
+
+#view:has([data-jp="sushi"].jpActive) .bbqBubble{display:none!important}
+#world .jpRow[data-jp="sushi"].jpActive{z-index:62}

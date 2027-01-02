@@ -3,7 +3,7 @@ const roll=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n
 export function japanAction(w,r,p,d,now){
  const id=r.id
  if(now<p.at)throw Error('Arriving…')
- if(id==='sushi'&&Number.isInteger(d.item)&&d.item>=0&&d.item<7){p.food=d.item;p.bite=now}
+ if(id==='sushi'&&Number.isInteger(d.item)&&d.item>=0&&d.item<5){if(p.bite&&now-p.bite<10550)return;p.food=d.item;p.bite=now}
  else if(id==='picnic'&&d.item===1){p.feed=now}
  else if(id==='picnic'&&d.item===2){p.tea=now}
  else if(id==='picnic'){

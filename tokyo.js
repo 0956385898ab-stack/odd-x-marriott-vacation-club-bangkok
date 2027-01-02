@@ -121,12 +121,12 @@ function buildJapan(){
  for(let j=-2;j<=2;j++){D(-35+j*3.6,.78,90,.76,1.56,scarlet);bowl(stone,-35+j*3.6,2.18,92,.51)}
  B(-35,1,112,21,1.6,3,cedar);B(-35,1.85,112,21.4,.19,2.96,ink)
  const toppings=[0xff9352,0xdc324a,0xffcc40,0xff9676,green,0x98ce3a,0x7fa466]
- for(let i=0;i<14;i++){
+ for(let i=0;i<15;i++){
   let tray=group(japanScene,0,2.12,0)
-  disk(tray,0,0,0,.79,.19,toppings[(i+3)%7])
-  box(tray,0,.25,0,1,.38,.61,rice,.16);box(tray,0,.51,0,1.22,.23,.71,toppings[i%7])
+  disk(tray,0,0,0,.79,.19,toppings[(i+3)%5])
+  box(tray,0,.25,0,1,.38,.61,rice,.16);box(tray,0,.51,0,1.22,.23,.71,toppings[i%5])
   jpPlates.push(tray)
-  jpAnim.push(t=>{let f=(t*.06+i/14)%1;tray.position.x=-35+9.6*(1-4*Math.abs(f-.5));tray.position.z=112+(f>.5?-.81:.81)})
+  jpAnim.push(t=>{let f=(t*.06+i/15)%1;tray.position.x=-35+9.6*(1-4*Math.abs(f-.5));tray.position.z=112+(f>.5?-.81:.81)})
  }
  // Shrine, hot springs, picnic lawn.
  for(let j=0;j<4;j++)B(0,.19+j*.29,87,18-j, .45,10-j,0xa4a097)
