@@ -49,6 +49,7 @@ window.coinOffice=async()=>{
 }
 window.coinShop=async()=>{
  const id=me,{p,bal}=page('Coin Shop')
+ if(member())btn(p,'My purchased sets',()=>backpack('Coin Shop'))
  btn(p,'Elite Awards',()=>storeView(8))
  const layout=add(p,'div','','coinLayout'),stage=add(layout,'div','','coinStage'),list=add(layout,'div','','coinList')
  let w={balance:0},busy=false
@@ -78,7 +79,7 @@ window.coinShop=async()=>{
     else{
      w=await rpc('redeemCoins',{id:i.id});balance(bal,w)
      await sync()
-     toast(w.changed?'Saved to Backpack · Outfits':'Check your balance and collection.')
+     toast(w.changed?'Saved to Backpack · Coin Shop':'Check your balance and collection.')
     }
    }finally{busy=false;list.inert=false;if(bal.isConnected&&me===id)select(i)}
   },'primary')

@@ -91,3 +91,24 @@ body.mobileWorld #stage #view .jpRow.jpActive{max-height:calc(100% - 50px);overf
 #modal.vSheet.cameraSheet button:hover,#stage .vHUD button[data-camera]:hover,#modal.vSheet button[data-camera]:hover{
  box-shadow:0 0 0 2px #24201e
 }
+
+/* High contrast for shared menus. Leave scene meshes, swatches and character targets untouched. */
+body #stage .vHUD button,body #stage .vReturn,body #stage :is(.tools,.districts,.expRail,#mapShortcuts,#arcade,.orbitNav) :is(button,select),
+body #modal :is(button,select,option,.chip),body dialog :is(button,select,option),
+body #stage .vHUD button:hover,body #modal.vSheet .vGrid button:hover,
+body #stage .vBottom button:first-child,body #stage .vTop button,body #stage .vTools button{
+ background-color:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;
+ border:2px solid #fff!important;text-shadow:none!important;box-shadow:0 0 0 1px #c4bab2,0 2px 4px #29181514
+}
+body #modal.vSheet .vGrid button :is(strong,span),body #modal button :is(strong,small,span,b),body #stage .vHUD button::before{
+ color:#000!important;-webkit-text-fill-color:#000!important
+}
+body #modal.vSheet,body #modal.vSheet #panel :is(h2,small){background:#fff!important;color:#000!important}
+body #modal #panel button:is([aria-pressed=true],.picked,:focus-visible),body #stage .vHUD button:focus-visible,body #modal.vSheet .vGrid button:hover{
+ outline:2px solid #181413!important;outline-offset:-3px;font-weight:750
+}
+body #modal #panel button[data-category="Coin Shop"]{font-weight:800;min-width:122px}
+.packShelf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.packShelf select{min-height:44px;max-width:100%;padding:6px 10px;border-radius:10px}
+#panel .packShelf small{color:#322820;font:600 13px system-ui;letter-spacing:0}
+#modal .packRow button{min-height:44px}

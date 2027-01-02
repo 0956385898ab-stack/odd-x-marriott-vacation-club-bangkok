@@ -175,7 +175,7 @@ function backpack(initial='All'){
  if(!member())return locked(p)
  const main=add(p,'div','','packLayout'),preview=add(main,'div','','packLook'),list=add(main,'div')
  const portraitWrap=add(preview,'div','','packPortrait');avatar(portraitWrap,me,wardrobe(me),196);add(preview,'b',nameOf(me))
- const restore=streetButton(preview,()=>backpack(initial))
+ const restore=streetButton(preview,()=>backpack(filter))
  btn(preview,'Face & Body',()=>window.niuStudio(false));btn(preview,'Expressions',faces);btn(preview,'My Pet',()=>window.showPet());btn(preview,'Gachapon Station',()=>window.gachaStation())
  const search=add(list,'input');search.placeholder='Search your items';search.type='search'
  const nav=add(list,'div','','expNav'),rack=add(list,'div','','packRack')
@@ -183,7 +183,15 @@ function backpack(initial='All'){
  if(i.magic)return /hat|crown|mask/i.test(i.name)?"Head":/pet|cat|owl|fox|ghost|rabbit/i.test(i.name)?'Pets':/robe|dress|outfit|costume|fashion/i.test(i.name)?'Outfits':/boots/i.test(i.name)?'Shoes':'Accessories'
  return ({regalia:'Outfits',top:'Tops',bottom:'Bottoms',suit:'Outfits',feet:'Shoes',shoes:'Shoes',pet:'Pets',hair:'Head',head:'Head',mask:'Head',eyes:'Head'})[i.slot]||'Accessories'
  }
- const groups=['All','Tops','Bottoms','Outfits','Shoes','Head','Accessories','Pets','Wearing']
+ const groups=['Coin Shop','Wearing','All','Outfits','Tops','Bottoms','Shoes','Head','Accessories','Pets']
+ const deliveryIds=new Set(window.deliveryGoods.map(i=>i.id))
+ const origin=i=>i.coin?'Coin Shop':i.sourceGroup|| (i.magic?'Magic':deliveryIds.has(i.id)?'Mystery Delivery':i.jp!=null?'Japan':i.hkLook!=null?'Hong Kong':i.fzLook!=null?'Forbidden Zone':i.elite?'Elite':'Other')
+ const collect=()=>[...inventory(),...[['Bali',window.beachItems],['Taiwan',window.islandItems],['Mystery Claw',window.clawItems]].flatMap(([sourceGroup,fn])=>(fn?.()||[]).map(i=>({...i,sourceGroup})))]
+ const shelf=add(list,'div','','packShelf');list.insertBefore(shelf,nav)
+ const source=add(shelf,'select');source.setAttribute('aria-label','Filter by collection')
+ for(const label of ['All collections','Coin Shop','Mystery Delivery','Mystery Claw','Japan','Taiwan','Hong Kong','Forbidden Zone','Bali','Magic','Elite','Other'])source.add(new Option(label,label))
+ const summary=add(shelf,'small','')
+ const purchased=collect().filter(i=>i.coin).length
  let filter=groups.includes(initial)?initial:'All'
  const wearing=i=>i.toggle?i.worn:isOn(i)
  const dusk=inventory().filter(i=>i.dusk)
@@ -196,20 +204,30 @@ function backpack(initial='All'){
  },'primary')
 
  }
- for(let name of groups)btn(nav,name,()=>{filter=name;draw()})
+ for(let name of groups){
+  const b=btn(nav,name==='Coin Shop'?'Coin Shop ('+purchased+')':name,()=>{
+   filter=name;source.selectedIndex=0;search.value='';rack.scrollTop=0;draw()
+  })
+  b.dataset.category=name
+ }
+ source.onchange=()=>{filter=source.value==='Coin Shop'?'Coin Shop':'All';search.value='';rack.scrollTop=0;draw()}
  function draw(){
   restore.hidden=!window.beachSuitName?.(human(me))
   rack.replaceChildren()
-  for(let b of nav.children)b.setAttribute('aria-pressed',b.textContent===filter)
-  const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&((i.fzLook!=null?'Forbidden Zone Blackgate ':i.hkLook!=null?'Hong Kong HK ':i.jp!=null?'Japan Gachapon ':'')+i.name).toLowerCase().includes(search.value.toLowerCase()))
-  if(!matches.length)add(rack,'p','No items here yet.')
+  for(let b of nav.children)b.setAttribute('aria-pressed',b.dataset.category===filter)
+  const matches=collect().filter(i=>(!source.selectedIndex||origin(i)===source.value)&&(filter==='All'||(filter==='Coin Shop'?!!i.coin:filter==='Wearing'?wearing(i):section(i)===filter))&&(origin(i)+' '+i.name+' '+(i.move||'')).toLowerCase().includes(search.value.trim().toLowerCase()))
+  summary.textContent=filter==='Coin Shop'?'Owned sets · Wear again for free':matches.length+' items'
+  if(!matches.length){
+   add(rack,'p',filter==='Coin Shop'&&!purchased?'Your purchased sets will appear here.':'No matching items.')
+   if(filter==='Coin Shop'&&!purchased)btn(rack,'Visit Coin Shop',()=>window.coinShop())
+  }
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
-   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+(i.jp!=null?' · Japan':''))
-   btn(r,wearing(i)?'Put away':'Wear',async()=>{if(i.toggle)await i.toggle();else await togglePin(i);if(dusk.length===6)return backpack(filter);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
+   r.style.borderLeftColor=i.color||'#967145';add(t,'b',i.name);add(t,'small',section(i)+' · '+origin(i)+(i.coin&&i.move?' · '+i.move:''))
+   btn(r,wearing(i)?'Put away':'Wear',async()=>{if(i.toggle)await i.toggle();else await togglePin(i);if(i.dusk&&dusk.length===6)return backpack(filter);portraitWrap.replaceChildren();avatar(portraitWrap,me,wardrobe(me),196);draw()})
   }
  }
- if(initial==='Japan')search.value='Japan';search.oninput=draw;draw()
+ if(initial==='Japan')source.value='Japan';search.oninput=draw;draw()
 }
 function storeView(k){
  let id=member()?me:uid(window.cast[0]),p=panel(k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===97?'FORBIDDEN ZONE   /   FREE SETS & CLOUDS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
