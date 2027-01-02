@@ -95,16 +95,4 @@ function gardenPark(base){
  for(let x of [-339,-318,-295,-274,-227,-216,-196,-183]){
   bed(x,20.75,5);lightpost(x,20.57)
  }
- // Transition from the park promenade to the spaceport.
- for(let x of [-337,-331,-325,-291,-285,-279]){
-  let h=2.5+1.2*Math.sin(x)
-  b(x,.52,35,4.3,1.04,3,0x394873)
-  for(let j=-1;j<=1;j++)b(x+j*.99,1+h*.5,35,.74,h+.66*Math.cos(x+j),.74,j?0x7771bc:0x72dadd).rotation.z=-j*.26
- }
- for(let k of [-1,1])for(let i=k<0?3:0;i<7;i++){
-  let x=-308+k*(26+2*Math.sin(i)),z=47+i*4
-  b(x,.48,z,2.35,.87,2.42,0x374572)
-  b(x,1.03,z,1.66,.25,1.72,i%2?0x85dade:0xc29bff)
-  b(x,1.71,z,1,1.3,1,0x594e8f)
- }
 }

@@ -6,8 +6,7 @@ const defines=[
  ['mystery','The Mystery Claw',-134,49,9,9,6],['king','Royal Throne',-114,49,8,9,1],['disco','Disco Plaza',-125,67,18,8,15],
  ['mega','Mega Roller Coaster',-242,-3,32,22,16],
  ['claw','Human Claw',-202,-14,7,10,4],['cake','Birthday Cake',-190,-14,7,10,5],['keys','Giant Keyboard',-177,9,7,10,6],
- ['cannon','Human Cannon',-202,9,7,10,6],['bounce','Trampoline',-190,9,6,10,4],['sumo','Sumo Arena',-177,-14,5,10,2],
- ['ufo','UFO Invasion',-308,54,33,23,16],['space','Zero Gravity',-222,54,51,23,30]]
+ ['cannon','Human Cannon',-202,9,7,10,6],['bounce','Trampoline',-190,9,6,10,4],['sumo','Sumo Arena',-177,-14,5,10,2]]
 for(let [id,title,x,z,w,d,cap] of defines)games[id]={id,title,x,z,w,d,cap,players:[],t:0,running:false,mode:0,anim:[],theme:0}
 const playMats=new Map()
 function meshAt(parent,geo,col,x,y,z,opacity=1){
@@ -157,8 +156,8 @@ function buildWest(){
  for(let x=-168;x<-102;x+=4)box(base,x,.135,42,3.76,.05,.33,gold)
  for(let s of Object.values(games))makeAttraction(s,base)
  consolidate(base)
- sign('BALI BEACH CLUB ↑',-306,22,.4,()=>window.visitBali());sign('COSMIC WORLD',-265,29,.4)
+ sign('BALI BEACH CLUB ↑',-306,22,.4,()=>window.visitBali());sign('LITTLE YUNNAN',-304,30,.4,()=>visitCountry(['Little Yunnan',-300,54]))
  sign('Fashion Plaza ↓',-158,28,.6,()=>switchTo(6));sign('Shopping ↑',-164,38,.6,()=>switchTo(5))
- sign('Zero Gravity ↓',-230,28,.6,()=>switchTo(8));sign('Adventure ↑',-245,32,.6,()=>switchTo(7))
+ sign('LITTLE CHENGDU',-219,30,.6,()=>visitCountry(['Little Chengdu',-219,54]));sign('Adventure ↑',-245,32,.6,()=>switchTo(7))
  refreshSigns()
 }

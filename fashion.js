@@ -35,6 +35,7 @@ function dress(body,look,birthday){
  for(let it of Object.values(look)){
  if(!it)continue
  layer=clothes;if(it.slot==='hair'){layer=rig(body);layer.userData.hairstyle=true}
+ if(it.sw!=null){southWear(layer,it.sw,limbs,rig);continue}
  if(it.special!=null){worldSpecial(body,layer,limbs,rig,it,fx);continue}
  if(it.fzLook!=null){
  const n=it.fzLook,c=parseInt(it.color.slice(1),16),trim=[0x241f29,0xda96ff,0x181926,0xffffff,0xfac970,0xfbd7b2,0x81ffcf,0xc5ef42,0xf4bb6d,0xa6ccfc,0xb6ed7c][n]

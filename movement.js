@@ -34,6 +34,13 @@ for(let x=-339;x<=-276;x+=1.5)for(let z=-21;z<=21;z+=1.5){
  if(z>=15&&Math.abs(x+306)>1.5||z>=6&&z<=10.5&&(x<-327||x>-288)||z>=-10.5&&z<=-6&&Math.abs(x+306)<8)continue
  let c={x,z,bali:true};cells.push(c);grid.set(key(x,z),c)
 }
+// Walkable lanes, plaza, backstage exits and paths to the old boulevard.
+for(let x=-340.5;x<=-172.5;x+=1.5)for(let z=28.5;z<=73.5;z+=1.5){
+ if(grid.has(key(x,z)))continue
+ if(z<48&&![-318,-258,-226.5,-192].some(v=>Math.abs(x-v)<=1.5))continue
+ if(z>=61.5&&z<69&&Object.values(southwest).some(([,,u,v])=>v>54&&Math.abs(u-x)<5.5))continue
+ const c={x,z};cells.push(c);grid.set(key(x,z),c)
+}
 for(let c of cells)c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean);
 // Weighted A* prefers hard paths and separate outbound/return lanes at the doors.
 function southPath(n){return n.x===13.5&&n.z>=33&&n.z<105||(n.z===126||n.z===94.5||Math.abs(Math.abs(n.x)-35)<1&&n.z>94)&&Math.abs(n.x)<56}
@@ -109,8 +116,8 @@ let bbqCheck=0,bbqShow=false
 function render(dt){
  if(performance.now()>=bbqCheck){bbqShow=window.bbqInvite?.();bbqCheck=performance.now()+350}
  bbqBubble.hidden=true;
-window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.dragonFrame?.();window.marketFrame?.();window.coinFrame?.();window.hkTick?.(dt);window.fzTick?.(dt);window.baliTick?.(dt);
- for(let a of people){if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked&&!window.dancingNow?.(a))advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);window.baliPose?.(a);window.livePose?.(a);window.coinPose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
+window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt);if(dt)trackCamera(dt);window.southTick?.();window.japanTick?.(dt);window.twTick?.(dt);window.witchFrame?.(dt);animateParks();window.dragonFrame?.();window.marketFrame?.();window.coinFrame?.();window.hkTick?.(dt);window.fzTick?.(dt);window.baliTick?.(dt);
+ for(let a of people){if(southwest[a.liveRoom])a.parked=true;else if(a.liveGate)a.root.position.set(a.liveGate.x,.15,a.liveGate.z);else if(a.sharedSeat)pose(a,dt);else if(dt&&!a.play&&!a.parked&&!window.dancingNow?.(a))advance(a,dt);window.animatePlayer?.(a,dt);if(window.dressTick)window.dressTick(a);window.jpPose?.(a);window.twPose?.(a);window.witchPose?.(a,dt);window.hkPose?.(a);window.fzPose?.(a);window.baliPose?.(a);window.livePose?.(a);window.coinPose?.(a);window.southPose?.(a);let {x,y,z}=a.root.position;let [u,v]=project(x,y,z),away=!a.root.visible||u<0||u>100||v<0||v>105;a.hit.hidden=a.tag.hidden=a.icon.hidden=away;if(away)continue;
  if(bbqShow&&!a.liveRoom&&!(performance.now()<window.eggRevealUntil)&&!(a.monkeyHat&&performance.now()<window.pollyRevealUntil)&&!(x>=-171&&x<=-101&&z>=-24&&z<=27)&&a===mineActor()&&!window.inBali?.(x,z)){
  const [px,py]=project(x,y+(a.monkeyHat?19:3.2),z)
  bbqBubble.hidden=false;bbqBubble.style.left='clamp(86px,'+px+'%,calc(100% - 86px))';let bottom=Math.max(88,py*view.clientHeight/100-24)
@@ -128,7 +135,7 @@ window.clearCarry?.();ambient(dt);window.rideLens?.(dt);window.animateZone?.(dt)
  bbqBubble.style.top=bottom+'px'
  }
  if(a.liveRoom==="we")a.tag.hidden=true;window.niuPose?.(a);place(a.hit,x,y,z);place(a.tag,x,y+(a.action==="sleep"&&!a.play?1.85:(a.monkeyHat?3.93:a.body.userData.rabbit?3.97:2.58)*(a.niuHeight||1)*a.body.scale.x+a.body.position.y),z)}
- if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();window.sceneryTick?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{window.duoPose?.();if(window.orbitDraw)window.orbitDraw();else renderer.render(scene,camera)}finally{window.duoRestore?.();window.undoNiu?.();window.restoreCoinPose?.();window.restorePose?.();window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
+ if(chosen){ring.visible=true;ring.position.copy(chosen.root.position);ring.position.y+=.12}else ring.visible=false;window.paintCarry?.();window.sceneryTick?.();if(world.route)world.route();positionLabels();window.hkFrame?.();window.berryFrame?.();try{window.duoPose?.();if(window.orbitDraw)window.orbitDraw();else renderer.render(scene,camera)}finally{window.duoRestore?.();window.undoNiu?.();window.restoreCoinPose?.();window.undoSouth?.();window.restorePose?.();window.baliRestore?.();window.berryRestore?.();window.hkRestore?.();window.fzRestore?.()}window.newYearFrame?.(dt)
 }
 function frame(t){requestAnimationFrame(frame);if(!visible||paused||document.hidden||t-last<(window.frameMS||50))return;render(Math.min(.12,(t-last)/1000));last=t}
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(view);

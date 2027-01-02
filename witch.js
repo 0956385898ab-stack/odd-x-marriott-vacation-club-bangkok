@@ -876,7 +876,7 @@ window.witchPose=(a,dt)=>{
   const buddy=k?second:first
   if(!buddy)continue
   const hatching=id==='we'&&(p?.petSlot||0)===k
-  follower(a,buddy,dt,!!a.liveRoom&&(!p||hatching&&t<3.5),k)
+  follower(a,buddy,dt,!!a.liveRoom&&!southwest[a.liveRoom]&&(!p||hatching&&t<3.5),k)
   const f=k?a.twinFamiliar:a.familiar
   if(f.visible){
    petStyle(f,buddy,sec,pos,carry&&ridden===k)

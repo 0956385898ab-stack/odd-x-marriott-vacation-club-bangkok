@@ -20,7 +20,7 @@ export async function wallet(db,me,op,id,now=Date.now()){
 
 // Use canonical activity keys only after the world accepted the player's action.
 const games={
- skyrail:'Dragon Express',dino:'Dino Express',run:'Fashion Runway',fans:'Runway Audience',mystery:'Mystery Claw',king:'Royal Throne',disco:'Disco Plaza',mega:'Mega Roller Coaster',claw:'Human Claw',cake:'Birthday Cake',keys:'Giant Keyboard',cannon:'Human Cannon',bounce:'Trampoline',sumo:'Sumo Arena',ufo:'UFO Invasion',space:'Zero Gravity',boat:'River Boat',ship:'Pirate Ship',pool:'Swimming Pool',cars:'Bumper Cars',tuk:'Tuk-tuk',coaster:'Roller Coaster',
+ skyrail:'Dragon Express',dino:'Dino Express',run:'Fashion Runway',fans:'Runway Audience',mystery:'Mystery Claw',king:'Royal Throne',disco:'Disco Plaza',mega:'Mega Roller Coaster',claw:'Human Claw',cake:'Birthday Cake',keys:'Giant Keyboard',cannon:'Human Cannon',bounce:'Trampoline',sumo:'Sumo Arena',huntY:'Mushroom Forest',huntC:'Bamboo Forest',boat:'River Boat',ship:'Pirate Ship',pool:'Swimming Pool',cars:'Bumper Cars',tuk:'Tuk-tuk',coaster:'Roller Coaster',
  ramen:'Magical Ramen',onsen:'Japanese Onsen',fortune:'Lucky Shrine',sushi:'Sushi Express',picnic:'Sakura Garden',taiko:'Taiko Festival',dohyo:'Sumo Championship',capsule:'Gachapon Station',bullet:'Shinkansen Express',
  pearl:'Bubble Tea Factory',tofu:'Stinky Tofu Challenge',cutlet:'Giant Fried Chicken',sky101:'Taipei 101',scoot:'Scooter Madness',wish:'Sky Lantern Festival',temple:'Taiwanese Temple',lion:'Dragon Dance',ali:'Alishan Railway',
  wd:'Dragon Rider',wk:'Witch’s Kitchen',we:'Creature Hatchery',ww:'Sky Whale',wg:'Mutation Lab',wb:'Magic Battle',wp:'Mystery Portal',wt:'Fortune Wheel',wmc:'Magic Carpet',wcl:'Clone Factory',
@@ -31,6 +31,7 @@ for(const k of ['boat','coffin','web','bed','eye','snake','ghost','grave','trash
 export function rewardKey(action,id,d,data,me){
  if(!me||data.error)return
  let k
+ if(['huntY','huntC'].includes(id))return action==='interact'&&data.rooms?.find(r=>r.id===id)?.seats.find(p=>p.uid===me)?.found.length===3?id:undefined
  if(action==='play'||action==='start')k=id
  if(action==='accept'||action==='join')k=data.rooms?.find(r=>r.start&&r.seats.some(p=>p.uid===me))?.id
  if(action==='hkStart')k=({2:'tower',3:'cruise',4:'typhoon',7:'typhoon',8:'zombie',10:'prison',11:'prison',12:'prison',13:'tower',14:'helicopter',15:'river'})[data.hk?.[me]?.mode]

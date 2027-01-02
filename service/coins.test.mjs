@@ -28,7 +28,7 @@ test('Coin club: server clock, balance, member isolation, duplicate and overdraf
  assert.equal((await play('b','mega',t+86399999)).amount,0)
  assert.equal((await play('b','mega',t+86400000)).amount,10)
  assert.equal((await play('a','mega')).amount,10)
- for(const key of ['sushi','mystery','space','wd','prison','taxi','wok','tower','dimsum','river'])assert.equal((await play('b',key)).amount,10)
+ for(const key of ['sushi','mystery','huntY','wd','prison','taxi','wok','tower','dimsum','river'])assert.equal((await play('b',key)).amount,10)
  assert.equal((await wallet(db,'b','wallet','',t)).balance,150)
  assert.equal((await wallet(db,'b','redeemCoins','coin-30',t)).balance,0)
  assert.equal((await wallet(db,'b','redeemCoins','coin-30',t)).changed,false)

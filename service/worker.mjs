@@ -151,7 +151,7 @@ export default {async fetch(req,env,ctx){
   await put(kind,key,{name:text(d.name,75),department:text(d.department,80),manager:!!d.manager,gender,giantBadge:d.giantBadge===true||(d.giantBadge==null&&!!prev?.giantBadge)})
  }
  if(kind==='item'){
- const base=catalog.find(i=>i.id===d.base);check(base&&base.yao==null&&base.jp==null&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
+ const base=catalog.find(i=>i.id===d.base);check(base&&base.sw==null&&base.yao==null&&base.jp==null&&!base.pollyDress&&!base.polly&&!base.coin&&!base.cloud&&(!base.elite||d.elite)&&!catalog.some(i=>i.id===key))
  await put(kind,key,{...base,id:key,name:text(d.name,70),color:text(d.color,7),elite:!!d.elite,month:text(d.month||'',7),base:base.id,shop:d.elite?8:base.shop})}
  if(kind==='event'){
  check(Number.isFinite(Date.parse(d.start))&&/^https:\/\/(maps\.app\.goo\.gl|www\.google\.com|maps\.google\.com)\//.test(d.maps))
@@ -203,6 +203,7 @@ if(op==='yaoGold'){
  }else if(op==='wear'){
  const it=prizeById.get(id)||await item(id);check(it)
  if(it.polly||it.pollyDress)check(polly&&await get("claim",me+"_"+id))
+ if(it.sw>=16&&it.sw<=22)check(await get('claim',me+'_'+id),'Complete Sichuan Opera first')
  if(it.yao!=null)check(await get('claim',me+'_'+id),'Visit Golden Fortune first')
  if(it.jp!=null){
   const won=await get('japan',me+'_'+it.jp)

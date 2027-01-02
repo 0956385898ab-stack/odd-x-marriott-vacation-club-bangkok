@@ -191,6 +191,7 @@ consolidate(staticPark);
 
 function refreshSigns(){for(let s of signs){if(!window.positionRide?.(s))place(s.node,s.x,s.y,s.z)}}
 function switchTo(id){
+ if(id===10||id===8)return visitCountry(window.regionsV2[id===10?13:14])
  const destinations={'-1':[-69,0],0:[0,0],1:[60,0],2:[0,31],3:[136,9],4:[136,9],5:[-135,0],6:[-135,0],7:[-306,12],8:[-240,25],9:[-240,25],10:[-240,25],11:[-240,25],12:[0,118]}
  if(destinations[id]&&window.pickRail?.(...destinations[id]))return;
 if(id===7&&window.visitBali)return window.visitBali();window.changeZone?.(id);if(id===12)return aspect<.95?travel(0,-64,33,true):travel(0,-62,Math.max(104,aspect*51),true);if(id>=6)return travel(...({6:[-136,-32,68],7:[-307,7,78],8:[-222,-29,98],9:[-242,7,78],10:[-308,-28,68],11:[-190,5,65]})[id]);if(id===5)return travel(-136,-3.8,Math.max(83,aspect*33),!document.body.classList.contains("mobileWorld"));if(id===4)return travel(135,-30,68);travel(id===3?136:id===2?0:id*68,id===2?-30:-1,id===2?86:68)}

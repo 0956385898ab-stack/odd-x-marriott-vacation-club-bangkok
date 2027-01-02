@@ -135,3 +135,13 @@ body #modal #panel button[data-category="Coin Shop"]{font-weight:800;min-width:1
 #modal #panel:has(.fitGrid)>p{font-size:12px;margin:3px}
 }
 @media(max-height:500px){#modal .fitStage canvas{width:30dvh}.fitControls{gap:2px}#modal #panel .fitGrid :is(button,select){padding:3px;font-size:11px}}
+
+#world .cnPin,.cnPin,.cnPick,.cnControl{position:absolute;z-index:24;transform:translate(-50%,-50%);white-space:pre-line;background:#39211ded;color:#fff7d8;border:1px solid #ffd995;border-radius:14px;padding:7px 11px;font:700 12px/1.25 system-ui;box-shadow:0 3px 8px #36170942;pointer-events:auto;touch-action:manipulation}
+.cnPin{max-width:134px;min-height:44px;cursor:pointer}
+.cnPick{font-size:26px;cursor:pointer}
+.cnControl{left:50%;top:20%;width:max-content;max-width:86%;text-align:center;z-index:45}
+.cnControl button{background:white;color:black;min-width:44px;min-height:44px;border-radius:10px;margin:3px;font-weight:800}
+.tileSet{display:grid;grid-template-columns:repeat(4,1fr)}.tileSet button{font-size:20px}
+.cnControl[hidden],.cnPin[hidden],.cnPick[hidden]{display:none!important}
+
+.cnPin{min-width:44px}.cnPin[data-open=yes]{z-index:38!important;background:#6a2c23!important;color:#fff!important}.cnControl span{padding:0 8px}.cnControl{max-height:68%;overflow:auto}

@@ -1,0 +1,135 @@
+{
+ "lijiang": [
+  "Lijiang Ancient Town",
+  "Explore",
+  -328,
+  43
+ ],
+ "jade": [
+  "Jade Dragon Snow Mountain Station",
+  "Ride cable car",
+  -309,
+  41,
+  35
+ ],
+ "erhai": [
+  "Erhai Lake",
+  "Cruise",
+  -284,
+  43,
+  24
+ ],
+ "village": [
+  "Shangri-La Village",
+  "Visit",
+  -265,
+  43
+ ],
+ "flowers": [
+  "Yunnan Flower Market",
+  "Pick flowers",
+  -332,
+  64
+ ],
+ "fungi": [
+  "Wild Mushroom Hotpot",
+  "Taste",
+  -316,
+  65,
+  30
+ ],
+ "puer": [
+  "Pu’er Tea House",
+  "Tea break",
+  -300,
+  65,
+  60
+ ],
+ "huntY": [
+  "Mushroom Forest",
+  "Find 3 mushrooms",
+  -284,
+  65,
+  90
+ ],
+ "ynShop": [
+  "Yunnan Heritage Boutique",
+  "Shop free",
+  -267,
+  65
+ ],
+ "jinli": [
+  "Jinli Ancient Street",
+  "Explore",
+  -248,
+  43
+ ],
+ "alley": [
+  "Kuanzhai Alley",
+  "Visit",
+  -234,
+  43
+ ],
+ "pandas": [
+  "Panda Sanctuary",
+  "Feed bamboo",
+  -219,
+  43,
+  12
+ ],
+ "bamboo": [
+  "Chengdu Bamboo Forest Station",
+  "Ride cable car",
+  -201,
+  41,
+  35
+ ],
+ "huntC": [
+  "Bamboo Forest",
+  "Find 3 shoots",
+  -182,
+  43,
+  90
+ ],
+ "operaCN": [
+  "Sichuan Opera Theatre",
+  "Start face-changing",
+  -249,
+  65,
+  15
+ ],
+ "chili": [
+  "Sichuan Hotpot House",
+  "Taste",
+  -235,
+  65,
+  30
+ ],
+ "gardenCN": [
+  "Chengdu Tea Garden",
+  "Tea break",
+  -221,
+  65,
+  60
+ ],
+ "trainCN": [
+  "Panda Express",
+  "Board train",
+  -207,
+  65,
+  32
+ ],
+ "tilesCN": [
+  "Mahjong House",
+  "Match tiles",
+  -193,
+  65,
+  120
+ ],
+ "cdShop": [
+  "Chengdu Heritage Boutique",
+  "Shop free",
+  -179,
+  65
+ ]
+}

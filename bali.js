@@ -347,7 +347,7 @@ window.baliPose=a=>{
  const id=club.uid(a),pt=a.root.position,here=beach(pt.x,pt.z),p=state.play[id],gear=state.gear[id]||{}
  if(!here&&!Object.keys(gear).length&&!ward.has(a)&&a.lastSwim==null)return
  const water=here&&pt.z<shore(pt.x)&&!(Math.abs(pt.x+334)<1.65||Math.abs(pt.x+287)<1.65)&&!(Math.abs(pt.x+306)<8&&pt.z>=-12)
- const ride=a.play||a.seat||p?.key==='relax'?null:p?.key==='ride'?p.item:gear.float
+ const ride=southwest[a.liveRoom]||a.play||a.seat||p?.key==='relax'?null:p?.key==='ride'?p.item:gear.float
  const suit=suitFor(a)
  if(a.lastSwim!==suit){
   a.lastSwim=suit

@@ -1,3 +1,4 @@
+import southwest from '../southwest.json' with {type:'json'}
 import {changeLook,beautyView} from './niu.mjs'
 import {beach,resetBali,baliAction,baliMove} from './bali.mjs'
 import {advanceF,movedF,touchF,insideF} from './forbidden.mjs'
@@ -7,7 +8,7 @@ import {taiwanAccess,sites,tcaps,prepareTW,validateTW,beginTW,doTW,finishTW,publ
 import {japan,japanAction,arriveJapan,completeJapan} from './japan.mjs'
 const stops=[[0,0],[60,0],[136,9],[211.5,3],[219,111],[96,105],[0,118.5],[-135,118.5],[-306,12],[-240,25.5],[-135,0],[-69,0],[0,31.5]]
 function railExit(index,twOK,stamp){const [x,z]=Number.isInteger(index)&&(index!==5||twOK)&&stops[index]||stops[0];return {jump:true,x,z,stamp}}
-const caps={skyrail:8,...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,ufo:16,space:30,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
+const caps={skyrail:8,...wCaps,...tcaps,...japan,dino:2,run:8,fans:7,mystery:6,king:1,disco:15,mega:16,claw:4,cake:5,keys:6,cannon:6,bounce:4,sumo:2,boat:10,ship:5,pool:3,cars:5,tuk:3,coaster:3}
 const durations={skyrail:0,dino:90000,mystery:6100,mega:35000,ufo:19200,claw:4600,disco:30000,space:0,boat:45000,ship:30000,pool:60000,cars:30000,tuk:90000,coaster:30000}
 function requireOK(v,msg='Not permitted'){if(!v)throw Error(msg)}
 function find(w,user){return Object.values(w.rooms).find(r=>r.seats.some(p=>p.uid===user))}
@@ -52,10 +53,29 @@ export async function world(self,input){
  if(w.tw.lanterns.some(v=>v.end<=now)){w.tw.lanterns=w.tw.lanterns.filter(v=>v.end>now);changed=true}
  for(const [uid,m] of Object.entries(w.moves))if(m?.ride==='pop'){w.moves[uid]={x:90,z:100,jump:true,stamp:now};changed=true}
  if(w.rooms.pop){for(const p of w.rooms.pop.seats)w.moves[p.uid]={x:90,z:100,jump:true,stamp:now};delete w.rooms.pop;changed=true}
+ w.cnWin??={}
+ for(const id of ['space','ufo']){
+ for(const p of w.rooms[id]?.seats||[]){w.moves[p.uid]={jump:true,x:-240,z:25.5,stamp:now};changed=true}
+ delete w.rooms[id]
+ }
+ w.invites=w.invites.filter(i=>!['space','ufo'].includes(i.game))
  w.forms??={};w.fortunes??={};w.japanWins??={}
  for(const [uid,f] of Object.entries(w.forms))if(f.end<=now)delete w.forms[uid]
  for(let [user,time] of Object.entries(w.seen))if(now-time>90000){let old=find(w,user);remove(w,user);delete w.bali.play[user];delete w.seen[user];if(old)w.moves[user]={exit:true,ride:old.id,stamp:now};else delete w.moves[user];changed=true}
  for(let [id,r] of Object.entries(w.rooms)){
+ if(Object.hasOwn(southwest,id))for(const p of [...r.seats])if(now>=p.until){
+ if(id==='operaCN'){
+ const db=self.env.DB,u=p.uid
+ const owned=(await db.prepare("SELECT id FROM records WHERE kind='claim' AND recipient=?").bind(u).all()).results
+ const missing=Array.from({length:6},(_,n)=>n).filter(n=>!owned.some(row=>row.id===u+'_sw-'+(16+n)))
+ const n=missing[0]??5
+ const claims=[...(missing.length?[16+n]:[]),...(missing.length<=1?[22]:[])]
+ if(claims.length)await db.batch(claims.map(i=>db.prepare("INSERT OR IGNORE INTO records VALUES('claim',?,?,?,?,?)").bind(u+'_sw-'+i,u,u,JSON.stringify({item:'sw-'+i}),now)))
+ w.cnWin[u]={at:now,n:missing.length?16+n:22,master:missing.length<=1}
+ }
+ const dest=southwest[id==='jade'?'bamboo':id==='bamboo'?'jade':id]
+ remove(w,p.uid);w.moves[p.uid]={jump:true,x:dest[2],z:dest[3]+5,stamp:now};changed=true
+ }
  if(Object.hasOwn(wCaps,id))for(const p of [...r.seats])if(p.until<=now){
   remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now};changed=true
  }
@@ -77,7 +97,6 @@ export async function world(self,input){
  if(r.end&&now>=r.end){
  if(id==='ali')for(const p of r.seats)if(r.end-p.at>=45000)finishTW(w,r,p)
 
- if(id==='ufo')for(let p of [...r.seats])if(p.transfer&&(w.rooms.space?.seats.length||0)<caps.space){remove(w,p.uid);add(w,p.uid,'space');let room=w.rooms.space;if(!room.start)room.start=now}
  for(const p of [...r.seats])if(id!=='mystery'||p.uid===r.owner){remove(w,p.uid);w.moves[p.uid]={exit:true,ride:id,stamp:now}}
  r.start=r.end=0;r.round=crypto.randomUUID();delete r.owner;changed=true
  if(id==='mystery'&&r.seats.length){r.owner=r.seats[0].uid;r.awarded=false;r.pick=crypto.getRandomValues(new Uint32Array(1))[0]%19;r.start=now;r.end=now+6100}
@@ -200,6 +219,27 @@ export async function world(self,input){
  }else if(action==='twWear'){
   requireOK(twOK&&(d.item===-1||w.tw.bag[me]?.includes(d.item)))
   if(d.item===-1)delete w.tw.gear[me];else w.tw.gear[me]=d.item
+ }else if(Object.hasOwn(southwest,id)&&southwest[id][4]){
+ const site=southwest[id]
+ if(action==='play'){
+ requireOK(!r&&!w.bali.play[me]&&!w.hk[me],'Leave your current activity first.')
+ const room=w.rooms[id]??={id,seats:[],start:now,end:0,round:crypto.randomUUID()}
+ let slot=0;while(room.seats.some(p=>p.slot===slot))slot++
+ requireOK(slot<8,'All seats occupied')
+ room.seats.push({uid:me,slot,at:now,until:now+site[4]*1000,choice:[0,1,2].includes(d.choice)?d.choice:0,found:[]})
+ delete w.moves[me]
+ }else{
+ requireOK(r?.id===id)
+ const p=r.seats.find(p=>p.uid===me)
+ if(action==='interact'){
+ requireOK(['huntY','huntC'].includes(id)&&Number.isInteger(d.pick)&&d.pick>=0&&d.pick<3&&!p.found.includes(d.pick))
+ p.found.push(d.pick)
+ if(p.found.length===3)p.until=now+1200
+ }else{
+ requireOK(action==='leave')
+ remove(w,me);w.moves[me]={jump:true,x:site[2],z:site[3]+5,stamp:now}
+ }
+ }
  }else if(action==='move'||action==='jump'){
  const eastBridge=twOK&&d.x>=168&&d.x<174&&Math.abs(d.z-111)<=1.5
  requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&(eastBridge||d.x<=170||insideF(d.x,d.z)||d.x>=264&&d.x<=267&&d.z<=78||d.x<=267&&d.z<=31.5&&(d.x>=180||Math.abs(d.z)<=2))&&d.z>=-26&&(eastBridge||insideF(d.x,d.z)||d.z<=78||d.x<=-69&&d.x>=-339&&d.z<=144||d.x<=-55&&d.x>=-69&&Math.abs(d.z-118.5)<=3||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
@@ -306,5 +346,5 @@ export async function world(self,input){
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<174&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,cnWin:w.cnWin[me],dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<174&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

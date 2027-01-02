@@ -185,11 +185,11 @@ function backpack(initial='All'){
  }
  const groups=['Coin Shop','Wearing','All','Outfits','Tops','Bottoms','Shoes','Head','Accessories','Pets']
  const deliveryIds=new Set(window.deliveryGoods.map(i=>i.id))
- const origin=i=>i.coin?'Coin Shop':i.sourceGroup|| (i.magic?'Magic':deliveryIds.has(i.id)?'Mystery Delivery':i.jp!=null?'Japan':i.hkLook!=null?'Hong Kong':i.fzLook!=null?'Forbidden Zone':i.elite?'Elite':'Other')
+ const origin=i=>i.sw!=null?(i.shop===94?'Yunnan':'Chengdu'):i.coin?'Coin Shop':i.sourceGroup|| (i.magic?'Magic':deliveryIds.has(i.id)?'Mystery Delivery':i.jp!=null?'Japan':i.hkLook!=null?'Hong Kong':i.fzLook!=null?'Forbidden Zone':i.elite?'Elite':'Other')
  const collect=()=>[...inventory(),...[['Bali',window.beachItems],['Taiwan',window.islandItems],['Mystery Claw',window.clawItems]].flatMap(([sourceGroup,fn])=>(fn?.()||[]).map(i=>({...i,sourceGroup})))]
  const shelf=add(list,'div','','packShelf');list.insertBefore(shelf,nav)
  const source=add(shelf,'select');source.setAttribute('aria-label','Filter by collection')
- for(const label of ['All collections','Coin Shop','Mystery Delivery','Mystery Claw','Japan','Taiwan','Hong Kong','Forbidden Zone','Bali','Magic','Elite','Other'])source.add(new Option(label,label))
+ for(const label of ['All collections','Coin Shop','Mystery Delivery','Mystery Claw','Japan','Taiwan','Yunnan','Chengdu','Hong Kong','Forbidden Zone','Bali','Magic','Elite','Other'])source.add(new Option(label,label))
  const summary=add(shelf,'small','')
  const purchased=collect().filter(i=>i.coin).length
  let filter=groups.includes(initial)?initial:'All'
@@ -235,11 +235,11 @@ function backpack(initial='All'){
  if(initial==='Japan')source.value='Japan';search.oninput=draw;draw()
 }
 function storeView(k){
- let id=member()?me:uid(window.cast[0]),p=panel(k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===97?'FORBIDDEN ZONE   /   FREE SETS & CLOUDS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
+ let id=member()?me:uid(window.cast[0]),p=panel(k===94?'Yunnan Heritage Boutique':k===95?'Chengdu Heritage Boutique':k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===94||k===95?'FREE · 0 COINS':k===97?'FORBIDDEN ZONE   /   FREE SETS & CLOUDS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
  if(k===8)btn(p,'Coin Shop · Limited Sets',()=>window.coinShop(),'primary')
  if(member())btn(p,'Backpack',backpack)
- btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===97)nav.add(new Option('Blackgate Couture',97,true,true));if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
- let assortment=items().filter(i=>k>=0?(!i.coin&&(k===96?i.hkLook!=null:k===97?i.fzLook!=null||i.cloud:i.shop===k)):(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
+ btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===94||k===95)nav.add(new Option(k===94?'Yunnan Heritage Boutique':'Chengdu Heritage Boutique',k,true,true));if(k===97)nav.add(new Option('Blackgate Couture',97,true,true));if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
+ let assortment=items().filter(i=>k>=0?(!i.coin&&i.shop!==93&&(k===94||k===95?i.sw!=null&&i.shop===k:k===96?i.hkLook!=null:k===97?i.fzLook!=null||i.cloud:i.shop===k)):(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
  window.fitShop(p,assortment.map(i=>({item:i,owned:()=>!!one('claim',id+'_'+i.id)||i.jp!=null&&!!one('japan',id+'_'+i.jp),worn:()=>member()&&isOn(i),lock:()=>i.elite&&!one('grant',id+'_'+i.id)&&!one('claim',id+'_'+i.id)?'Award eligibility required.':'',commit:()=>togglePin(i)})),human(id))
 }
 let lastVisit=0

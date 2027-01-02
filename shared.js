@@ -19,7 +19,7 @@ function syncTime(s){
 function hydrate(data){
  if(data.now<lastSnapshot)return
  const initial=lastSnapshot<0
- window.duoSync?.(data);window.poseSnapshot?.(data);lastSnapshot=data.now;offset=data.now-Date.now()
+ window.southSync?.(data,initial);window.duoSync?.(data);window.poseSnapshot?.(data);lastSnapshot=data.now;offset=data.now-Date.now()
  window.baliSync?.(data.bali);window.fzSync?.(data.fz||{});window.hkSync?.(data.hk||{});window.berrySync?.(data.berries||{});window.syncCarry?.(data);window.witchSync?.(data);window.twSync?.(data);window.jpSync?.(data)
  let rooms=new Map(data.rooms.map(r=>[r.id,r]))
  for(let a of people){
@@ -27,7 +27,7 @@ function hydrate(data){
  if(a.liveGate&&!room)a.root.position.set(a.cell.x,.1,a.cell.z);a.liveGate=null;a.liveRoom=room?.id
  if(a.play&&a.play.id!==room?.id)releaseGame(a)
  if(a.sharedSeat&&(a.sharedSeat.kind!==room?.id||!room.start||room.start>data.now)){if(['tuk','dino'].includes(a.sharedSeat.kind))a.lastCab={x:a.sharedSeat.x,z:a.sharedSeat.z};release(a);a.sharedSeat=null;normalPose(a);a.action='idle';a.wait=12;a.root.position.set(a.cell.x,.1,a.cell.z)}
- if(room||a.manual)a.parked=false; if(!room&&move&&move.stamp!==a.walkStamp){a.walkStamp=move.stamp;if(move.exit||move.jump||initial&&Number.isFinite(move.x))landAt(a,move);else{if(move.from)landAt(a,{ride:move.from});applyWalk(a,{...move})}}
+ if(room||a.manual)a.parked=false; if(!room&&move&&move.stamp!==a.walkStamp){a.walkStamp=move.stamp;if(move.exit||move.jump||initial&&Number.isFinite(move.x))landAt(a,move);else{if(move.from&&!southwest[move.from])landAt(a,{ride:move.from});applyWalk(a,{...move})}}
  a.liveState=room?(room.start&&room.start<=data.now?'Playing':'Waiting'):move?.exit&&data.now-move.stamp<600?'Exiting':!data.online.includes(id)?'Offline':a.manual?'Walking':'Idle'
  }
  for(const s of [...Object.values(games),...Object.values(classic)]){
@@ -175,9 +175,9 @@ function groundTap(e){
  sendTo(a,{walk:true,clientX:e.clientX,clientY:e.clientY})
 }
 function updateExit(){
- const id=mineActor()?.liveRoom;quit.hidden=!id||!!jpSites[id]||!!(window.twSite?.(id)||window.witchSite?.(id));refreshSigns()
+ const id=mineActor()?.liveRoom;quit.hidden=!id||!!southwest[id]||!!jpSites[id]||!!(window.twSite?.(id)||window.witchSite?.(id));refreshSigns()
  if(!id){if(activeGame?.mine){activeGame.mine=false;activeGame=null;bar.hidden=true;lens=null}}
- else if(jpSites[id]||(window.twSite?.(id)||window.witchSite?.(id))){bar.hidden=true;activeGame=null;lens=null}
+ else if(southwest[id]||jpSites[id]||(window.twSite?.(id)||window.witchSite?.(id))){bar.hidden=true;activeGame=null;lens=null}
  else if(activeGame&&activeGame.id!==id){
  if(games[id])showGame(id);else{activeGame=classic[id];bar.hidden=false;drawBar()}
  }
