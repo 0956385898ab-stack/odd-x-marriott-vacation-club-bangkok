@@ -8,7 +8,7 @@ const districts=[
  ['Little Taiwan',91.5,103.5,'🏮','Night market · Alishan'],
  ['The Witching World',-97.5,118.5,'🔮','Dragons · potions · pets'],
  ['Little Hong Kong',211.5,3,'🌃','Hong Kong · HK Exclusive · Typhoon · Helicopter'],
- ['Forbidden Zone',219,111,'☣','Forbidden Zone · Zombies · Haunted Hotel · Escape'],
+ ['Forbidden Zone',219,111,'☣','Forbidden Zone · Zombies · Blackgate Couture · Escape'],
  ['Our Office',0,0,'☕','Lounge · studio · coffee'],
  ['Fun Park',-67,0,'🎡','Pirate ship · pool · cars'],
  ['Zoo',59,0,'🦒','Animals · garden paths'],

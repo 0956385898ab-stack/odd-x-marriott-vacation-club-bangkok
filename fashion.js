@@ -34,6 +34,29 @@ function dress(body,look,birthday){
  function cape(c){part(0,.69,-.53,1.2,1.5,.12,c).rotation.x=.19;part(0,1.26,-.35,1.21,.24,.44,gold)}
  for(let it of Object.values(look)){
  if(!it)continue
+ if(it.fzLook!=null){
+ const n=it.fzLook,c=parseInt(it.color.slice(1),16),trim=[0x241f29,0xda96ff,0x181926,0xffffff,0xfac970,0xfbd7b2,0x81ffcf,0xc5ef42,0xf4bb6d,0xa6ccfc][n]
+ part(0,.92,0,.8,.72,.61,c)
+ for(const k of [-1,1]){
+  const arm=rig(limbs[k===1?3:1]),leg=rig(limbs[k===1?2:0])
+  box(arm,0,-.21,0,.29,.49,.42,c)
+  box(arm,0,-.37,0,.31,.08,.44,trim)
+  box(leg,0,-.2,0,.37,.46,.49,n===4||n===8?0x2b202a:c)
+  if(n===6)box(leg,0,-.2,.25,.095,.39,.035,trim)
+  if([4,9].includes(n))box(arm,0,0,0,.4,.15,.48,trim)
+  if(n===1||n===5||n===9){part(k*.46,1.17,-.16,.21,.71,.42,c).rotation.z=-k*.53;part(k*.39,.69,-.49,.61,1.08,.13,c).rotation.z=k*.27}
+  if(n===5||n===8)part(k*.135,1.09,.34,.11,.45,.06,trim).rotation.z=-k*.6
+ }
+ part(0,.68,0,.84,.11,.65,trim)
+ if([1,3,8].includes(n))for(let j=0;j<5;j++)part(0,.6-j*.11,0,.93+j*(n===8?.065:.15),.13,.65+j*.067,j%2===1?trim:c)
+ if(n===0||n===6)for(let j=0;j<4;j++)part(0,.79+j*.125,.321,n===0?.79:.43+j*.075,.056,.041,trim)
+ if(n===6)part(0,.98,.33,.075,.55,.04,trim)
+ if(n===3)for(let j=-3;j<=3;j++)part(j*.117,.94,.33,.045,.48,.05,trim)
+ if(n===2||n===7){part(0,.96,.33,.62,.42,.09,0x272934);for(let k of [-1,1])part(k*.13,.96,.395,.12,.34,.04,trim).rotation.z=k*.54;part(0,.99,-.46,.66,.78,.38,c)}
+ if([4,9].includes(n))for(let j=0;j<6;j++)part(j%2?.15:-.15,.81+Math.floor(j/2)*.146,.33,.075,.075,.05,trim)
+ if(n===1||n===8||n===5)part(0,.98,.38,.18,.18,.09,trim).rotation.z=.785
+ continue
+ }
  if(it.hkLook!=null){
  const n=it.hkLook,c=parseInt(it.color.slice(1),16),trim=[0xffcc54,0xffffff,0x5cfff2,0xfff1c9,0x151325,0xffc951,0x122d54,0xffecb7,0xffedce,0xe5b4ff][n]
  part(0,.92,0,.79,.69,.58,c)

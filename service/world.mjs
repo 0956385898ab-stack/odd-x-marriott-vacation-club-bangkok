@@ -165,7 +165,7 @@ export async function world(self,input){
  requireOK(!r&&!w.hk[me]&&!pairOf(me),'Leave your current ride first')
  touchF(w,me,d.key,now)
  }else if(action==='hkStart'){
- requireOK(![0,1,5,6].includes(d.mode),'This ride has retired. Visit HK Exclusive.')
+ requireOK(![0,1,5,6,9].includes(d.mode),'This ride has retired. Visit the fashion shop instead.')
  requireOK(!w.fz[me]?.jail||[10,11,12].includes(d.mode),'Choose an escape route first')
  requireOK(!w.bali.play[me]&&!w.fz[me]?.act&&!r&&!pairOf(me)&&!w.hk[me],'Leave your current activity first')
  const h=hkStart(d.mode,now)
@@ -201,7 +201,8 @@ export async function world(self,input){
   requireOK(twOK&&(d.item===-1||w.tw.bag[me]?.includes(d.item)))
   if(d.item===-1)delete w.tw.gear[me];else w.tw.gear[me]=d.item
  }else if(action==='move'||action==='jump'){
- requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&(d.x<=170||insideF(d.x,d.z)||d.x>=264&&d.x<=267&&d.z<=78||d.x<=267&&d.z<=31.5&&(d.x>=180||Math.abs(d.z)<=2))&&d.z>=-26&&(insideF(d.x,d.z)||d.z<=78||d.x<=-69&&d.x>=-339&&d.z<=144||d.x<=-55&&d.x>=-69&&Math.abs(d.z-118.5)<=3||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
+ const eastBridge=twOK&&d.x>=168&&d.x<174&&Math.abs(d.z-111)<=1.5
+ requireOK(Number.isFinite(d.x)&&Number.isFinite(d.z)&&d.x>=-342&&(eastBridge||d.x<=170||insideF(d.x,d.z)||d.x>=264&&d.x<=267&&d.z<=78||d.x<=267&&d.z<=31.5&&(d.x>=180||Math.abs(d.z)<=2))&&d.z>=-26&&(eastBridge||insideF(d.x,d.z)||d.z<=78||d.x<=-69&&d.x>=-339&&d.z<=144||d.x<=-55&&d.x>=-69&&Math.abs(d.z-118.5)<=3||Math.abs(d.x)<=58&&d.z<=144||twOK&&d.x>55&&d.x<=168&&d.z<=187.5))
  requireOK(!(action==='jump'&&w.fz[me]?.jail&&insideF(d.x,d.z)),'Walk out through the green gate first');if(r)remove(w,me);w.moves[me]={jump:action==='jump',from:r?.id,x:d.x,z:d.z,stamp:now}
  }else if(action==='accept'||action==='decline'){
  const inv=w.invites.find(i=>i.id===id&&i.to===me);requireOK(inv,'Invitation expired')
@@ -305,5 +306,5 @@ export async function world(self,input){
  }
  if(fault)return {error:fault}
  const rooms=Object.values(w.rooms).filter(r=>twOK||!Object.hasOwn(sites,r.id)).map(({pick,...r})=>({...r,seats:r.seats.map(seat=>seat)}))
- return {now,rooms,dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<=168&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
+ return {now,rooms,dances:me?w.dances:{},danceDue:w.danceDue[me]||0,bali:{beauty:beautyView(w,me),style:w.bali.style||{},bag:w.bali.bag[me]||[],gear:w.bali.gear,play:w.bali.play},fz:w.fz,hk:w.hk,berries:Object.fromEntries(Object.entries(w.berries||{}).filter(([,v])=>v.end>now)),pairs:w.pairs,magic:{spin:w.magic.spins[me],destination:w.magic.portal[me],secondPets:me?w.magic.secondPets||{}:Object.fromEntries(Object.entries(w.magic.secondPets||{}).map(([k,p])=>[k,{type:p.type}])),pets:me?w.magic.pets:Object.fromEntries(Object.entries(w.magic.pets).map(([k,p])=>[k,{type:p.type}])),gear:w.magic.gear,fx:w.magic.fx,bag:w.magic.bags[me]||[]},tw:twOK?{...twView(w,me,now),private:self.env.TAIWAN_RELEASE!=='members'}:self.env.TAIWAN_RELEASE==='members'?{sites,lanterns:publicSky(w),gear:{},bag:[],effects:{},private:false}:null,forms:w.forms,storm:w.storm,fortune:w.fortunes[me],japanWin:w.japanWins[me],moves:twOK?w.moves:Object.fromEntries(Object.entries(w.moves).filter(([,m])=>!Object.hasOwn(sites,m.ride)&&!Object.hasOwn(sites,m.from)&&!(m.x>58&&m.x<174&&m.z>78))),invites:w.invites.filter(i=>i.to===me),win:w.wins[me],online:me?Object.keys(w.seen):[]}
 }

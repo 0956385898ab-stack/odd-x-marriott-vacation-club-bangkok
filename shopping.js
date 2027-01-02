@@ -48,3 +48,13 @@ sign('Appreciation Wall',-136,40,5.3,()=>window.club.wall())
 sign('Wall ↓',-136,26,.3,()=>travel(-136,-23,58));
 sign('Event Room ↗',-136,4,.32,()=>document.getElementById('room').click())
 
+
+{
+ const x=-136,z=-6.5
+ for(const side of [-1,1])tile(x+side*12,8,z,.41,5,.41,gold)
+ tile(x,10.5,z,29,4,.49,0x4a1830)
+ neon(scene,x,10.5,z+.44,28.6,3.8,['FREE SHOPPING HERE'],'#72133e','#fff1a3')
+ for(let i=-14;i<=14;i++)for(const k of [-1,1])tile(x+i,10.5+k*2,z+.42,.22,.22,.23,i%2?0xffd780:cream)
+}
+
+neon(scene,-136,.16,1.9,16,1.84,['FREE SHOPPING HERE'],'#681637','#ffed94').rotation.x=-Math.PI/2

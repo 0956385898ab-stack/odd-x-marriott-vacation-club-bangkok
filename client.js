@@ -172,7 +172,7 @@ function backpack(initial='All'){
   restore.hidden=!window.beachSuitName?.(human(me))
   rack.replaceChildren()
   for(let b of nav.children)b.setAttribute('aria-pressed',b.textContent===filter)
-  const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&((i.hkLook!=null?'Hong Kong HK ':i.jp!=null?'Japan Gachapon ':'')+i.name).toLowerCase().includes(search.value.toLowerCase()))
+  const matches=[...inventory(),...window.beachItems(),...window.islandItems(),...window.clawItems()].filter(i=>(filter==='All'||(filter==='Wearing'?wearing(i):section(i)===filter))&&((i.fzLook!=null?'Forbidden Zone Blackgate ':i.hkLook!=null?'Hong Kong HK ':i.jp!=null?'Japan Gachapon ':'')+i.name).toLowerCase().includes(search.value.toLowerCase()))
   if(!matches.length)add(rack,'p','No items here yet.')
   for(let i of matches){
    const r=add(rack,'div','','packRow'),t=add(r,'div')
@@ -183,13 +183,13 @@ function backpack(initial='All'){
  if(initial==='Japan')search.value='Japan';search.oninput=draw;draw()
 }
 function storeView(k){
- let id=member()?me:uid(window.cast[0]),p=panel(k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
+ let id=member()?me:uid(window.cast[0]),p=panel(k===97?'Blackgate Couture':k===96?'Hong Kong Exclusive':shopNames[k]|| (k===-1?'My Wardrobe':'My Collection'),k===97?'FORBIDDEN ZONE   /   TEN FREE SETS':k===96?'KOWLOON   /   TEN FREE LOOKS':'SHOPPING DISTRICT','wide')
  if(k===8)btn(p,'Coin Shop · Limited Sets',()=>window.coinShop(),'primary')
  if(member())btn(p,'Backpack',backpack)
- btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
+ btn(p,'EXIT',()=>dialog.close());let nav=options(p,'Browse',shopNames.map((s,i)=>[i,s]).concat([[-1,'My Wardrobe'],[-2,'My Collection']]),k);if(k===97)nav.add(new Option('Blackgate Couture',97,true,true));if(k===96)nav.add(new Option('Hong Kong Exclusive',96,true,true));nav.onchange=()=>storeView(+nav.value)
  let grid=add(p,'div','','shopGrid'),left=add(grid,'div','','fitting'),right=add(grid,'div','','rack')
  let assortment=items().filter(i=>k>=0?i.shop===k:(one('claim',id+'_'+i.id)||i.jp!=null&&one('japan',id+'_'+i.jp))&&(k===-1||i.elite))
- const instant=(k===96||k>=0&&k<8)&&member()
+ const instant=(k===97||k===96||k>=0&&k<8)&&member()
  if(instant)add(right,'small','Tap an item to wear it now.')
  let saving=false
  function preview(i,apply=false){
@@ -213,7 +213,7 @@ function storeView(k){
  if(worn&&!instant){const c=left.querySelector('canvas');if(c){let tmp=document.createElement('div');window.paintAvatar(tmp,actor,wardrobe(id),204,true);c.replaceWith(tmp.firstChild)}}
  }catch(e){note.textContent=e.message;throw e}finally{saving=false;right.inert=false}
  },'primary')
- left.insertBefore(button,note);if(k===96)btn(left,'EXIT',()=>dialog.close(),'chip')
+ left.insertBefore(button,note);if(k===97||k===96)btn(left,'EXIT',()=>dialog.close(),'chip')
  if(instant&&apply&&!worn)button.click()
 
  }

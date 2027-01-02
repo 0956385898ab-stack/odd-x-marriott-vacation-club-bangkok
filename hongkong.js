@@ -1,7 +1,7 @@
 import {hkBeat} from './service/hk.mjs'
 {
 const air=group(scene,0,0,0),peopleHK=[];const land=group(scene,0,0,0),blocks=[],traffic=[],pins=[],beams=[]
-const night=0x182649,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
+const night=0x17283f,coral=0xff5366,tea=0xffc468,cyan=0x51dfda
 const sites=[['Crazy Taxi','DRIVE',193.5,4.5],['HK Exclusive','SHOP',211.5,4.5],['Tower Climb','CLIMB',229.5,4.5],['Harbour Cruise','BOARD',228,27],['Typhoon 10','FLY!',252,4.5],['Helicopter','TAKE OFF',252,27]]
 for(let x=185;x<=257;x+=9)blocks.push([x,-12,7.6,12])
 for(let x of [187,199,217,235,248,260])blocks.push([x,15,8,8])
@@ -64,7 +64,7 @@ function city(){
  built=true
  const b=(...args)=>box(land,...args,0)
  const sign=(x,y,z,w,h,t,c='#ffdf9d',bg='#591431')=>neon(land,x,y,z,w,h,[t],bg,c)
- b(220,-1.2,24,100,1,100,0x124164);b(224,-.42,4,91,.84,57,0x46536b)
+ b(220,-1.2,24,100,1,100,0x124164);b(224,-.42,4,91,.84,57,0x58606a)
  b(174,.01,0,10,.12,5,0x635451)
  for(let side of [-1,1]){
  b(174,.65,side*2.5,10,.15,.15,tea)
@@ -76,7 +76,7 @@ function city(){
  const names=['旺角冰室','的士站','彌敦道','金龍茶樓','霓虹戲院','中環','雲頂天台','港灣中心','國際金融','金魚街','花墟','廟街','茶餐廳','海味行','山頂纜車']
  blocks.forEach(([x,z,w,d],i)=>{
   const h=[9,14,10,12,16,21,12,24,18,4,5,4,5,4,5][i],front=z+d/2
-  b(x,h/2,z,w,h,d,[0x743d54,0x364267,0x21485b,0x49334c][i%4])
+  b(x,h/2,z,w,h,d,[0xad7161,0x527679,0x446079,0x967765][i%4])
   b(x,h+.14,z,w+.4,.28,d+.3,i%2?cyan:coral)
   b(x,h+.7,z,3,1.2,3,night)
   for(let j=4;j<h-.3;j+=1.65)for(let s=-2;s<=2;s++)b(x+s*1.32,j,front+.06,.86,.88,.14,[tea,night,cyan,cream,night][(i+s+Math.floor(j))%5])
@@ -150,9 +150,50 @@ function city(){
  }
  for(let i=0;i<13;i++){
   const x=182+i*7,h=4+i*7%12
-  b(x,h/2,69,6,h,5,night)
-  for(let j=1;j<h;j+=2)b(x,j,66.4,4.5,.27,.2,i%2?tea:cyan)
+  b(x,h/2,69,6,h,5,[0x375675,0x214e6a,0x384867,0x31526a][i%4])
+  for(let r=0;r<Math.floor(h/1.15);r++){
+   b(x,.66+r*1.15,66.41,5.96,.19,.24,0x7a99ac)
+   for(let q=-2;q<=2;q++)b(x+q*1.13,.94+r*1.15,66.32,.81,.4,.15,[0x26344b,tea,0x88b9ce,0x4388ad,0xffdca1,0x244161][(q+2+i+r*r+i*r)%6])
+  }
+  for(let q=-2;q<=2;q++)b(x+q*1.11,h/2,71.56,.095,h,.11,0x60869a)
+  b(x,h+.13,69,6.22,.26,5.25,i%3?0x91cde0:tea)
+  if(i===4||i===8)for(let j=0;j<3;j++)for(const k of [-1,1])b(x,(j+.5)*h/3,66.09,.14,Math.hypot(h/3,5.4),.14,0xc4faff).rotation.z=k*Math.atan(16.2/h)
+  for(let j=1;j<h;j+=2)b(x,j,71.57,4.5,.23,.2,i%2?tea:cyan)
   let o=b(x,h+5,68,.12,12,.12,i%2?cyan:coral);beams.push(o)
+ }
+ // Two IFC-inspired stepped crowns and the triangulated Central skyline.
+ for(const [x,h,w] of [[196,15,5],[210,18,5.4],[238,16,5],[252,11,5]]){
+  for(let k=-2;k<=2;k++)b(x+k*1.05,h/2,71.16,.13,h,.16,0x99cbd0)
+  for(let j=0;j<3;j++)b(x,h+.6+j*1.14,68.8,w-.81*j,1.14,4.1-j*.6,j===2?tea:0x497985)
+  if(x===210||x===238){
+   for(let k of [-1,1])b(x+k*1.2,h+4,68.8,.12,3.6,.12,cream)
+   for(let j=0;j<3;j++)for(let k of [-1,1])b(x,(j+.5)*h/3,71.41,.14,Math.hypot(h/3,w),.15,0xc4faff).rotation.z=k*Math.atan(w*3/h)
+  }
+ }
+ // Tong lau balconies and a continuous waterfront arcade.
+ for(let i=0;i<9;i++){
+  const x=185+i*9,h=[9,14,10,12,16,21,12,24,18][i]
+  if(i<5){
+   for(let y=4.72;y<h-.32;y+=3.3){
+    b(x,y,-5.47,7.72,.21,1.31,0xddd3bc)
+    b(x,y+.76,-4.89,7.62,.09,.1,night)
+    for(let j=-5;j<=5;j++)b(x+j*.7,y+.4,-4.89,.059,.77,.1,night)
+    for(let k of [-1,1])b(x+k*2.57,y+.42,-5.24,1.47,.71,.54,0xc7bfaa)
+   }
+   for(let k of [-1,1])b(x+k*3.68,h/2,-5.76,.14,h,.24,0xbab5a2)
+  }else{
+   for(let j=-3;j<=3;j++)b(x+j*1.13,h/2+1.6,-5.75,.17,h-3,.17,0xbcd4dc)
+   for(let j=0;j<3;j++)b(x,h+.66+j*1.3,-12,7-j*1.2,1.3,10-j*1.43,j===2?tea:0x345979)
+  }
+ }
+ for(const [x,text] of [[191,'茶餐廳'],[201,'麻雀館'],[223,'大押'],[241,'冰室']]){
+  b(x,8.14,-4.65,.16,.14,3.4,night)
+  neon(land,x,5.66,-3.09,1.93,5.48,[...text],'#60192b','#ffdd86')
+ }
+ for(let x=183;x<264;x+=7){
+  b(x,1.2,65.8,6.93,2.4,2.4,0x325665)
+  b(x,2.46,65.8,7,.17,2.75,tea)
+  for(let j=-2;j<=2;j++)b(x+j*1.29,1.23,64.51,.92,1.6,.1,j%2?0xffbc78:0x74ccd2)
  }
  for(let i=0;i<7;i++){
   const g=group(land,0,.18,i===6?35:i%2?1.56:-1.56),bus=i===1||i===4,boat=i===6
@@ -202,7 +243,7 @@ function city(){
  float c=swell(vec2(x*1.8+t*.55,z*8.2-t*.66));
  float rip=a*.46+b*.36+c*.18;
  float bend=(a-.5)*2.9+(b-.5)*1.6+.24*sin(z*2.+t);
- vec3 deep=vec3(.035,.092,.205),blue=vec3(.034,.275,.392);
+ vec3 deep=vec3(.046,.15,.25),blue=vec3(.055,.39,.46);
  vec3 col=mix(deep,blue,.38+.29*sin(.17*x+.31*z+a)+.28*a);
  col+=vec3(.014,.085,.11)*(rip-.27)+vec3(.0,.125,.125)*exp(-z*.36);
  float glint=smoothstep(.53,.79,rip)*(.44+.56*c);
@@ -213,7 +254,7 @@ function city(){
  float tower=floor(u+.5);
  vec3 light=mix(vec3(.19,.86,1.),vec3(1.,.62,.22),mod(tower,2.));
  float shards=smoothstep(.42,.73,b*.65+c*.35);
- col+=light*exp(-line*.94-pier*.106)*(.20+1.46*shards);
+ col+=light*exp(-line*.94-pier*.106)*(.26+1.62*shards);
  // Close neon signs and amber pier lights, reflected in narrow moving bands.
  float k=(x+1.+bend*.87)/6.;
  vec3 neon=mix(vec3(1.,.22,.41),vec3(1.,.68,.27),mod(floor(k+.5),2.));

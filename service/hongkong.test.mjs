@@ -6,7 +6,9 @@ test('HK accepts own bridge, city and harbour moves only within bounds',async()=
  const self={env:{TAIWAN_RELEASE:'members'},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(state),put:(_,v)=>state=structuredClone(v),setAlarm(){}}}}
  const run=(me,x,z,action='jump')=>world(self,{me,action,to:'',id:'',d:{x,z}})
  for(const [x,z] of [[174,0],[193.5,4.5],[211.5,3],[232.5,4.5],[228,27],[255,-16]])assert.equal((await run('p1',x,z)).moves.p1.x,x)
- assert.equal((await run('p2',180,0,'move')).moves.p1.x,255)
+ for(const x of [166.5,168,169.5,171,172.5,174,175.5])assert.equal((await run('p1',x,111,'move')).moves.p1.x,x)
+ assert.ok((await run('p1',171,115.5)).error)
+ assert.equal((await run('p2',180,0,'move')).moves.p1.x,175.5)
  for(const [x,z] of [[174,10],[220,42],[300,0]])assert.ok((await run('p1',x,z)).error)
  assert.ok((await run('',211.5,3)).error)
 })
@@ -16,7 +18,7 @@ test('Street rounds: spectator view, own controls, simultaneous play, stale inpu
  const self={env:{TAIWAN_RELEASE:'members'},ctx:{getWebSockets:()=>[],storage:{get:()=>structuredClone(state),put:(_,v)=>state=structuredClone(v),setAlarm(){}}}}
  const run=(me,action,d={})=>world(self,{me,action,to:'',id:'',d})
  for(let mode=0;mode<16;mode++){
- if([0,1,5,6].includes(mode)){assert.ok((await run('p1','hkStart',{mode})).error);continue}
+ if([0,1,5,6,9].includes(mode)){assert.ok((await run('p1','hkStart',{mode})).error);continue}
  const h=(await run('p1','hkStart',{mode})).hk.p1
  assert.equal(h.mode,mode)
  assert.ok((await run('p1','hkStart',{mode})).error)

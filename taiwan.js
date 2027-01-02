@@ -45,6 +45,10 @@ function twGrid(){
   if(Object.values(state.sites).some(([,,u,v])=>Math.abs(x-u)<8.4&&z<v+1&&z>v-10))continue
   const c={x,z,tw:true};cells.push(c);extra.push(c);grid.set(key(x,z),c)
  }
+ for(let x=168;x<174;x+=1.5)for(let z of [109.5,111,112.5]){
+  const c={x,z,tw:true};cells.push(c);extra.push(c);grid.set(key(x,z),c)
+ }
+ for(const z of [109.5,111,112.5])extra.push(grid.get(key(174,z)))
  for(let c of [...extra,...cells.filter(c=>c.x===55.5&&c.z>100)])c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean)
 }
 function menu(title,items,fn){

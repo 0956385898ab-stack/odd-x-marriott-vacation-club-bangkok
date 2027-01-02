@@ -4,7 +4,7 @@ for(const parent of [stage.querySelector('.districts'),quick]){
  const b=actionButton(parent,'☣ Forbidden Zone',()=>visitCountry(quickCountries.find(s=>s[0]==='Forbidden Zone')))
  b.className='hkShortcut fzLink';b.title='Forbidden Zone';parent.querySelector('.hkShortcut').after(b)
 }
-const ruins=[[187.5,91,15,'HAUNTED HOTEL'],[219,89,19,'QUARANTINE'],[249,92,18,'BIO LAB'],[184,147,12,'CRYPT'],[254,149,15,'ASYLUM']]
+const ruins=[[187.5,91,15,'BLACKGATE COUTURE'],[219,89,19,'QUARANTINE'],[249,92,18,'BIO LAB'],[184,147,12,'CRYPT'],[254,149,15,'ASYLUM']]
 for(let x=174;x<=267;x+=1.5)for(let z=33;z<=186;z+=1.5){
  if(z<78&&x<264||z>120&&z<144&&Math.min(Math.abs(x-199.5),Math.abs(x-241.5))>2||ruins.some(([u,v,w])=>Math.abs(u-x)<w/2+.6&&Math.abs(v-z)<5.8))continue
  if(x>=207&&x<=237&&z>=148&&z<=168&&(z<150||x===207||x===237||z===168&&Math.abs(x-222)>3))continue
@@ -38,6 +38,7 @@ function critter(g,i){
 }
 async function use(k){
  if(!mineActor())return club.toast('Open your personal link to play')
+ if(k==='couture'){if(busy||dialog.open||mineActor().liveRoom&&!confirm('Leave your current ride to shop?'))return;busy=true;try{if(await command('jump','',{x:187.5,z:97.5})){window.deferLetter?.();club.storeView(97)}}finally{busy=false}return}
  if(busy)return
  busy=true
  try{if(await command('forbidden','',{key:k})){stopCamera();if(stopsF[k]&&k!=='boat')travel(stopsF[k][0],1-stopsF[k][1]*.6,view.clientWidth<700?24:42)}}finally{busy=false}
@@ -51,26 +52,69 @@ const escapeMovie=actionButton(hud,'BREAK OUT',()=>window.openFilm(10))
 hud.onpointerdown=e=>e.stopPropagation()
 function build(){
  built=true
+ // East crossing follows the same curve as the navigation grid.
+ for(let j=0;j<30;j++){
+  const x=163.75+j*.5,y=deckY(x,111)
+  block(x,y-.14,111,.51,.3,5,j%2?0xb67949:0x99562e)
+  for(let k of [-1,1]){
+   const z=111+2.29*k
+   block(x,y+1,z,.54,.16,.19,0x98362b)
+   block(x,y+.45,z,.54,.12,.17,0xe9bc6b)
+   if(j%3===0)block(x,y+.49,z,.18,1.21,.19,ink)
+   if(j%9===1){
+    block(x,y+1.7,z,.2,2.45,.2,ink)
+    block(x,y+2.75,z,.66,.95,.65,0xed5534)
+    block(x,y+3.25,z,.72,.14,.72,0xffcb66)
+   }
+  }
+ }
+ block(171,-.63,111,6,.35,17,0x255466)
+ neon(land,171,4.96,111,12,1.25,['TAIWAN   ←   ◆   →   BLACKGATE'],'#162934','#ffd68a')
  guard=group(land,218,0,156)
  box(guard,0,1.5,0,1.6,2.7,1,0x172234)
  box(guard,0,3.2,0,1.65,1.4,1.1,0x727f77)
  box(guard,0,4,0,2,.5,1.5,ink)
  for(let d of [-1,1])box(guard,d*.38,3.3,.59,.37,.18,.13,red)
  box(guard,0,1.6,.56,.5,.52,.12,0xffbf40)
- block(220.5,-.48,132,95,.85,110,0x37413d)
+ block(220.5,-.48,132,95,.85,110,0x3c414a)
  block(265.5,-.06,55,5,.44,48,rock)
  for(let x of [263.2,267.8])for(let z=34;z<78;z+=4){block(x,.6,z,.4,1.4,.4,ink);block(x,1.4,z,.48,.3,.48,red)}
  for(let z of [111,174]){block(220.5,0,z,94,.13,6,ink);for(let x=177;x<267;x+=5)block(x,.09,z,2,.04,.16,0xb8a46a)}
  for(let x of [199.5,241.5])block(x,.01,131,5,.18,103,rock)
  for(let [x,z,w,name] of ruins){
- block(x,4,z,w,8,10,rock);block(x,8,z,w+.5,.6,10.5,ink)
+ const tone=[0x482640,0x6b5348,0x305454,0x454057,0x514246][ruins.findIndex(r=>r[0]===x)]
+ block(x,4,z,w,8,10,tone);block(x,8,z,w+.5,.6,10.5,ink)
  for(let j=1;j<w;j+=3){
  block(x-w/2+j,8.4,z,2,j%4+1,6,0x353938)
  for(let y of [2,5.4])block(x-w/2+j,y,z+5.1,1.68,2,.2,(j+y)%3<1?0xda9a54:ink)
  }
+ for(let k of [-1,1]){
+  const u=x+k*(w/2-.68)
+  block(u,4,z+5.25,.71,8.4,.9,ink)
+  block(u,7.6,z+5.83,.21,1.61,.26,x===187.5?0xf7afbc:red)
+  block(u,9.2,z,1.6,2.8,2,rock)
+ }
+ block(x,3.84,z+5.15,w,.35,.65,ink)
+ if(x===187.5){
+  block(x,3.43,z+5.4,w,6.6,.36,0x20172c)
+  for(let j=-2;j<=2;j++){
+   const u=x+j*2.74
+   block(u,3.35,z+5.69,2.52,5.65,.17,0x622b49)
+   block(u,5.98,z+5.9,2.5,.18,.32,0xffd18a)
+   block(u,3.7,z+5.93,1.02,1.45,.35,[0xa87ac1,red,ink,0xf1cfbd,0x258887][j+2])
+   block(u,2.46,z+5.93,1.6,1.22,.36,ink)
+   block(u,3.1,z+6.14,1.33,.14,.11,0xffc978)
+  }
+  block(x,.09,z+6.9,4,.18,3,0x913456)
+ }else if(x===249){
+  for(let j=-1;j<=1;j++){block(x+j*4,9,z,2.8,4,3,ink);block(x+j*4,9,z+1.52,1.8,2.88,.13,lime)}
+ }else{
+  for(let k=-1;k<=1;k++)for(let d of [-1,1])block(x+k*3,2,z+5.35,2.8,.31,.18,0x987153).rotation.z=d*.56
+  for(let j=0;j<4;j++)block(x-w*.35+j*.52,6,z+5.33,.21,1.3+j*.74,.19,0x415436)
+ }
  neon(land,x,8,z+5.4,w*.88,2,[name],'#291c29','#ffad75')
  }
- block(220.5,.14,132,94,.22,22,0x326756)
+ block(220.5,.14,132,94,.22,22,0x264f4e)
  for(let i=0;i<60;i++)water.push(block(176+i*31%90,.28,123+i*7%19,1+i%4,.08,.19,i%3?0x749655:0xadd578))
  for(let x of [199.5,241.5]){
  block(x,.38,132,5,.42,23,0x836144)
@@ -86,7 +130,39 @@ function build(){
  for(let x of [207,237])block(x,2.5,158,.7,5,20,rock)
  block(222,2.5,148,30,5,.8,rock)
  for(let i=0;i<=30;i++)if(Math.abs(i-15)>3)block(207+i,2,168,.22,4,.3,ink)
- neon(land,222,6,148,16,2,['BLACKGATE PRISON'],'#192330','#ff835f')
+ // Guard towers, barred cell block and a clear central gate.
+ for(const x of [207,237])for(const z of [148,168]){
+  block(x,3.95,z,2.55,7.9,2.55,0x414752)
+  block(x,7.13,z,3.62,1.93,3.6,ink)
+  for(let j=-1;j<=1;j++)block(x+j,7.25,z+1.84,.83,1,.12,0xffc16c)
+  block(x,8.26,z,4.2,.42,4.2,0x823e34)
+  block(x,8.93,z,.46,1,.46,red)
+  block(x,5.69,z,3.91,.35,3.91,rock)
+  block(x,6.14,z+1.96,.77,.49,.61,0xffedbd)
+ }
+ for(const k of [-1,1]){
+  const x=222+k*8.7
+  block(x,3.84,148,11.6,7.68,2,0x676563)
+  block(x,7.8,148,12,.39,2.4,ink)
+  for(const y of [2.16,5.69])for(let j=-1;j<=1;j++){
+   const u=x+j*3.45
+   block(u,y,149.08,2.81,2.28,.14,j===k?0xc29254:ink)
+   for(let d=-2;d<=2;d++)block(u+d*.48,y,149.25,.11,2.38,.21,0x8e9893)
+   block(u,y,149.32,2.82,.11,.18,rock)
+  }
+  for(const y of [.39,3.89,4.45])block(x,y,168,11.45,.17,.24,rock)
+  block(222+k*3.3,2.45,168,.62,5,.7,rock)
+  block(222+k*3.3,5,168,.56,.51,.59,0x77ffb7)
+  for(let j=0;j<11;j++){
+   block(222+k*(4+j),4.7,168,.13,1.07,.13,rock).rotation.z=k*.48
+   block(222+k*15,5.39,149+j*1.72,.21,1.26,.22,ink).rotation.x=.38
+  }
+  block(222+k*15,5.8,158,.13,.16,20,ink)
+  for(let j=0;j<6;j++)block(222+k*4,.05,152+j*2.65,.12,.07,1.5,0xcab376)
+ }
+ block(222,4.66,168,7.1,.55,.72,ink)
+ neon(land,222,4.72,168.45,6.75,1.12,['GATE   01'],'#191e26','#fec485')
+ neon(land,222,8.85,149.5,18,2.15,['BLACKGATE PRISON'],'#192330','#ff835f')
  neon(land,222,1,169,6,1.6,['EXIT ↓'],'#113a31','#97ffab')
  for(let j=0;j<15;j++){
  let x=178+j%5*4,z=163+Math.floor(j/5)*7
@@ -98,13 +174,23 @@ function build(){
  if(j%2)block(x,4.7,z,3.6,2,2.6,0x26372d)
  }
  pin('film8','Zombie Escape · RUN!',219,105)
- pin('film9','Haunted Hotel · CHECK IN',187.5,94)
- pin('film10','Prison Break · ESCAPE',222,162)
+ pin('couture','Blackgate Couture · SHOP',187.5,97.5)
+ pin('film10','Prison Break · ESCAPE',222,155)
  for(const [k,[x,z]] of Object.entries(stopsF)){
  if(k==='boat'){pin('film15','Death River · BOARD',x,z);pin(k,'SLOW CRUISE',228,118.5)}else pin(k,k.toUpperCase(),x,z)
  if(k!=='boat'){block(x,.54,z,2.8,1,1.6,k==='bed'?0xddd3ac:ink);neon(land,x,2,z,2.5,2,[{bed:'✚',eye:'◉',coffin:'†',snake:'蛇',ghost:'幽',web:'蛛',grave:'RIP',trash:'☣',manhole:'↓'}[k]],'#192126','#e5dd9b')}
  }
 
+ const batches=new Map()
+ for(const o of [...land.children])if(o.isMesh&&!o.material.map&&!water.includes(o)){
+  if(!batches.has(o.material))batches.set(o.material,[])
+  batches.get(o.material).push(o)
+ }
+ for(const [mat,list] of batches){
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),mat,list.length)
+  list.forEach((o,i)=>{o.updateMatrix();const {width,height,depth}=o.geometry.parameters;mesh.setMatrixAt(i,o.matrix.clone().scale(V(width,height,depth)));land.remove(o)})
+  land.add(mesh)
+ }
  for(let i=0;i<10;i++){
  const g=group(land,0,0,0)
  box(g,0,0,0,.54,.62,.49,ink)
@@ -139,7 +225,7 @@ function build(){
 }
 const names=['Werewolf','Vampire','Mummy','Skeleton','Spider','Serpent','Headless knight','Pumpkin','Frankenstein','Ghost bride','Three eyes','Bat','Zombie']
 window.fzTick=()=>{
- const now=nowLive(),f=data[myUid()],visible=camera.right>170&&camera.bottom< -17
+ const now=nowLive(),f=data[myUid()],visible=camera.right>163&&camera.bottom< -17
  if(visible&&!built)build()
  land.visible=visible;t=now/1000
  if(last!==(f?.act||'')||!!f?.jail!==hud.classList.contains('locked')){
