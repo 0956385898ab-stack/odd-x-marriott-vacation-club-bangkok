@@ -154,6 +154,12 @@ function embellish(){
  }
  for(let [id,[,,x,z]] of Object.entries(S)){
   let g=G(fixed,x,0,z-7)
+  for(let k of [-1,1]){
+   let h=3+Math.abs(Math.sin(x))*4
+   B(g,k*8,h/2,-3,2.4,h,2.4,indigo)
+   for(let i=1;i<h;i+=1.6)B(g,k*8,i,-1.75,.68,1,.12,gold)
+   cone(g,k*8,h+2,-3,2.1,4,violet);gem(g,k*8,h+4.6,-3,.49,.9,blue)
+  }
   if(shop(id)){
    for(let d of [-1,1])for(let i=0;i<3;i++){B(g,d*(2+i*1.56),3.2,4.77,.21,4,.22,gold);gem(g,d*(2.78+i*1.49),3.5,4.91,.46,.82,pal[(+id[1]+i)%7])}
    for(let i=0;i<3;i++)B(g,0,.71-i*.22,5.3+i*.76,8+i,.4,.8,i===1?gold:violet)
@@ -723,8 +729,8 @@ for(let x=-339;x<=-57;x+=1.5)for(let z=82.5;z<=144;z+=1.5){
 }
 for(const c of [...nodes,...cells.filter(c=>c.x===-55.5&&Math.abs(c.z-118.5)<3)])c.links=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>grid.get(key(c.x+x,c.z+z))).filter(Boolean)
 window.witchFrame=dt=>{
- const now=nowLive(),mine=mineActor()?.liveRoom,my=S[mine],show=camera.left< -54&&camera.right> -340&&camera.bottom< -43
- root.visible=show;compass.hidden=!show||cx> -54||!!my
+ const now=nowLive(),mine=mineActor()?.liveRoom,my=S[mine],show=vista.left< -54&&vista.right> -340&&vista.bottom< -43
+ root.visible=show;compass.hidden=!show||cx> -54||cy> -43||!!my
  const period=now%900000,event=period<60000
  hour.hidden=compass.hidden||!event&&period<890000
  if(!hour.hidden)hour.textContent=event?'✦ THE WITCHING HOUR · JOIN':'Witching Hour · '+Math.ceil((900000-period)/1000)

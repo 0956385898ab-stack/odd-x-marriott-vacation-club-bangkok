@@ -17,7 +17,7 @@ const districts=[
  ['Shopping District',-136,0,'🛍️','Fashion Plaza · boutiques'],
  ['Bali Beach Club',-306,1.5,'🌴','Beach · floats · boutique'],
  ['The Playground',-241.5,25.5,'🎢','Coaster · zero gravity']]
-const goMenu=$('go')
+window.regionsV2=districts;const goMenu=$('go')
 for(const [name] of districts)goMenu.add(new Option(name==='Little Hong Kong'?'Hong Kong':name,name))
 goMenu.add(new Option('🐉 Dragon Express','skyrail'))
 goMenu.onchange=()=>{
@@ -76,7 +76,7 @@ launch.id='exploreWorld';stage.querySelector('.tools').prepend(launch)
 dock.firstElementChild.onclick=explore
 const rail=make(stage,'expRail');$('split').after(rail)
 const cams=make(rail,'expCams')
-let mode='Explore',stickOn=false
+let mode='Explore',stickOn=mediaWorld.matches&&localStorage.getItem('odd.stick')!=='off'
 function changeMode(m){
  if(m!=='Explore'&&!mineActor())return $('mine').click()
  mode=m
@@ -134,7 +134,7 @@ window.paintCarry=()=>{
 actionButton(rail,'Backpack',bag).className='hkBag'
 const mini=add(view,'canvas','','xpMini');mini.width=650;mini.height=246;mini.setAttribute('aria-label','Move camera · world map')
 const mapToggle=actionButton(view,'Map',()=>{mini.hidden=!mini.hidden;mapToggle.textContent=mini.hidden?'Map':'Close map';refresh()})
-mapToggle.className='xpToggle';mini.hidden=document.body.classList.contains('mobileWorld');mapToggle.textContent=mini.hidden?'Map':'Close map'
+mapToggle.className='xpToggle';mini.hidden=true;mapToggle.textContent=mini.hidden?'Map':'Close map'
 const pen=mini.getContext('2d')
 function paint(){
  if(mini.hidden)return
@@ -151,7 +151,7 @@ function paint(){
 mini.onclick=e=>{let r=mini.getBoundingClientRect();let x=(e.clientX-r.left)*650/r.width-366,z=(e.clientY-r.top)*246/r.height-34;changeMode('Explore');travel(x,-z*.6,Math.min(68/zoom,54),true);if(view.clientWidth<700)mapToggle.click()}
 const stick=make(view,'xpStick'),nub=make(stick,'xpNub')
 stick.hidden=true
-const toggle=actionButton(cams,'Joystick',()=>{stickOn=!stickOn;toggle.setAttribute('aria-pressed',stickOn);refresh()})
+const toggle=actionButton(cams,'Joystick',()=>{stickOn=!stickOn;localStorage.setItem('odd.stick',stickOn?'on':'off');toggle.setAttribute('aria-pressed',stickOn);refresh()})
 let pointer=null,dx=0,dz=0,sending=false
 function steer(e){
  let rect=stick.getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2,r=Math.max(28,Math.hypot(x,y))
@@ -161,7 +161,7 @@ function release(){pointer=null;dx=dz=0;nub.style.transform=''}
 async function walk(){
  let a=mineActor()
  if(pointer===null||sending||Math.hypot(dx,dz)<.22||!a||a.liveRoom||document.hidden||dialog.open)return
- const p=a.root.position,x=p.x+dx*3.3,z=p.z+dz*3.3
+ const [vx,vz]=screenDelta(dx,dz*Math.sin(elevation)),p=a.root.position,x=p.x+vx*3.3,z=p.z+vz*3.3
  let closest=5,dest
  for(let c of cells){let d=(c.x-x)**2+(c.z-z)**2;if(d<closest){closest=d;dest=c}}
  if(!dest)return
@@ -173,7 +173,7 @@ stick.onlostpointercapture=release;stick.onpointercancel=release;stick.onpointer
 window.addEventListener('blur',release)
 for(let el of [stick,mini,mapToggle])for(let ev of ['pointerdown','pointerup','pointermove','click','dblclick','touchstart','touchend','wheel'])el.addEventListener(ev,e=>e.stopPropagation())
 setInterval(walk,360)
-let lastUid
+window.vStick=toggle;window.vExplore=explore;let lastUid
 function refresh(){
  if(document.hidden)return
  const a=mineActor()

@@ -56,7 +56,11 @@ function buildJapan(){
    B(u,y,v,2.86,1.98,2.71,[0xffafbf,0xec829b,0xffd7d5][j%3],.5)
    B(u,.21,v,.35,.046,.24,0xffbed0)
   }
-  B(x,h+1.74,z,3.83,2.1,3.6,0xffb9ca,.46)
+  B(x,h+1.74,z,3.83,2.1,3.6,0xffb9ca,.26)
+  for(let i=0;i<44;i++){
+   const a=i*2.4,r=1+2.65*Math.sqrt(i/44)
+   B(x+Math.cos(a)*r,h+2.8-r*.63+.72*Math.sin(i*4),z+Math.sin(a)*r,.89,.81,.88,[0xffdae2,0xff92b2,0xe45d8f,0xffb3d2][i%4],0)
+  }
  }
  for(let k of [-1,1]){
   for(let z of [86,106,126])sakura(48*k,z)
@@ -76,6 +80,11 @@ function buildJapan(){
   }
   for(let k of [-1,1]){B(x+9.67*k,3,z+2,.55,6,.55,cedar);lamp(x+8.6*k,4,z+3.4)}
   roof(x,6,z,21)
+  for(let i=-9;i<=9;i++)for(let k of [-1,1])B(x+i,7.17,z+1.89*k,.13,.19,4.06,0x364461,0).rotation.x=k*.57
+  for(let k of [-1,1])for(let i=-2;i<=2;i++){
+   B(x+9.66*k,2.8,z+i, .26,4.88,.92,0xffc778)
+   B(x+9.83*k,2.8,z+i-.5,.24,5.12,.12,cedar)
+  }
   if(x!==0)panel(x,6.6,z+3.73,10,2,title,color===navy?'#253450':'#9d2926')
  }
  // Snow line and foothills.

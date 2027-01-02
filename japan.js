@@ -157,7 +157,7 @@ function festivalVoice(hz,len,amp,drum=false,time=jpMusic.currentTime){
 }
 function festivalMix(){
  if(!jpMusic)return
- const play=jpSound&&!paused&&!document.hidden&&visible&&mineActor()?.liveRoom==='taiko'&&camera.left<46&&camera.right>24&&camera.bottom< -53&&camera.top> -74
+ const play=jpSound&&!paused&&!document.hidden&&visible&&mineActor()?.liveRoom==='taiko'&&vista.left<46&&vista.right>24&&vista.bottom< -53&&vista.top> -74
  const t=jpMusic.currentTime
  jpMix.gain.setTargetAtTime(play?volume:0,t,.018)
  if(!play){jpNext=0;jpStep=0;return}
@@ -204,7 +204,7 @@ for(const [id,[title,label,x,z,cap]] of Object.entries(jpSites)){
 }
 function jpFrame(dt){
  festivalMix()
- const show=camera.bottom< -35&&camera.left<60&&camera.right> -60
+ const show=vista.bottom< -35&&vista.left<60&&vista.right> -60
  if(show||Object.keys(jpSites).includes(mineActor()?.liveRoom))buildJapan()
  japanScene.visible=show
  jpTitle.hidden=cx>58||!show||cy> -42||!!jpSites[mineActor()?.liveRoom]

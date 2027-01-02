@@ -1,7 +1,7 @@
 // Server seats, local rendering. A character keeps its return cell reserved while participating.
 let activeGame=null,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,audioCtx,sound=false,quality=innerWidth<750?'Medium':'High',clockPlay=0
 const bar=$('arcade'),clamp01=n=>Math.max(0,Math.min(1,n)),ease=n=>clamp01(n)**2*(3-2*clamp01(n))
-const inFrame=s=>s.x+s.w>camera.left&&s.x-s.w<camera.right&&-.6*(s.z+s.d)-1<camera.top&&-.6*(s.z-s.d)+8>camera.bottom
+const inFrame=s=>s.x+s.w>vista.left&&s.x-s.w<vista.right&&-.6*(s.z+s.d)-1<vista.top&&-.6*(s.z-s.d)+8>vista.bottom
 window.loadZones=(x,w)=>{if(x-w/2< -103)buildWest()}
 function note(n=440,d=.12){
  if(!volume||!sound||!audioCtx||document.hidden||!visible)return
@@ -72,7 +72,7 @@ function hitGame(x,z){
  return Object.values(games).filter(s=>Math.abs(x-s.x)<=s.w+.5&&z>=s.z-s.d-3&&z<=s.z+s.d).sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0]
 }
 window.dropPlay=(a,x,z,e)=>{if(e.dest)return false;let s=hitGame(x,z);if(s){window.joinPlay(a,s.id);return true}return false}
-window.inspectPlay=e=>{let b=world.getBoundingClientRect(),x=camera.left+(e.clientX-b.left)/b.width*(camera.right-camera.left),z=(-.8-camera.top+(e.clientY-b.top)/b.height*(camera.top-camera.bottom))/.6
+window.inspectPlay=e=>{let b=world.getBoundingClientRect(),{x,z}=pointOnRoad((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
  let s=hitGame(x,z);if(s)directRide(s.id)}
 const localBirthdayKey=()=>people.filter(a=>club.born(club.uid(a))).map(a=>a.name).join(' & ')
 const sparks=[]

@@ -27,9 +27,8 @@ function sendTo(a,e){
 
  let b=world.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height;
  if(!e.ride&&!e.dest&&(u<0||u>1||v<0||v>1))return;
- const z0=project(0,0,0)[1],z1=project(0,0,1)[1];
  if(e.dest){pendingWalk=null;clearPick();command('jump','',e.dest);return}
- let target={x:camera.left+u*(camera.right-camera.left),z:(v*100-z0)/(z1-z0)}
+ let target=pointOnRoad(u,v)
  if(e.walk){
  if(a.liveRoom&&!confirm('Leave this activity and walk here?'))return
  if(paused)$('pause').click()
@@ -97,7 +96,7 @@ let lastTap=0,lastPerson=null;
 function clearPick(){chosen=null;ring.visible=false;view.classList.remove('choosing');hint.textContent=normalHint;render(0)}
 function pickPerson(a){
  if(dialog.open)return;
- if(a!==mineActor()){clearPick();select(a);return}
+ if(a!==mineActor()||document.body.classList.contains('mobileWorld')){clearPick();select(a);return}
  let t=performance.now();if(lastPerson===a&&t-lastTap<570){lastPerson=null;clearPick();select(a);return}
  lastPerson=a;lastTap=t;choose(a);window.focusPlayerGame?.(a)}
 function choose(a){if(a!==mineActor())return;stopCamera();clearTimeout(timer);chosen=a;view.classList.add('choosing');hint.textContent=a.name+' · Select a destination or press Esc';render(0)
@@ -172,7 +171,8 @@ $('follow').onclick=e=>{
 function trackCamera(dt){
  if(!tracking)return;
  let p=window.remotePosition?.(tracking)||tracking.root.position,f=Math.min(1,dt*6);
- cx+=(p.x-cx)*f;cy+=(-.6*p.z+.8*p.y+(tracking.profile?.giantBadge?2.8:0)-cy)*f;
+ const offset=(p.y+(tracking.profile?.giantBadge?3:1.25))/Math.tan(elevation)
+ cx+=(p.x-offset*Math.sin(azimuth)-cx)*f;cy+=(-.6*(p.z-offset*Math.cos(azimuth))-cy)*f;
  zoom+=(Math.max(zoom,1)-zoom)*f;move(false)
 }
 const trace=document.createElementNS('http://www.w3.org/2000/svg','svg');

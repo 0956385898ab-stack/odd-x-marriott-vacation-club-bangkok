@@ -222,7 +222,7 @@ function tower(id,p){
  g.scale.set(1+p.variant*.1,(p.variant===4?2.6:.8+p.variant*.25)*Math.min(1,(nowLive()-p.start)/1000),1)
 }
 window.baliTick=dt=>{
- const show=camera.left< -274&&camera.top> -16&&camera.bottom<23
+ const show=vista.left< -274&&vista.top> -16&&vista.bottom<23
  if(show&&!started)build()
  sea.visible=show
  if(dt)time+=dt

@@ -15,7 +15,7 @@ function beam(g,a,b,w,color){
  m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())
 }
 function tree(x,z,h=3){
- tile(x,h*.45,z,.57,h,.57,0x805036);tile(x,h,z,2.55,2.2,2.48,0x517855,.4);tile(x-.28,h+1,z,1.87,1.7,1.8,0x739657,.3);solid(x,z,1.8,1.8)
+ tile(x,h*.45,z,.57,h,.57,0x805036);tile(x,h,z,2.55,2.2,2.48,0x517855,.4);tile(x-.28,h+1,z,1.87,1.7,1.8,0x739657,.3);for(let i=0;i<5;i++)tile(x+Math.cos(i*2.4),h+.58*Math.sin(i*3.8),z+Math.sin(i*2.4),1.44,1.32,1.48,[0x366957,0x80a951,0x638c45][i%3],.21);solid(x,z,1.8,1.8)
 }
 function border(x,z,w,d){tile(x,.075,z,w+.8,.18,d+.8,cream);tile(x,.18,z,w,.13,d,water);solid(x,z,w,d)}
 function passenger(kind,g,x,z,h=.55){rides.push({kind,g,x,z,h})}

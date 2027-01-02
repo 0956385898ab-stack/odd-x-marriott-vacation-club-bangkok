@@ -1,0 +1,81 @@
+.vHUD,.vSheet{font:600 14px/1.25 system-ui;color:#fff5df}
+#stage .vHUD button,#stage .vReturn,.vSheet .vGrid button,#stage .vPin{min-height:44px;min-width:44px;border:1px solid #d8b58566;border-radius:14px;background:#36231fee;color:#fff4da;padding:0 14px;font:600 14px/1.25 system-ui;cursor:pointer;box-shadow:0 3px 12px #26130624}
+#stage .vHUD button:hover,.vSheet .vGrid button:hover{background:#772c40}
+.vTop,.vBottom{display:flex;align-items:center;gap:6px;padding:5px;background:#241b19}
+.vTop strong{flex:1;text-align:center;font:500 21px Georgia;color:#f5ddab}
+.vBottom,.vTools{display:none}
+.vLock{overflow:hidden}
+#stage.vFull{position:fixed!important;inset:0!important;box-sizing:border-box;margin:0!important;width:100%!important;max-width:none!important;height:100dvh!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;z-index:3000;background:#201816;display:flex;flex-direction:column}
+#stage.vFull #split{flex:1;min-height:0;height:auto!important}
+#stage.vFull #view{height:100%!important;min-height:0!important}
+#stage.vFull :is(.tools,.caption,.districts,.expRail,.worldQuick),#stage .xpToggle,#stage .xpMini,#stage .yearRibbon,.nyRibbon{display:none!important}
+#stage .vReturn{position:absolute;top:12px;right:12px;z-index:1800}
+#stage.vFilm>:not(#split),#stage.vFilm #view>:not(.vReturn,#world),#stage.vFilm #world>:not(canvas),#stage.vFilm #feed{display:none!important}
+#stage.vFilm #view #world canvas{pointer-events:auto}
+#modal.vSheet{width:min(650px,96vw);max-height:80dvh;border-radius:24px;background:#fff8ed;color:#422625;overflow:auto;padding:26px 18px}
+.vSheet .vGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vSheet .vGrid button{overflow:hidden;text-align:left;padding:12px}
+.vGrid img{width:calc(100% + 24px);margin:-12px -12px 10px;display:block;aspect-ratio:2;object-fit:cover}
+.vGrid span{display:block;font-size:12px;color:#f2d6ad;margin-top:5px}
+.mobileWorld #modal.vSheet{margin:auto auto 0;width:100vw;max-width:none;box-sizing:border-box;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.mobileWorld #stage :is(.vDesk,.districts,.tools,.worldQuick,.worldDock,.expRail,.caption,#mapShortcuts,.jpTitle,.festiveSky){display:none!important}
+.mobileWorld #stage .vBottom{display:flex;gap:2px}
+.mobileWorld #stage .vBottom button{padding:0;flex:1;font-size:13px}
+.mobileWorld #stage .vTop strong{font-size:16px}
+.mobileWorld #stage .vTools{display:flex;position:absolute;bottom:10px;right:9px;gap:4px;z-index:115}
+.mobileWorld #stage .inOrbit .vTools{display:none}
+.mobileWorld #stage .xpStick{bottom:10px!important;left:10px!important}
+.mobileWorld #stage #view:not(.inOrbit) .vFold{visibility:hidden!important;pointer-events:none!important}
+#stage .vPin:not([hidden]){position:absolute;transform:translate(-50%,-50%);z-index:24;border-radius:50%;background:radial-gradient(#692439 46%,#ffd791 48%,#ffefbb 52%,transparent 54%);border:0;box-shadow:none;padding:0;font-size:20px;width:44px;height:44px}
+#stage .vPin[hidden],#stage .vReturn[hidden],#stage .inOrbit .vPin{display:none!important}
+.mobileWorld #stage .jpActive button,.mobileWorld #stage .jpRow button,.mobileWorld #stage .rideStrip button{min-height:44px;min-width:44px}
+.mobileWorld #stage:not(.vFull) #view{height:62dvh!important}
+@media(max-height:500px){.mobileWorld #stage .vTop,.mobileWorld #stage .vBottom{padding:0 3px}.mobileWorld #stage:not(.vFull) #view{height:68dvh!important}}
+
+#stage .vTop{order:-10}
+#stage .vBottom{order:20}
+body.mobileWorld #stage.vFull,body.mobileWorld #stage:not(.vFull){display:flex!important;flex-direction:column}
+body.mobileWorld #stage.vFull #split{display:flex!important;flex:1;min-height:0}
+body.mobileWorld #stage.vFull #split #view{height:100%!important;min-height:0!important;flex:1}
+body.mobileWorld #stage #arcade{max-height:25dvh;overflow:auto}
+body.mobileWorld #stage .vTools{bottom:max(10px,env(safe-area-inset-bottom))}
+body.mobileWorld #stage .vFold *{pointer-events:none!important;visibility:hidden!important}
+body.mobileWorld #stage #view.inOrbit .vPin{display:none!important}
+body.mobileWorld #stage #view #world .jpRow:not(.vFold){max-width:90vw}
+#stage .vTop{position:relative;z-index:10}
+
+.niuGrid article{background:radial-gradient(ellipse at 50% 43%,#fff9e6 12%,#f9cfcb 65%,#ba7584);box-shadow:inset 0 0 0 3px #c1945d,inset 0 0 0 9px #ffefe09e;border-radius:32px}
+#stage .vHUD button:focus-visible,.vSheet button:focus-visible{outline:3px solid #f7bc60}
+body.mobileWorld #stage #view #world .vPin:not([hidden]){display:block;pointer-events:auto}
+body.mobileWorld #stage #view #world .vFold{opacity:0!important;pointer-events:none!important}
+body.mobileWorld #stage #view #world .vFold *{pointer-events:none!important}
+body.mobileWorld #stage #view .vTools{pointer-events:auto}
+#modal.vSheet .vGrid strong{color:#fff1c9;font-size:15px}
+#modal.vSheet #close{position:sticky;float:right;top:0;z-index:5;min-width:44px;min-height:44px}
+body.mobileWorld #stage .vBottom{padding:6px 8px;background:#341919;gap:6px;border-top:1px solid #efcc94}
+body.mobileWorld #stage .vBottom button{border-radius:25px;color:#ffe4a4;background:#4a2525;border:1px solid #976d5b;font-size:11px;padding:3px 0;min-height:48px}
+body.mobileWorld #stage .vBottom button:first-child{background:#ffe1a4;color:#48211d}
+body.mobileWorld #stage .vTop button{border-radius:24px;display:flex;align-items:center;gap:5px;font-size:12px;padding:0 9px;border:1px solid #fff0cf}
+body.mobileWorld #stage .vTop{background:linear-gradient(#341c1d,#4d302a)}
+body.mobileWorld #stage .vTop strong{font:600 15px Georgia}
+body.mobileWorld #stage .vTools button{border-radius:32px;background:#411e20d9;border:2px solid #fff3df;font-size:12px;padding:0 9px}
+body.mobileWorld #stage .xpStick{background:#50152866;border:2px solid #fff8e294}
+body.mobileWorld #stage .xpNub{background:#fff4ebdc}
+@media(max-height:500px){body.mobileWorld #stage .vBottom{padding:1px 8px}body.mobileWorld #stage .vBottom button{min-height:44px}}
+body.mobileWorld #stage .vTop button:nth-child(1)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%2011L12%203l10%208M5%2010v11h5v-7h4v7h5V10%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vTop button:nth-child(3)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022S4%2014%204%209a8%208%200%201%201%2016%200c0%205-8%2013-8%2013M15%209a3%203%200%201%201-6%200%203%203%200%201%201%206%200%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vBottom button:nth-child(1)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M22%2012a10%2010%200%201%201-20%200%2010%2010%200%201%201%2020%200M2%2012h20M4%206h16M4%2018h16M12%202C5%206%205%2018%2012%2022C19%2018%2019%206%2012%202%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vBottom button:nth-child(2)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M16%207a4%204%200%201%201-8%200%204%204%200%201%201%208%200M4%2021c0-11%2016-11%2016%200Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vBottom button:nth-child(3)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%208h14l2%2013H3L5%208M9%2010V6a3%203%200%201%201%206%200v4%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vBottom button:nth-child(4)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2016C-3%204%2017-2%2021%209c3%208-7%2011-13%209l-5%203%201-5M8%2011h.2m4%200h.2m4%200h.2%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+body.mobileWorld #stage .vBottom button:nth-child(5)::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2012h.1M12%2012h.1M19%2012h.1%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#stage.vFilm #view #world .vPin:not([hidden]),body.mobileWorld #stage.vFilm #view #world .vPin{display:none!important}
+body.mobileWorld #stage.vFilm #view .vTools{display:none!important}
+body.mobileWorld #stage #view .vTools{max-width:54%}
+body.mobileWorld #stage #view #world .vPin:not([hidden]){z-index:18}
+body.mobileWorld #stage #view #world .jpActive{z-index:70}
+
+body.mobileWorld #stage #view .witchHour:not([hidden]){display:block!important;min-height:44px;top:6px}
+body.mobileWorld #stage.vFilm #view .witchHour:not([hidden]){display:none!important}
+body.mobileWorld #stage #view .jpRow.jpActive{max-height:calc(100% - 50px);overflow:auto}
+#stage.vFilm #view #world>*:not(canvas){visibility:hidden!important;pointer-events:none!important}

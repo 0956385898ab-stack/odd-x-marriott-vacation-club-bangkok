@@ -5,7 +5,7 @@ renderer.setPixelRatio(1);world.prepend(renderer.domElement);
 camera.position.set(4,23,65);camera.lookAt(0,9.8,0);scene.add(new T.HemisphereLight(0xfff6e4,0xb5a599,2.1));const sun=new T.DirectionalLight(0xffefd7,2.05);sun.position.set(-12,24,14);scene.add(sun);
 const mats={},geo={},ink=0x302635,wood=0xc48a5c,cream=0xffefd2,green=0x286657;
 function group(parent,x,y,z){let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
-function box(p,x,y,z,w,h,d,c,r=.04){let k=[w,h,d,r].join(),g=geo[k]??=r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m=mats[c]??=new T.MeshStandardMaterial({color:c,roughness:.58}),o=new T.Mesh(g,m);p.add(o);o.position.set(x,y,z);return o}
+function box(p,x,y,z,w,h,d,c,r=.04){let k=[w,h,d,r].join(),g=geo[k]??=r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m=mats[c]??=new T.MeshStandardMaterial({color:c,roughness:.58}),o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=h>.32&&w<42&&d<42;p.add(o);o.position.set(x,y,z);return o}
 function plant(p,x,z){box(p,x,.32,z,.65,.64,.65,0xd77651,.1);for(let j=-2;j<=2;j++)box(p,x+j*.14,1.15-Math.abs(j)*.1,z,.23,1.22,.29,j%2?0x427b51:0x739f55,.1).rotation.z=-j*.34}
 const people=[],shirts=[0x46918d,0xf39346,0xc55e63,0x6384be,0xce98bb,0xe5b544,0x547763],hair=[0x392322,0x201e24,0x7e452c,0x54342b];
 function person(name,i){

@@ -43,7 +43,7 @@ function consolidate(group){
  const batches=new Map(),meshes=[];
  group.traverse(m=>{if(!m.isMesh)return;let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);if(!batches.has(m.material))batches.set(m.material,[]);batches.get(m.material).push(g);meshes.push(m)});
  meshes.forEach(m=>m.removeFromParent());
- batches.forEach((parts,mat)=>{group.add(new T.Mesh(mergeGeometries(parts),mat));parts.forEach(g=>g.dispose())})
+ batches.forEach((parts,mat)=>{const merged=new T.Mesh(mergeGeometries(parts),mat);merged.castShadow=merged.receiveShadow=!!mat.isMeshStandardMaterial;group.add(merged);parts.forEach(g=>g.dispose())})
 }
 consolidate(scene);
 

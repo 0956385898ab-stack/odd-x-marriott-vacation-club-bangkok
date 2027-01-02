@@ -13,7 +13,8 @@ function aim(s){stopCamera();if(s.view==='Overview')overview(s);else lens=s}
 window.rideLens=dt=>{
  if(!lens?.selected?.play||!dt)return
  let p=lens.selected.root.position,k=reduced?1:1-Math.exp(-dt*5)
- cx+=(p.x-cx)*k;cy+=(-.6*p.z+.8*p.y+1-cy)*k
+ const height=(p.y+1.25)/Math.tan(elevation)
+ cx+=(p.x-height*Math.sin(azimuth)-cx)*k;cy+=(-.6*(p.z-height*Math.cos(azimuth))-cy)*k
  zoom+=(68/Math.max(lens.view==='Rider View'?11:19,aspect*(lens.view==='Rider View'?8:13))-zoom)*k;move(false)
 }
 function updateRound(s,prev){

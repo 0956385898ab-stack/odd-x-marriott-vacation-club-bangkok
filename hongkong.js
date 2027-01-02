@@ -277,7 +277,7 @@ function city(){
 
 }
 window.hkFrame=()=>{
- const visible=camera.right>169&&camera.top>-49
+ const visible=vista.right>169&&vista.top>-49
  land.visible=visible;air.visible=false
  if(visible&&!built)city()
  const t=nowLive()/1000

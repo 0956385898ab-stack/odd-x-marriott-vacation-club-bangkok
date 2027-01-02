@@ -42,7 +42,9 @@ for(let x=-27.5;x<30;x+=5){let beam=clearBox(x, .087,-15.5,4.6,.008,11,0xffdfaa,
 for(let k of [-2,0,2])clearBox(x+k,.094,-15.5,.075,.008,11,0x563e2c,.16).geometry.applyMatrix4(new T.Matrix4().makeShear(0,0,0,0,.29,0))}
 function light(){
  let m=localMinute(),j=m<360||m>=1320?4:m<660?0:m<960?1:m<1110?2:3;
- sun.color.set([0xffe4be,0xfff4df,0xffba81,0xffc589,0xb9caff][j]);sun.intensity=[1.87,1.95,2.1,1.33,1.03][j];
+ j=window.vLight??j;
+ const skyLight=scene.children.find(o=>o.isHemisphereLight)
+ if(skyLight){skyLight.intensity=[2.1,2.28,2.03,1.94,1.66][j];skyLight.color.setHex([0xfff4dd,0xfffaf3,0xfff1ed,0xffebf1,0xcbdafa][j])}sun.color.set([0xffe4be,0xfff4df,0xffba81,0xffc589,0xb9caff][j]);sun.intensity=[1.87,1.95,2.1,1.33,1.03][j];
  mats[night?0x34394a:hour>16?0xf2bc94:0xb7d9dc].color.set([0xe0d9c9,0xb1d7df,0xf2af79,0x424052,0x19243e][j]);
  panes.forEach(b=>b.material.opacity=[.22,.15,.29,.025,0][j])
 }

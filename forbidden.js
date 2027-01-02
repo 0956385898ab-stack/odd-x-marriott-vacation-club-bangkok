@@ -225,7 +225,7 @@ function build(){
 }
 const names=['Werewolf','Vampire','Mummy','Skeleton','Spider','Serpent','Headless knight','Pumpkin','Frankenstein','Ghost bride','Three eyes','Bat','Zombie']
 window.fzTick=()=>{
- const now=nowLive(),f=data[myUid()],visible=camera.right>163&&camera.bottom< -17
+ const now=nowLive(),f=data[myUid()],visible=vista.right>163&&vista.bottom< -17
  if(visible&&!built)build()
  land.visible=visible;t=now/1000
  if(last!==(f?.act||'')||!!f?.jail!==hud.classList.contains('locked')){

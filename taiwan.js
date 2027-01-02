@@ -201,6 +201,10 @@ function makeWorld(){
  for(const [j,id] of ['pearl','tofu','cutlet'].entries()){
   const [,,x,z]=feature(id),c=[0x974c89,0xcf5129,0xcf3931][j]
   b(x,2.6,z-6,16,5,2,blue)
+  let h=9+j*1.7
+  b(x-1,h/2,z-7,13,h,2,0x824c49)
+  for(let i=0;i<4;i++)b(x-1,h+i*.35,z-7,15-i*.68,.41,4-i*.91,jade)
+  for(let i=-3;i<=3;i++){b(x-1+i*1.7,h-1.4,z-5.9,1.4,1.76,.2,amber);if(i%2)lamp(x-1+i*1.7,h-2,z-5.4)}
   for(let k of [-1,1]){b(x+k*7.6,3,z-2,.47,6,.5,soil);lamp(x+k*6.9,4,z-1.9)}
   for(let k=-6;k<=6;k++){b(x+k*1.27,5.7,z-4,1.29,.45,6,k%2?c:ivory);b(x+k*1.27,5.26,z-1,1.29,1,.54,k%2?c:ivory,.17)}
   b(x,1.05,z-2,15.7,1.9,1.72,c);b(x,2,z-2,16,.3,2,ivory)
@@ -382,7 +386,7 @@ function sky(now){
  }
 }
 window.twTick=dt=>{
- const now=nowLive(),id=here(),inTW=feature(id),show=!!state&&camera.right>51&&camera.left<171&&camera.bottom< -42
+ const now=nowLive(),id=here(),inTW=feature(id),show=!!state&&vista.right>51&&vista.left<171&&vista.bottom< -42
  let [xx,yy]=project(60,5,106.5)
  entry.hidden=xx<0||xx>100||yy<0||yy>100||68/zoom>155
  if(!entry.hidden){entry.style.left=xx+'%';entry.style.top=yy+'%'}
